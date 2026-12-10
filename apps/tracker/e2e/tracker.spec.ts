@@ -318,7 +318,7 @@ test("the export pack holds the split sheet, stamp sheet, draft and files", asyn
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download export pack" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("Paper Lanterns-pack.zip");
+  expect(download.suggestedFilename()).toBe("paper-lanterns-pack.zip");
   const { unzipSync, strFromU8 } = await import("fflate");
   const files = unzipSync(new Uint8Array(await readFile(await download.path())));
   expect(Object.keys(files).sort()).toEqual(

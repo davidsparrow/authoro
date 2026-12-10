@@ -23,6 +23,16 @@ import { SplitSheetDocument } from "./SplitSheet";
 import { VERSION_LABELS } from "./shared";
 import css from "./styles.css?inline";
 
+/** "Paper Lanterns" → "paper-lanterns": the same download name in every browser. */
+export function slug(title: string): string {
+  return (
+    safeFileName(title)
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, "") || "song"
+  );
+}
+
 function splitSheetHtml(store: TrackerStore, song: Song, date: string): string {
   const host = document.createElement("div");
   render(
@@ -101,5 +111,5 @@ export async function exportPack(store: TrackerStore, song: Song): Promise<void>
     used.add(name);
     zippable[name] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
   }
-  downloadBytes(zipSync(zippable), `${safeFileName(song.title)}-pack.zip`, "application/zip");
+  downloadBytes(zipSync(zippable), `${slug(song.title)}-pack.zip`, "application/zip");
 }
