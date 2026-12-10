@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * "Where your data lives": what the browser stores, how much space it uses,
+ * whether the browser promised to keep it, backup, import and wipe.
+ */
+
+import { useEffect, useState } from "preact/hooks";
+import { requestPersistence, type TrackerStore } from "../db/store";
+import { verifyChain, type ChainCheck } from "../model/history";
+import { navigate, useAction, useStore } from "./app-state";
+import { Confirm, TextField } from "./components";
+import { daysSince, downloadBytes, formatBytes, formatDateTime } from "./download";
+import { ImportBackup } from "./ImportBackup";
+
+export const HOSTED_URL = "https://authoro.net/app/";
+
+function where(): "file" | "hosted" | "other" {
+  if (window.location.protocol === "file:") return "file";
+  if (window.location.hostname === "authoro.net" || window.location.hostname === "www.authoro.net")
+    return "hosted";
+  return "other";
+}
+
+export async function backupNow(store: TrackerStore): Promise<void> {
+  const { bytes, fileName } = await store.exportBackup();
+  downloadBytes(bytes, fileName, "application/zip");
+}
+
+export function backupLabel(lastBackupAt: string | null): { text: string; stale: boolean } {
+  const days = daysSince(lastBackupAt);
+  if (days === null) return { text: "No backup yet", stale: true };
+  if (days === 0) return { text: "Backed up today", stale: false };
+  return { text: `Last backup ${days} day${days === 1 ? "" : "s"} ago`, stale: days >= 7 };
+}
+
+/** A short explanation of where this copy keeps its data. */
+export function StorageNote() {
+  const place = where();
+  const firefox = navigator.userAgent.includes("Firefox");
+  return (
+    <div class="notice small" style={{ textAlign: "left" }} data-testid="storage-note">
+      {place === "file" ? (
+        <>
+          <strong>You opened the downloaded file.</strong> Its data is kept by this browser
+          {firefox ? ", tied to where the file is saved" : ""}. Moving the file or clearing browser data can
+          lose it, so make backups. For everyday use, <a href={HOSTED_URL}>{HOSTED_URL}</a> is a steadier
+          home. The two copies don't share data; a backup moves it across.
+        </>
+      ) : (
+        <>
+          <strong>Your data stays in this browser,</strong> on this device, at this address. Nothing is
+          uploaded. Clearing browser data deletes it, so make backups.
+        </>
+      )}
+    </div>
+  );
+}
+
+export function DataPanel() {
+  const { store, data } = useStore();
+  const action = useAction();
+  const [estimate, setEstimate] = useState<{ usage?: number; quota?: number } | null>(null);
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [chain, setChain] = useState<ChainCheck | null>(null);
+  const [wipeOpen, setWipeOpen] = useState(false);
+  const [wipeText, setWipeText] = useState("");
+  const [name, setName] = useState(data.profile?.displayName ?? "");
+
+  useEffect(() => {
+    void navigator.storage
+      ?.estimate?.()
+      .then(setEstimate)
+      .catch(() => setEstimate(null));
+    void navigator.storage
+      ?.persisted?.()
+      .then(setPersisted)
+      .catch(() => setPersisted(null));
+  }, [data.history.length]);
+  useEffect(() => {
+    void verifyChain(data.history).then(setChain);
+  }, [data.history.length]);
+
+  const backup = backupLabel(data.profile?.lastBackupAt ?? null);
+
+  return (
+    <div class="narrow">
+      <h1>Where your data lives</h1>
+      <StorageNote />
+
+      <div class="card">
+        <h2>This browser</h2>
+        <dl class="details">
+          <dt>Address</dt>
+          <dd class="mono">
+            {window.location.protocol === "file:"
+              ? "Downloaded file"
+              : window.location.origin + window.location.pathname}
+          </dd>
+          <dt>Space used</dt>
+          <dd>
+            {estimate?.usage !== undefined ? formatBytes(estimate.usage) : "Unknown"}
+            {estimate?.quota ? ` of about ${formatBytes(estimate.quota)} available` : ""}
+          </dd>
+          <dt>Kept by the browser</dt>
+          <dd>
+            {persisted === true
+              ? "Yes: the browser agreed not to clear this data on its own."
+              : persisted === false
+                ? "Not promised: the browser may clear it if the device runs low on space."
+                : "Unknown"}
+          </dd>
+          <dt>Records</dt>
+          <dd>
+            {data.songs.length} songs, {data.people.length} people, {data.media.length} files
+          </dd>
+          <dt>History</dt>
+          <dd data-testid="chain-status">
+            {chain === null
+              ? "Checking…"
+              : chain.ok
+                ? `Intact: ${chain.count} entries, each linked to the one before`
+                : `Broken at entry ${chain.seq}: ${chain.reason}`}
+          </dd>
+        </dl>
+        {persisted === false && (
+          <p style={{ marginTop: "0.75rem" }}>
+            <button type="button" onClick={() => void requestPersistence().then(setPersisted)}>
+              Ask the browser to keep it
+            </button>
+          </p>
+        )}
+      </div>
+
+      <div class="card">
+        <h2>Backup</h2>
+        <p class={backup.stale ? "notice warn" : "muted"} data-testid="backup-label">
+          {backup.text}
+          {data.profile?.lastBackupAt ? ` (${formatDateTime(data.profile.lastBackupAt)})` : ""}.
+        </p>
+        <p class="muted small">
+          A backup is one .zip file with everything here, including your files and a fingerprint of each. Keep
+          it somewhere safe, like a cloud drive or a USB stick.
+        </p>
+        <div class="row">
+          <button
+            type="button"
+            class="primary"
+            disabled={action.busy || !data.profile}
+            onClick={() => void action.run(() => backupNow(store))}
+          >
+            {action.busy ? "Preparing…" : "Back up now"}
+          </button>
+          <ImportBackup label="Import a backup" />
+        </div>
+        {action.error && <p class="error-text">{action.error}</p>}
+      </div>
+
+      {data.profile && (
+        <div class="card">
+          <h2>Your name on records</h2>
+          <form
+            class="row"
+            style={{ alignItems: "flex-end" }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (name.trim()) void action.run(() => store.updateProfile({ displayName: name.trim() }));
+            }}
+          >
+            <div style={{ flex: 1 }}>
+              <TextField label="Name" name="profileName" value={name} onInput={setName} maxLength={120} />
+            </div>
+            <button type="submit">Save</button>
+          </form>
+        </div>
+      )}
+
+      <div class="card">
+        <h2>Delete everything on this device</h2>
+        <p class="muted small">
+          Removes every song, person, file and history entry this tracker stored in this browser. Backups you
+          saved aren't affected.
+        </p>
+        <button type="button" class="danger" onClick={() => setWipeOpen(true)}>
+          Delete everything
+        </button>
+      </div>
+
+      <Confirm
+        open={wipeOpen}
+        title="Delete everything?"
+        confirmLabel="Delete everything"
+        danger
+        confirmDisabled={wipeText.trim().toLowerCase() !== "delete"}
+        onCancel={() => {
+          setWipeOpen(false);
+          setWipeText("");
+        }}
+        onConfirm={() => {
+          setWipeOpen(false);
+          setWipeText("");
+          void action.run(async () => {
+            await store.wipe();
+            navigate();
+          });
+        }}
+      >
+        <p>
+          This can't be undone. Type <strong>delete</strong> to confirm.
+        </p>
+        <TextField label="Confirm" name="wipeConfirm" value={wipeText} onInput={setWipeText} />
+      </Confirm>
+    </div>
+  );
+}
