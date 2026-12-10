@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+LICENSE
+**/LICENSE
+**/dist/
+**/.astro/
+**/node_modules/
+assets/brand/*.svg
+apps/site/public/*.svg

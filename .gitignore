@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+.astro/
+*.tsbuildinfo
+
+# testing
+coverage/
+test-results/
+playwright-report/
+
+# demo recording scratch files
+scripts/.demo/
+
+# env files
+.env
+.env.*
+
+# misc
+.DS_Store
+npm-debug.log*
+.pnpm-debug.log*

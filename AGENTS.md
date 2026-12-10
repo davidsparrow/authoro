@@ -1,0 +1,23 @@
+# Authoro: notes for contributors and coding agents
+
+This repository holds the open parts of Authoro: the protocol library `@authoro/core`, the free offline Authoro Song Tracker, and the authoro.net website. The hosted registry is a separate service and is not in this repository.
+
+## Product rules the code must respect
+
+- **Evidence, not verdicts.** Never write copy or code that says a work is "human-written", "AI-generated", "original", "certified" or "verified", and never compute a trust score. Describe concrete claims and who made them. Use the vocabulary in `packages/core/src/evidence.ts`. `scripts/check-wording.mjs` fails the build on banned wording.
+- **Attribute every claim.** Anything the person using a tool supplies is labelled "Author supplied". A third-party claim is "Reported by X", and only the registry shows those. Never present an unverified submission as a fact.
+- **AI wording is a declaration.** Say what a named person declared ("Declared by Sam: AI-assisted"), using the labels in `CREATION_METHODS`. Never infer or estimate AI use, and never show it as a fraction or a percentage.
+- **Humans finalize.** Tools may prepare a registration, but only the authenticated author can complete it, on the registry.
+- **Nothing is silently rewritten.** History logs are append-only. Corrections are new entries.
+- **Proof without surveillance.** Fingerprint files on the person's own device. The Song Tracker and the website make no network requests to Authoro or anyone else: no analytics, no cookies, no fonts or scripts from other hosts.
+- **Public lookup stays free.** Resolving a public record and checking a document against it are never paywalled.
+
+## Codebase
+
+- pnpm monorepo. Node 22, pnpm 10. Everything is Apache-2.0. The Authoro name, seal and mark are trademarks (see `TRADEMARKS.md`).
+- `packages/core` must stay framework-free and isomorphic: Web Crypto, no Node APIs. Changes to `authoro-text/1` canonicalization or any `authoro-*` schema need a new version identifier, never an edit to the old one.
+- `apps/tracker` is the Song Tracker: Preact + TypeScript, built by Vite into one self-contained HTML file. No workers, no network, no external assets. Data stays in the browser's IndexedDB; backups are `.zip` files the person keeps.
+- `apps/site` is the static website (Astro, no client framework). Fonts are self-hosted.
+- `scripts/build-all.mjs` builds the tracker, copies it into the site at `/app/`, builds the site, then runs the size and wording checks.
+- Add `SPDX-License-Identifier: Apache-2.0` to the top of new source files.
+- Checks before pushing: `pnpm format:check && pnpm typecheck && pnpm test && pnpm build`.

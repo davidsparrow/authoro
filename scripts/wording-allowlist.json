@@ -1,0 +1,4 @@
+{
+  "$comment": "AI phrases allowed in built output besides the strings in packages/core/src/evidence.ts. Each is a question or a declaration by a named person, never a verdict.",
+  "aiPhrases": ["Was AI used for"]
+}
