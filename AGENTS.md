@@ -20,5 +20,6 @@ This repository holds the open parts of Authoro: the protocol library `@authoro/
 - `apps/site` is the static website (Astro 6, no client framework). Fonts are self-hosted, and Astro writes a content security policy into each page. Shared links and names live in `apps/site/src/site.ts`.
 - `scripts/build-all.mjs` builds the tracker, copies it into the site at `/app/`, builds the site, then runs the size, link and wording checks. `pnpm check:site` then opens every page in Chromium and fails on console errors, policy violations or outside requests.
 - The demo video, its poster and the README GIF come from `pnpm demo` (`scripts/record-demo.mjs`, needs ffmpeg and gifsicle); the link-preview image comes from `pnpm og`. Rerun them when the tracker's look changes, and commit the results.
+- Tracker releases come from tags `tracker-vX.Y.Z` (`.github/workflows/release.yml`), which must match `apps/tracker/package.json` and have a section in `apps/tracker/CHANGELOG.md`. The site and README link to `releases/latest`, so release anything else here with `--latest=false`.
 - Add `SPDX-License-Identifier: Apache-2.0` to the top of new source files.
 - Checks before pushing: `pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm check:site`.

@@ -1,0 +1,18 @@
+# Song Tracker changelog
+
+Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
+
+## 0.1.0
+
+The first release of the Authoro Song Tracker: a free, offline record of your songs in one HTML file. Download it, open it in Chrome, Edge, Firefox or Safari, and start. No account, and nothing is sent anywhere.
+
+- **An interview that fits what you do**, for songwriters, producers, performing artists, and the managers, publishers and labels who represent them. Each song shows only the sections its lenses need.
+- **Songs and versions**: first versions, demos, remixes, radio edits, live takes and translations, linked together.
+- **People and shares**: composition and master shares to two decimal places, checked against 100%, with a printable split sheet and an export pack to send to everyone on the song.
+- **Files**: voice memos, demos, artwork, video and lyrics, each fingerprinted with SHA-256 on your machine.
+- **Outside documents**: licences, registrations and statements, each labelled with the company it came from.
+- **Aspect stamps**: what you declared about how each part of a song was made, always marked Author supplied.
+- **History**: every change is logged in a chain, so gaps and edits show.
+- **Backups**: one zip with every record and file and a manifest of fingerprints, re-checked on import.
+
+Your records live in this browser's storage. Make a backup regularly, and use a backup to move between the downloaded file, [authoro.net/app](https://authoro.net/app/) and other computers: each keeps its own records.

@@ -17,11 +17,13 @@
 import { formatHash, sha256Hex } from "@authoro/core";
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
 import { z } from "zod";
+import { version } from "../../package.json";
 import { verifyChain } from "./history";
 import { checkReferences, snapshotSchema, TRACKER_SCHEMA, type Snapshot, type TrackerData } from "./schema";
 
 export const APP_NAME = "Authoro Song Tracker";
-export const APP_VERSION = "0.1.0";
+/** From package.json, which the release workflow checks against the tag. */
+export const APP_VERSION: string = version;
 
 const MAX_FILES = 100_000;
 /** Browsers can't hold much more than this in memory at once. */
