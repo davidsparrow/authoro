@@ -1,0 +1,110 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Seal from "./Seal.astro";
+
+interface Props {
+  /** Float over the page's first frame instead of sitting above it. */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const here = Astro.url.pathname;
+const links = [
+  { href: "/song-tracker/", label: "Song Tracker" },
+  { href: "/about/", label: "About" },
+  { href: "/contact/", label: "Contact" },
+];
+---
+
+<header class:list={["site-header", { overlay }]}>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="Authoro, home">
+      <Seal size={28} />
+      <span>Authoro</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={here.startsWith(link.href) ? "page" : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 10;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-header.overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    border-bottom: 0;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.97rem;
+  }
+
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--text);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  @media (max-width: 34rem) {
+    .brand span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
+
+    nav a {
+      padding-inline: 0.55rem;
+      font-size: 0.92rem;
+    }
+  }
+</style>

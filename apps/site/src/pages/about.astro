@@ -1,0 +1,101 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL, REPO_URL } from "../site";
+
+const principles = [
+  [
+    "Evidence, not verdicts.",
+    "Authoro describes what was claimed and by whom. It never declares what a work is, and it never scores anyone.",
+  ],
+  [
+    "Every claim is attributed.",
+    "What you supply is marked Author supplied. What a company or society reports is marked as theirs.",
+  ],
+  ["People finalize.", "Tools can help prepare a record, but only the author can complete it."],
+  ["Nothing is silently rewritten.", "Corrections are added alongside what came before, never written over it."],
+  [
+    "Proof without surveillance.",
+    "Authoro keeps fingerprints of your files, not the files, and never watches you work.",
+  ],
+  ["Looking a record up is free.", "Checking a record or a file against it will never sit behind a paywall."],
+];
+---
+
+<Base
+  title="About Authoro"
+  description="Authoro is building a public record for creative work: who made what, when, and who says so. It starts with music."
+>
+  <section class="page-head">
+    <div class="prose">
+      <p class="eyebrow">About</p>
+      <h1>The record behind the work.</h1>
+      <p class="lede">
+        Authoro is building a record for creative work: who made what, when, and who says so. It starts with
+        music.
+      </p>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="prose">
+      <h2>Why</h2>
+      <p>
+        The facts about a song end up everywhere: a voice memo on one phone, a split agreed over text, a licence
+        in somebody's inbox, a registration on a society's website. When a royalty goes missing or a question
+        comes up years later, the record is in pieces. Authoro keeps it in one place, from the first idea on.
+      </p>
+
+      <h2>How it works</h2>
+      <ul class="principles">
+        {
+          principles.map(([title, body]) => (
+            <li>
+              <strong>{title}</strong> <span class="muted">{body}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2>What exists today</h2>
+      <p>
+        <a href="/song-tracker/">The Song Tracker</a>: a free, offline record of your songs, versions, splits and
+        paperwork, in one file you keep.
+      </p>
+      <p>
+        <strong>The protocol</strong>: the rules for fingerprints, records and claims, published as an open-source
+        library anyone can use.
+      </p>
+      <p>
+        <strong>The registry</strong>: a public record at a permanent address, where the people and companies you
+        work with can add what they know. It is in development.
+      </p>
+
+      <h2>Open source</h2>
+      <p>
+        The protocol and the Song Tracker are open source under the Apache-2.0 licence, and so is this website.
+        Read the code, report a problem or suggest a change <a href={REPO_URL}>on GitHub</a>.
+      </p>
+
+      <h2>Get in touch</h2>
+      <p>Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .principles {
+    list-style: none;
+    padding: 0;
+  }
+
+  .principles li {
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+
+  .principles li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+</style>

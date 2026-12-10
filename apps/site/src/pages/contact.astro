@@ -1,0 +1,54 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL, REPO_URL, SECURITY_URL } from "../site";
+---
+
+<Base title="Contact Authoro" description={`Write to Authoro at ${CONTACT_EMAIL}.`}>
+  <section class="page-head">
+    <div class="prose">
+      <p class="eyebrow">Contact</p>
+      <h1>Write to us.</h1>
+      <p class="email"><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+      <p class="lede">Questions, ideas, partnerships, press, or just to say what you'd want from Authoro.</p>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="prose">
+      <div class="grid">
+        <div class="card">
+          <h3>Song Tracker problems</h3>
+          <p class="muted">
+            Found a bug or want a feature? <a href={`${REPO_URL}/issues`}>Open an issue on GitHub</a>, or email
+            us. Please don't attach your backup: describe what happened instead.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Security</h3>
+          <p class="muted">
+            Please report vulnerabilities privately through <a href={SECURITY_URL}>GitHub's security advisories</a>,
+            or by email, not in a public issue.
+          </p>
+        </div>
+      </div>
+      <p class="muted small note">
+        There is no contact form, so nothing you write passes through this website. See the <a href="/privacy/"
+          >privacy notice</a
+        > for what happens to an email.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .email {
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+    margin: 0.5rem 0 1.2rem;
+  }
+
+  .note {
+    margin-top: 2rem;
+  }
+</style>

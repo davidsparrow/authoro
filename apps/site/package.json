@@ -5,6 +5,18 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "rm -rf dist && cp -R public dist"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@fontsource/geist-sans": "5.3.1",
+    "@fontsource/newsreader": "5.3.1",
+    "astro": "6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "5.9.3"
   }
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Builds everything in order: the Song Tracker, then the site with the tracker
-// copied in at /app/, then the size and wording checks. The site's dist folder
+// copied in at /app/, then the size, link and wording checks. The site's dist folder
 // is what GitHub Pages serves.
 
 import { execFileSync } from "node:child_process";
@@ -24,4 +24,5 @@ if (existsSync(join(root, "apps/tracker/package.json"))) {
 }
 
 run("pnpm", ["--filter", "@authoro/site", "build"]);
+run("node", ["scripts/check-links.mjs"]);
 run("node", ["scripts/check-wording.mjs"]);
