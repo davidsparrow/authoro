@@ -41,6 +41,8 @@ jobs:
       - run: pnpm --filter @authoro/tracker build
       - run: pnpm --filter @authoro/tracker exec playwright install --with-deps chromium firefox webkit
       - run: pnpm --filter @authoro/tracker e2e
+      - run: pnpm build
+      - run: pnpm check:site
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

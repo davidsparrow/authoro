@@ -1,0 +1,293 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Demo from "../components/Demo.astro";
+import Seal from "../components/Seal.astro";
+import Base from "../layouts/Base.astro";
+import { TRACKER_APP_PATH, TYPING_LINES } from "../site";
+
+const statements = [
+  {
+    title: "One record for everything you make.",
+    body: "Songs, versions, lyrics, voice memos, artwork and the people behind each one, kept together instead of scattered across phones, inboxes and drives.",
+  },
+  {
+    title: "Every claim says who made it.",
+    body: "What you tell Authoro is marked Author supplied. What a label, publisher or society tells you is marked as theirs. Nothing is dressed up as a fact.",
+  },
+  {
+    title: "Your files stay with you.",
+    body: "Authoro takes a fingerprint of each file on your own device and keeps the fingerprint, not the file. The Song Tracker works offline and sends nothing anywhere.",
+  },
+];
+---
+
+<Base
+  title="Authoro: the master record of everything you make"
+  description="Authoro keeps the record behind your work: every song, every version, and every licence, registration and statement from the companies you work with. Start with the free, offline Song Tracker."
+  overlayHeader
+>
+  <section class="splash" aria-labelledby="splash-title">
+    <canvas class="splash-canvas" data-splash-canvas aria-hidden="true"></canvas>
+    <div class="splash-content">
+      <div class="seal-float" data-splash-seal>
+        <Seal size={128} class="seal" />
+      </div>
+      <h1 id="splash-title" class="typing">
+        <span class="sr-only">{TYPING_LINES.join(" ")}</span>
+        <span class="typing-lines" data-typing aria-hidden="true">
+          {TYPING_LINES.map((line, index) => <span class={`line line-${index + 1}`} data-line>{line}</span>)}
+        </span>
+      </h1>
+    </div>
+    <a class="scroll-cue" href="#what">
+      <span>What Authoro is</span>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+        ><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+        ></path></svg
+      >
+    </a>
+  </section>
+
+  <section id="what" class="section">
+    <div class="wrap">
+      <p class="eyebrow">What Authoro is</p>
+      <h2 class="statements-title">The record behind the work: who made what, and who says so.</h2>
+      <ol class="statements">
+        {
+          statements.map((statement, index) => (
+            <li>
+              <span class="number" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <h3>{statement.title}</h3>
+              <p class="muted">{statement.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section tracker" aria-labelledby="tracker-title">
+    <div class="wrap tracker-cols">
+      <div>
+        <p class="eyebrow">Free · Offline · Open source</p>
+        <h2 id="tracker-title">Start with the Song Tracker.</h2>
+        <p class="lede">
+          One file you keep on your own computer. It asks a few questions, then keeps every song, version, split
+          and document in one place, with a split sheet to print and a backup you can take anywhere.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="/song-tracker/">See the Song Tracker</a>
+          <a class="button" href={TRACKER_APP_PATH}>Open it in your browser</a>
+        </div>
+        <p class="muted small">No account. Nothing to install. Your records stay on your machine.</p>
+      </div>
+      <Demo />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/splash";
+  import "../scripts/demo";
+</script>
+
+<style>
+  .splash {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(ellipse at 50% 38%, #10180f 0%, var(--bg) 62%);
+  }
+
+  .splash-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  .splash-content {
+    width: min(58rem, 100% - 2.5rem);
+    padding-block: 7rem 6rem;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 2.5rem;
+  }
+
+  .seal-float {
+    color: #fff;
+    filter: drop-shadow(0 0 28px rgb(57 181 74 / 0.28)) drop-shadow(0 12px 30px rgb(0 0 0 / 0.6));
+    animation: float 7s ease-in-out infinite;
+  }
+
+  .seal-float :global(.seal) {
+    width: clamp(88px, 14vw, 128px);
+    height: auto;
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .typing {
+    margin: 0;
+    font-size: inherit;
+  }
+
+  .typing-lines {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .line {
+    display: block;
+  }
+
+  .line-1,
+  .line-2 {
+    font-size: clamp(1.95rem, 5.2vw, 3.5rem);
+    line-height: 1.12;
+  }
+
+  .line-2 {
+    color: #dbe5df;
+  }
+
+  .line-3 {
+    margin-top: 0.9rem;
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .typing-lines :global(.rest) {
+    visibility: hidden;
+  }
+
+  .typing-lines :global(.caret) {
+    position: relative;
+  }
+
+  .typing-lines :global(.caret)::after {
+    content: "";
+    position: absolute;
+    left: 0.04em;
+    bottom: -0.12em;
+    width: 0.07em;
+    min-width: 2px;
+    height: 1em;
+    background: var(--accent-bright);
+    animation: blink 1.05s steps(1) infinite;
+  }
+
+  .is-typing :global(.caret)::after {
+    animation: none;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 1.6rem;
+    left: 50%;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    color: var(--faint);
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .scroll-cue:hover {
+    color: var(--text);
+  }
+
+  .scroll-cue svg {
+    animation: nudge 2.4s ease-in-out infinite;
+  }
+
+  @keyframes nudge {
+    50% {
+      transform: translateY(4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seal-float,
+    .scroll-cue svg,
+    .typing-lines :global(.caret)::after {
+      animation: none;
+    }
+  }
+
+  .statements-title {
+    max-width: 34rem;
+    margin-bottom: 3rem;
+  }
+
+  .statements {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.5rem 3rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  }
+
+  .statements li {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 1.4rem;
+  }
+
+  .number {
+    display: block;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-bright);
+    margin-bottom: 1rem;
+    letter-spacing: 0.06em;
+  }
+
+  .statements h3 {
+    font-size: 1.55rem;
+  }
+
+  .tracker {
+    background: linear-gradient(180deg, var(--bg), #0c110e);
+  }
+
+  .tracker-cols {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+
+  @media (max-width: 56rem) {
+    .tracker-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

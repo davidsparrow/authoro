@@ -1,0 +1,27 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The tracker demo, recorded by scripts/record-demo.mjs with made-up people and songs.
+interface Props {
+  caption?: string;
+}
+const { caption = "Setting up, adding a song and a voice memo, then printing the split sheet. Made-up names." } =
+  Astro.props;
+---
+
+<figure class="demo">
+  <video
+    data-autoplay
+    controls
+    loop
+    muted
+    playsinline
+    preload="none"
+    width="1280"
+    height="800"
+    poster="/media/tracker-demo.jpg"
+    aria-label="A short recording of the Song Tracker in use"
+  >
+    <source src="/media/tracker-demo.mp4" type="video/mp4" />
+  </video>
+  <figcaption>{caption}</figcaption>
+</figure>

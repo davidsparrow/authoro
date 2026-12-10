@@ -1,0 +1,88 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import DraftNotice from "../components/DraftNotice.astro";
+import Placeholder from "../components/Placeholder.astro";
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL, LEGAL, REPO_URL } from "../site";
+---
+
+<Base
+  title="Terms of use for Authoro"
+  description="The terms for using authoro.net and the free Authoro Song Tracker, in plain English."
+>
+  <section class="page-head">
+    <div class="prose">
+      <p class="eyebrow">Terms</p>
+      <h1>Terms of use</h1>
+      <p class="lede">The terms for using authoro.net and the free Authoro Song Tracker, in plain English.</p>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="prose">
+      <DraftNotice />
+
+      <h2>Who we are</h2>
+      <p>
+        authoro.net and the Authoro Song Tracker are run by <Placeholder>{LEGAL.name}</Placeholder> ("we"). By using
+        the site or the tracker, you agree to these terms. Contact us at <a href={`mailto:${CONTACT_EMAIL}`}
+          >{CONTACT_EMAIL}</a
+        >.
+      </p>
+
+      <h2>The software licence</h2>
+      <p>
+        The Song Tracker is open-source software under the <a href={`${REPO_URL}/blob/main/LICENSE`}
+          >Apache License 2.0</a
+        >. That licence decides what you may do with the code: use it, copy it, change it and share it. These
+        terms cover the website and how we deal with you; where they differ from the licence about the code, the
+        licence wins.
+      </p>
+
+      <h2>Your records are yours</h2>
+      <p>
+        Everything you put in the tracker stays on your device, and it belongs to you or to whoever owns it
+        already. We never receive it. That also means we can't get it back if it's lost, so keep backups: the
+        tracker will remind you.
+      </p>
+
+      <h2>What a record means</h2>
+      <p>
+        A record in the tracker says what you, or the people you work with, entered. It is labelled Author
+        supplied because nobody else has checked it. Nothing in the tracker or on this site is a judgement about
+        who made a work or how it was made.
+      </p>
+      <p>
+        A split sheet is a tool to help people agree and keep track. It is only a contract if the people on it
+        sign it as one, and it doesn't replace registering a song with your collecting society, publisher or
+        distributor. For anything that matters, get advice from a lawyer or your society.
+      </p>
+
+      <h2>Use it fairly</h2>
+      <p>
+        Don't use the site or the tracker to break the law or to make records you know are false about other
+        people's work.
+      </p>
+
+      <h2>Our name and seal</h2>
+      <p>
+        "Authoro" and the Authoro seal are our trademarks. The software licence doesn't give you the right to use
+        them; see our <a href={`${REPO_URL}/blob/main/TRADEMARKS.md`}>trademark guidelines</a>.
+      </p>
+
+      <h2>No guarantees</h2>
+      <p>
+        The site and the tracker are free and provided as they are, without promises that they'll be available,
+        free of errors, or right for your purpose. As far as the law allows, we aren't responsible for lost data,
+        lost income, or other indirect losses from using them. Nothing in these terms limits a responsibility the
+        law doesn't let us limit, or takes away rights you have as a consumer where you live.
+      </p>
+
+      <h2>Changes and law</h2>
+      <p>
+        If these terms change, we'll update them here and change the date at the top. They are governed by the
+        law of <Placeholder>{LEGAL.jurisdiction}</Placeholder>.
+      </p>
+    </div>
+  </section>
+</Base>

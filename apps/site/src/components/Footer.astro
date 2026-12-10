@@ -1,0 +1,95 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import { CONTACT_EMAIL, REPO_URL } from "../site";
+import Seal from "./Seal.astro";
+---
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div class="about">
+      <a class="brand" href="/"><Seal size={22} /> Authoro</a>
+      <p class="muted small">The record behind the work.</p>
+      <p class="faint small">
+        This site sets no cookies and runs no analytics. The code is open source under Apache-2.0; the name and
+        seal are <a href={`${REPO_URL}/blob/main/TRADEMARKS.md`}>trademarks</a>.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/song-tracker/">Song Tracker</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href={REPO_URL}>Source on GitHub</a></li>
+      </ul>
+      <ul>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-block: 3rem;
+    background: #080a09;
+  }
+
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2rem 3rem;
+  }
+
+  .about {
+    max-width: 26rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .faint {
+    color: var(--faint);
+  }
+
+  .faint a {
+    color: inherit;
+  }
+
+  nav {
+    display: flex;
+    gap: 3rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li + li {
+    margin-top: 0.45rem;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  nav a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+</style>

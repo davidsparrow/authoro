@@ -1,0 +1,246 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Demo from "../components/Demo.astro";
+import Base from "../layouts/Base.astro";
+import { RELEASES_URL, TRACKER_APP_PATH, TRACKER_DOWNLOAD_URL, TRACKER_SOURCE_URL } from "../site";
+
+const lenses = [
+  {
+    title: "Songwriter, lyricist or composer",
+    body: "Words, music or both, your co-writers and their shares of the composition, the lyrics with a fingerprint, samples, and your society and publisher.",
+  },
+  {
+    title: "Producer or beatmaker",
+    body: "What you did, from the beat to the master, your deal and beat licence, stems and bounces, samples, and the shares of the master. If you wrote music too, the composition side opens up.",
+  },
+  {
+    title: "Performing artist or band",
+    body: "Solo or band, who owns the recording, the release date, label or distributor, ISRC and UPC, and your neighbouring-rights society.",
+  },
+  {
+    title: "Manager, publisher or label",
+    body: "Records for each client you look after, marked as prepared by you, so nobody mistakes your notes for theirs.",
+  },
+];
+
+const keeps = [
+  ["Songs and every version", "First version, demos, remixes, radio edits, live takes and translations, linked together."],
+  [
+    "The people",
+    "Legal and stage names, roles, society, IPI number and publisher, entered once and reused on every song.",
+  ],
+  ["Splits that add up", "Composition and master shares to two decimal places, checked against 100%."],
+  ["A split sheet", "Ready to print and sign, with an export pack to send to everyone on the song."],
+  [
+    "Your files",
+    "Voice memos, demos, artwork, video and lyrics, each with a fingerprint taken on your machine.",
+  ],
+  [
+    "Outside paperwork",
+    "Licences, registrations and statements, each labelled with the company it came from.",
+  ],
+  [
+    "How each part was made",
+    "Stamps that show, part by part, what you said about how the song was made. Marked Author supplied.",
+  ],
+  ["A history of every change", "Each entry is chained to the one before, so a gap or an edit shows."],
+];
+---
+
+<Base
+  title="Authoro Song Tracker: a free, offline record of your songs"
+  description="One file that keeps every song you make: the versions, the people, the splits, the files and the paperwork. No account, no upload, and nothing sent anywhere."
+>
+  <section class="page-head hero">
+    <div class="wrap hero-cols">
+      <div>
+        <p class="eyebrow">Free · Offline · Open source</p>
+        <h1>Authoro Song Tracker</h1>
+        <p class="lede">
+          One file that keeps every song you make: the versions, the people, the splits, the files and the
+          paperwork. No account, no upload, and nothing sent anywhere.
+        </p>
+        <div class="actions">
+          <a class="button primary" href={TRACKER_DOWNLOAD_URL}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"
+              ><path
+                d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path></svg
+            >
+            Download the file
+          </a>
+          <a class="button" href={TRACKER_APP_PATH}>Open in your browser</a>
+        </div>
+        <p class="muted small">
+          One small HTML file. Open it in any modern browser, online or off. <a href={RELEASES_URL}
+            >All versions</a
+          > · <a href={TRACKER_SOURCE_URL}>Source code</a>
+        </p>
+      </div>
+      <Demo />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Who it is for</p>
+      <h2>It asks what you do, then shows only what you need.</h2>
+      <p class="lede">
+        A songwriter never wades through release codes, and a performer never sees composition splits they
+        didn't ask for. If you wore more than one hat on a song, add the other one on purpose.
+      </p>
+      <div class="grid lenses">
+        {
+          lenses.map((lens) => (
+            <div class="card">
+              <h3>{lens.title}</h3>
+              <p class="muted">{lens.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">What it keeps</p>
+      <h2>Everything about a song, in one place.</h2>
+      <dl class="keeps">
+        {
+          keeps.map(([term, detail]) => (
+            <div>
+              <dt>{term}</dt>
+              <dd class="muted">{detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap private-cols">
+      <div>
+        <p class="eyebrow">Private by design</p>
+        <h2>Your files never leave your machine.</h2>
+      </div>
+      <div class="private-body">
+        <p>
+          Everything you add is stored in your browser's own storage, on your computer. The tracker makes no
+          network requests at all: its security policy forbids them, so there is nowhere for your songs to go.
+        </p>
+        <p>
+          That also means your records are only as safe as that storage. A browser can clear it, and a lost
+          laptop takes it with it. So the tracker keeps a backup reminder in view. A backup is one zip file
+          with every record and file, plus a list of fingerprints that the tracker checks when you import it.
+        </p>
+        <p class="muted">
+          Each copy keeps its own records: the downloaded file and the web version at <code>authoro.net/app</code>
+          don't share them. To move between copies, or to another computer, make a backup and import it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="grid">
+        <div class="card">
+          <h3>Tested where you are</h3>
+          <p class="muted">
+            Each release is tested in the engines behind Chrome and Edge, Firefox, and Safari, both from the
+            downloaded file and from the web.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Yours to keep</h3>
+          <p class="muted">
+            The tracker is open source under the Apache-2.0 licence. The file you download keeps working even if
+            this website goes away.
+          </p>
+        </div>
+        <div class="card">
+          <h3>A public record, later</h3>
+          <p class="muted">
+            The Authoro registry, still in the works, will let you publish a record anyone can look up free.
+            You'll be able to bring a song across from a backup, and only you, signed in, can complete it.
+          </p>
+        </div>
+      </div>
+      <div class="actions center">
+        <a class="button primary" href={TRACKER_DOWNLOAD_URL}>Download the Song Tracker</a>
+        <a class="button" href={TRACKER_APP_PATH}>Open in your browser</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/demo";
+</script>
+
+<style>
+  .hero {
+    padding-bottom: clamp(3rem, 8vw, 5rem);
+  }
+
+  .hero-cols {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .private-cols {
+    display: grid;
+    gap: 2rem 4rem;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  @media (max-width: 56rem) {
+    .hero-cols,
+    .private-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lenses {
+    margin-top: 2.5rem;
+  }
+
+  .keeps {
+    margin: 2.5rem 0 0;
+    display: grid;
+    gap: 2rem 3rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  }
+
+  .keeps div {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 1rem;
+  }
+
+  dt {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    margin-bottom: 0.3rem;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .private-body p:first-child {
+    font-size: 1.15rem;
+  }
+
+  .center {
+    justify-content: center;
+    margin-top: 3rem;
+  }
+</style>
