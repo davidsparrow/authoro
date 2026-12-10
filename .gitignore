@@ -22,3 +22,4 @@ scripts/.demo/
 .DS_Store
 npm-debug.log*
 .pnpm-debug.log*
+apps/site/public/app/

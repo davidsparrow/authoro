@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: Apache-2.0
+import "fake-indexeddb/auto";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { prepareFile, TrackerStore } from "../src/db/store";
+import { readBackup } from "../src/model/backup";
+import { verifyChain } from "../src/model/history";
+import { newId } from "../src/model/ids";
+import { songSchema, type TrackerData } from "../src/model/schema";
+
+let store: TrackerStore;
+let dbName: string;
+
+beforeEach(async () => {
+  dbName = `test-${Math.random()}`;
+  store = await TrackerStore.open(dbName);
+  await store.setup({ displayName: "Sam Rivera", mode: "self", lens: "songwriter" });
+});
+
+afterEach(() => store.close());
+
+async function addSong(title = "Paper Lanterns") {
+  const at = new Date().toISOString();
+  const jo = store.newPerson("Jo Okafor");
+  const memo = await prepareFile(
+    new Blob([new TextEncoder().encode("fictional voice memo")], { type: "audio/wav" }),
+    "memo.wav",
+  );
+  const song = songSchema.parse({
+    id: newId("S"),
+    title,
+    firstVersionId: null,
+    versionKind: "first",
+    subjectPersonId: store.data.profile!.selfPersonId,
+    lenses: ["songwriter"],
+    songwriter: { wrote: "both", withCowriters: true, publisherMode: "self" },
+    createdAt: at,
+    updatedAt: at,
+  });
+  const contributor = (id: string, personId: string, share: number, offset: number) => ({
+    id,
+    songId: song.id,
+    personId,
+    role: "Songwriter",
+    aspects: ["lyrics" as const],
+    compositionShare: share,
+    masterShare: null,
+    createdAt: new Date(Date.parse(at) + offset).toISOString(),
+    updatedAt: at,
+  });
+  return store.createSong({
+    song,
+    people: [jo],
+    contributors: [
+      contributor(newId("C"), store.data.profile!.selfPersonId, 5000, 1),
+      contributor(newId("C"), jo.id, 5000, 2),
+    ],
+    attributes: [
+      {
+        attribute: {
+          id: newId("A"),
+          songId: song.id,
+          label: "Voice memo",
+          type: "audio",
+          text: "",
+          mediaId: memo.media.id,
+          createdAt: at,
+          updatedAt: at,
+        },
+        file: memo,
+      },
+    ],
+    documents: [],
+  });
+}
+
+const comparable = (data: TrackerData) => ({ ...data, history: data.history.map((entry) => entry.hash) });
+
+describe("the store", () => {
+  it("logs every change in an intact, append-only chain", async () => {
+    const seen: string[][] = [];
+    const record = () => seen.push(store.data.history.map((entry) => entry.hash));
+    record();
+    const song = await addSong();
+    record();
+    await store.setShares(
+      song.id,
+      "compositionShare",
+      new Map(store.contributorsOf(song.id).map((c, i) => [c.id, i === 0 ? 6000 : 4000])),
+    );
+    record();
+    await store.createVersion(song.id, "remix", "Club mix");
+    record();
+    for (let index = 1; index < seen.length; index += 1) {
+      expect(seen[index]!.length).toBeGreaterThan(seen[index - 1]!.length);
+      expect(seen[index]!.slice(0, seen[index - 1]!.length)).toEqual(seen[index - 1]);
+    }
+    expect((await verifyChain(store.data.history)).ok).toBe(true);
+  });
+
+  it("has no way to edit or remove a history entry", () => {
+    const methods = Object.getOwnPropertyNames(TrackerStore.prototype);
+    expect(methods.filter((name) => /history/i.test(name))).toEqual(["historyOf"]);
+  });
+
+  it("keeps the data after reopening", async () => {
+    const song = await addSong();
+    store.close();
+    store = await TrackerStore.open(dbName);
+    expect(store.song(song.id)?.title).toBe("Paper Lanterns");
+    expect(store.contributorsOf(song.id)).toHaveLength(2);
+    expect((await verifyChain(store.data.history)).ok).toBe(true);
+  });
+
+  it("ties versions to the first version and copies its people", async () => {
+    const song = await addSong();
+    const remix = await store.createVersion(song.id, "remix", "Club mix");
+    expect(remix.firstVersionId).toBe(song.id);
+    expect(remix.aspects).toEqual({});
+    expect(store.contributorsOf(remix.id)).toHaveLength(2);
+    const live = await store.createVersion(remix.id, "live", "");
+    expect(live.firstVersionId).toBe(song.id);
+    expect(store.versionsOf(live.id).map((version) => version.id)).toEqual([song.id, remix.id, live.id]);
+    await expect(store.deleteSong(song.id)).rejects.toThrow(/other versions/);
+  });
+
+  it("exports, wipes, imports and comes back identical", async () => {
+    await addSong();
+    await addSong("Second Song");
+    const before = structuredClone(store.data);
+    const blobsBefore = await Promise.all(
+      store.data.media.map(async (media) => [
+        media.id,
+        new Uint8Array(await (await store.blob(media.id))!.arrayBuffer()),
+      ]),
+    );
+
+    const { bytes, fileName } = await store.exportBackup();
+    expect(fileName).toMatch(/^authoro-backup-\d{4}-\d{2}-\d{2}\.zip$/);
+    const afterBackup = structuredClone(store.data);
+
+    await store.wipe();
+    expect(store.data.songs).toHaveLength(0);
+    expect(store.data.history).toHaveLength(0);
+
+    await store.replaceWith(await readBackup(bytes));
+    const restored = store.data;
+    // The backup holds everything up to the moment it was made...
+    expect(comparable({ ...restored, history: restored.history.slice(0, before.history.length) })).toEqual(
+      comparable(before),
+    );
+    expect(restored.profile).toEqual(before.profile);
+    // ...then the "Made a backup" entry isn't in it, and the import adds its own entry.
+    expect(afterBackup.history).toHaveLength(before.history.length + 1);
+    expect(restored.history).toHaveLength(before.history.length + 1);
+    expect(restored.history.at(-1)!.action).toBe("import");
+    expect((await verifyChain(restored.history)).ok).toBe(true);
+    const blobsAfter = await Promise.all(
+      restored.media.map(async (media) => [
+        media.id,
+        new Uint8Array(await (await store.blob(media.id))!.arrayBuffer()),
+      ]),
+    );
+    expect(blobsAfter).toEqual(blobsBefore);
+  });
+
+  it("refuses to remove a person who is still on a song", async () => {
+    const song = await addSong();
+    const jo = store.contributorsOf(song.id)[1]!.personId;
+    await expect(store.deletePerson(jo)).rejects.toThrow(/still on/);
+  });
+
+  it("deletes a song with its files, leaving a line in the history", async () => {
+    const song = await addSong();
+    const mediaId = store.attributesOf(song.id)[0]!.mediaId!;
+    await store.deleteSong(song.id);
+    expect(store.song(song.id)).toBeUndefined();
+    expect(store.media(mediaId)).toBeUndefined();
+    expect(await store.blob(mediaId)).toBeUndefined();
+    expect(store.data.history.at(-1)!.summary).toBe('Deleted "Paper Lanterns"');
+  });
+
+  it("rejects records that fail the schema without writing anything", async () => {
+    const song = await addSong();
+    const length = store.data.history.length;
+    await expect(store.updateSong({ ...song, title: "" })).rejects.toThrow();
+    expect(store.data.history).toHaveLength(length);
+    expect(store.song(song.id)!.title).toBe("Paper Lanterns");
+  });
+});

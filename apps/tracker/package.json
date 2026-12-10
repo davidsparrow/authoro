@@ -1,0 +1,34 @@
+{
+  "name": "@authoro/tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Authoro Song Tracker: a free, offline record of your songs, versions, splits, media and paperwork.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@fontsource/geist-sans": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@playwright/test": "^1.66.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^22.20.8",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "5.9.3",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@authoro/core": "workspace:*",
+    "fflate": "^0.8.4",
+    "idb": "^8.0.4",
+    "preact": "^11.3.0",
+    "zod": "^4.6.7"
+  }
+}
