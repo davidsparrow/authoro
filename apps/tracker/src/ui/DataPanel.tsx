@@ -43,13 +43,16 @@ export function StorageNote() {
         <>
           <strong>You opened the downloaded file.</strong> Its data is kept by this browser
           {firefox ? ", tied to where the file is saved" : ""}. Moving the file or clearing browser data can
-          lose it, so make backups. For everyday use, <a href={HOSTED_URL}>{HOSTED_URL}</a> is a steadier
-          home. The two copies don't share data; a backup moves it across.
+          lose it, so press <strong>Back up</strong> often (at the top of the page, once you're set up). Each
+          backup downloads one .zip of everything to your computer. For a steadier home, import that .zip at{" "}
+          <a href={HOSTED_URL}>{HOSTED_URL}</a>: the two copies don't share data, so a backup is how you move
+          across. When the Authoro registry opens, the same .zip will bring your songs into it.
         </>
       ) : (
         <>
           <strong>Your data stays in this browser,</strong> on this device, at this address. Nothing is
-          uploaded. Clearing browser data deletes it, so make backups.
+          uploaded. Clearing browser data deletes it, so press <strong>Back up</strong> often: each backup
+          downloads one .zip of everything to your computer.
         </>
       )}
     </div>

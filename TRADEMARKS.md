@@ -1,6 +1,6 @@
 # Trademarks
 
-The code in this repository is licensed under Apache-2.0. The licence covers the code, not the brand. **Authoro**, the Authoro seal, the Authoro letter mark and the Authoro Mark are trademarks of the Authoro project, and Apache-2.0 §6 says the licence does not grant permission to use them.
+The code in this repository is licensed under Apache-2.0. The licence covers the code, not the brand. **Authoro**, the Authoro seal, the Authoro letter mark and the Authoro Mark are trademarks of IndieEra, and Apache-2.0 §6 says the licence does not grant permission to use them.
 
 ## You may
 

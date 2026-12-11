@@ -2,6 +2,11 @@
 
 Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## 0.1.1
+
+- **Clearer advice on backups.** The note on the setup screen and the storage page now says to press **Back up** often, that each backup downloads one .zip of everything to your computer, and that importing that .zip at [authoro.net/app/](https://authoro.net/app/) moves your songs to a steadier home. When the Authoro registry opens, the same .zip will bring them into it.
+- **Lists keep their order.** Files added in the same instant, and versions made one after another, now come back in the same order after a backup is restored or the tracker is reopened.
+
 ## 0.1.0
 
 The first release of the Authoro Song Tracker: a free, offline record of your songs in one HTML file. Download it, open it in Chrome, Edge, Firefox or Safari, and start. No account, and nothing is sent anywhere.

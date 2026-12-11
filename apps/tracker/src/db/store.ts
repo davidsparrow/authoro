@@ -111,14 +111,25 @@ export async function lyricsRecord(text: string): Promise<Song["lyrics"]> {
   return { text, contentHash: fingerprint.contentHash, textHash: fingerprint.textHash! };
 }
 
-/** Timestamps a millisecond apart, so records created together keep their order. */
+let lastStamp = 0;
+
+/**
+ * Timestamps a millisecond apart, so records created together keep their
+ * order. Each call starts after the previous call's last stamp, so records
+ * created one after another, even within the same millisecond, keep theirs too.
+ */
 export function timestamps(count: number): string[] {
-  const start = Date.now();
+  const start = Math.max(Date.now(), lastStamp + 1);
+  lastStamp = start + count - 1;
   return Array.from({ length: count }, (_, index) => new Date(start + index).toISOString());
 }
 
+// Ties on the timestamp fall back to the id, so the order never depends on
+// the order records were read in: a restored backup lists things as before.
+const byTime = (a: { at: string; id: string }, b: { at: string; id: string }) =>
+  a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 const byCreated = <T extends { createdAt: string; id: string }>(a: T, b: T) =>
-  a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id < b.id ? -1 : 1;
+  byTime({ at: a.createdAt, id: a.id }, { at: b.createdAt, id: b.id });
 
 function sortData(data: TrackerData): TrackerData {
   return {
@@ -128,7 +139,7 @@ function sortData(data: TrackerData): TrackerData {
     contributors: [...data.contributors].sort(byCreated),
     attributes: [...data.attributes].sort(byCreated),
     documents: [...data.documents].sort(byCreated),
-    media: [...data.media].sort((a, b) => (a.addedAt < b.addedAt ? -1 : a.addedAt > b.addedAt ? 1 : 0)),
+    media: [...data.media].sort((a, b) => byTime({ at: a.addedAt, id: a.id }, { at: b.addedAt, id: b.id })),
     history: [...data.history].sort((a, b) => a.seq - b.seq),
   };
 }
@@ -325,9 +336,10 @@ export class TrackerStore {
     const song = this.song(songId);
     if (!song) return [];
     const rootId = song.firstVersionId ?? song.id;
-    return this.data.songs.filter(
-      (candidate) => candidate.id === rootId || candidate.firstVersionId === rootId,
-    );
+    // The first version leads; the rest follow in the order they were made.
+    return this.data.songs
+      .filter((candidate) => candidate.id === rootId || candidate.firstVersionId === rootId)
+      .sort((a, b) => (a.id === rootId ? -1 : b.id === rootId ? 1 : 0));
   }
 
   /** History entries about a song family and everything attached to it. */

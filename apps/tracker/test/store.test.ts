@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import "fake-indexeddb/auto";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareFile, TrackerStore } from "../src/db/store";
 import { readBackup } from "../src/model/backup";
 import { verifyChain } from "../src/model/history";
@@ -111,6 +111,21 @@ describe("the store", () => {
     expect((await verifyChain(store.data.history)).ok).toBe(true);
   });
 
+  it("lists files in the same order after reopening, even when added in the same instant", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T12:00:00.000Z"));
+    try {
+      for (let index = 0; index < 6; index++) await addSong(`Song ${index}`);
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(new Set(store.data.media.map((media) => media.addedAt)).size).toBe(1);
+    const order = store.data.media.map((media) => media.id);
+    store.close();
+    store = await TrackerStore.open(dbName);
+    expect(store.data.media.map((media) => media.id)).toEqual(order);
+  });
+
   it("ties versions to the first version and copies its people", async () => {
     const song = await addSong();
     const remix = await store.createVersion(song.id, "remix", "Club mix");
@@ -121,6 +136,20 @@ describe("the store", () => {
     expect(live.firstVersionId).toBe(song.id);
     expect(store.versionsOf(live.id).map((version) => version.id)).toEqual([song.id, remix.id, live.id]);
     await expect(store.deleteSong(song.id)).rejects.toThrow(/other versions/);
+  });
+
+  it("keeps versions made in the same millisecond in the order they were made", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T12:00:00.000Z"));
+    try {
+      const song = await addSong();
+      const made = [song.id];
+      for (const kind of ["demo", "remix", "radio-edit", "live"] as const)
+        made.push((await store.createVersion(song.id, kind, "")).id);
+      expect(store.versionsOf(song.id).map((version) => version.id)).toEqual(made);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("exports, wipes, imports and comes back identical", async () => {
