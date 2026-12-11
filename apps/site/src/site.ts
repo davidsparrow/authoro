@@ -19,11 +19,12 @@ export const TYPING_LINES = [
 ];
 
 /**
- * Not decided yet. The Terms and Privacy pages show these in a highlight so
- * nobody mistakes a draft for the finished text.
+ * Who runs the site, and what the Terms and Privacy drafts still leave open.
+ * A value in square brackets is not decided yet: the pages show it in a
+ * highlight so nobody mistakes a draft for the finished text.
  */
 export const LEGAL = {
-  name: "[Legal name of the operator]",
+  name: "IndieEra",
   jurisdiction: "[Country or state whose law applies]",
   draftDate: "10 December 2026",
 };
