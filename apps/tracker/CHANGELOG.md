@@ -2,6 +2,10 @@
 
 Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## 0.1.2
+
+- **No error in the browser console.** Opening the tracker logged "Refused to evaluate a string as JavaScript". The library that checks records tried once to compile code at runtime, the tracker's security policy blocked it as designed, and nothing broke, but the error looked alarming. The library is now told not to try.
+
 ## 0.1.1
 
 - **Clearer advice on backups.** The note on the setup screen and the storage page now says to press **Back up** often, that each backup downloads one .zip of everything to your computer, and that importing that .zip at [authoro.net/app/](https://authoro.net/app/) moves your songs to a steadier home. When the Authoro registry opens, the same .zip will bring them into it.
