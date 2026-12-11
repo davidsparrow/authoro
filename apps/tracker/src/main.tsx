@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// First, before @authoro/core or any schema module builds a zod schema.
+import "./model/zod";
 import { render } from "preact";
 import { TrackerStore } from "./db/store";
 import { App } from "./ui/App";

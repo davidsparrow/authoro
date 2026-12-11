@@ -16,7 +16,7 @@
 
 import { formatHash, sha256Hex } from "@authoro/core";
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
-import { z } from "zod";
+import { z } from "./zod";
 import { version } from "../../package.json";
 import { verifyChain } from "./history";
 import { checkReferences, snapshotSchema, TRACKER_SCHEMA, type Snapshot, type TrackerData } from "./schema";

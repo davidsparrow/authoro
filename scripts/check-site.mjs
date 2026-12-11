@@ -109,6 +109,12 @@ await visit("/", {
     if (await page.locator("[data-typing] .caret").count()) problems.push("/: reduced motion still types");
   },
 });
+// The Song Tracker, built into the site at /app/, under its own stricter policy.
+await visit("/app/", {
+  check: async (page) => {
+    await page.getByTestId("storage-note").waitFor({ timeout: 10_000 });
+  },
+});
 await visit("/no-such-page/", {
   check: async (page) => {
     if (!(await page.getByRole("heading", { name: "That page isn't here." }).isVisible())) {
@@ -130,4 +136,6 @@ if (unexpected.length > 0) {
   console.error(`check-site: ${unexpected.length} problem(s):\n  ${unexpected.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`check-site: ${pages.length} page(s) load cleanly, with no outside requests.`);
+console.log(
+  `check-site: ${pages.length} page(s) and the Song Tracker load cleanly, with no outside requests.`,
+);

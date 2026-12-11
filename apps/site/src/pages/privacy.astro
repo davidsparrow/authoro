@@ -1,7 +1,5 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-import DraftNotice from "../components/DraftNotice.astro";
-import Placeholder from "../components/Placeholder.astro";
 import Base from "../layouts/Base.astro";
 import { CONTACT_EMAIL, LEGAL } from "../site";
 ---
@@ -18,13 +16,12 @@ import { CONTACT_EMAIL, LEGAL } from "../site";
         The short version: this site sets no cookies and runs no analytics, and the Song Tracker sends nothing
         anywhere. We hold almost nothing about you.
       </p>
+      <p class="muted small">Last updated {LEGAL.updated}</p>
     </div>
   </section>
 
   <section class="page-body">
     <div class="prose">
-      <DraftNotice />
-
       <h2>Who we are</h2>
       <p>
         authoro.net and the Authoro Song Tracker are run by {LEGAL.name} ("we"). For
@@ -36,6 +33,10 @@ import { CONTACT_EMAIL, LEGAL } from "../site";
         <li>No cookies, no analytics, no advertising and no tracking pixels.</li>
         <li>No scripts, fonts or images from other companies. Everything comes from authoro.net itself.</li>
         <li>No forms and no accounts, so the site never receives anything you type.</li>
+        <li>
+          Because nothing here tracks you, a "Do Not Track" or Global Privacy Control signal from your browser
+          changes nothing: every visit is treated the same way.
+        </li>
       </ul>
       <p>
         The site is hosted on GitHub Pages. Like any web host, GitHub receives each request, including your IP
@@ -81,7 +82,7 @@ import { CONTACT_EMAIL, LEGAL } from "../site";
       <h2>Changes</h2>
       <p>
         If this notice changes, we'll update it here and change the date at the top. The law that applies is the
-        law of <Placeholder>{LEGAL.jurisdiction}</Placeholder>, without taking away any protection the law where
+        law of {LEGAL.jurisdiction}, without taking away any protection the law where
         you live gives you.
       </p>
     </div>

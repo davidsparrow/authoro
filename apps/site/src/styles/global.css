@@ -18,8 +18,6 @@
   --accent: #39b54a;
   --accent-bright: #5fd16f;
   --accent-ink: #04170a;
-  --highlight: #3a2d0b;
-  --highlight-text: #f6d28a;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Geist Sans", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --page: min(72rem, 100% - 2.5rem);
@@ -294,31 +292,6 @@ code {
 
 .page-body li {
   margin-bottom: 0.4em;
-}
-
-.notice {
-  border: 1px solid #6b5418;
-  background: var(--highlight);
-  color: var(--highlight-text);
-  border-radius: var(--radius);
-  padding: 1rem 1.25rem;
-  margin: 0 0 2rem;
-}
-
-.notice strong {
-  color: #fff3d6;
-}
-
-.notice p:last-child {
-  margin-bottom: 0;
-}
-
-mark.placeholder {
-  background: var(--highlight);
-  color: var(--highlight-text);
-  border: 1px dashed #8a6d20;
-  border-radius: 4px;
-  padding: 0 0.3em;
 }
 
 /* Demo figure */
