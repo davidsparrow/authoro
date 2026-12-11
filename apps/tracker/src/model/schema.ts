@@ -8,7 +8,7 @@
  * `checkReferences`.
  */
 
-import { z } from "zod";
+import { z } from "./zod";
 
 export const TRACKER_SCHEMA = "authoro-tracker/1";
 
