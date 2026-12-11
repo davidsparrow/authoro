@@ -19,12 +19,12 @@ export const TYPING_LINES = [
 ];
 
 /**
- * Who runs the site, and what the Terms and Privacy drafts still leave open.
- * A value in square brackets is not decided yet: the pages show it in a
- * highlight so nobody mistakes a draft for the finished text.
+ * Who runs the site and which law applies, as the Terms and Privacy pages
+ * state them. Both pages promise that the date at the top changes when they
+ * do, so change `updated` with any edit to either page.
  */
 export const LEGAL = {
   name: "IndieEra",
-  jurisdiction: "[Country or state whose law applies]",
-  draftDate: "10 December 2026",
+  jurisdiction: "the State of California, United States",
+  updated: "11 December 2026",
 };

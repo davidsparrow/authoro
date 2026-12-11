@@ -1,7 +1,5 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-import DraftNotice from "../components/DraftNotice.astro";
-import Placeholder from "../components/Placeholder.astro";
 import Base from "../layouts/Base.astro";
 import { CONTACT_EMAIL, LEGAL, REPO_URL } from "../site";
 ---
@@ -15,13 +13,12 @@ import { CONTACT_EMAIL, LEGAL, REPO_URL } from "../site";
       <p class="eyebrow">Terms</p>
       <h1>Terms of use</h1>
       <p class="lede">The terms for using authoro.net and the free Authoro Song Tracker, in plain English.</p>
+      <p class="muted small">Last updated {LEGAL.updated}</p>
     </div>
   </section>
 
   <section class="page-body">
     <div class="prose">
-      <DraftNotice />
-
       <h2>Who we are</h2>
       <p>
         authoro.net and the Authoro Song Tracker are run by {LEGAL.name} ("we"). By using
@@ -81,7 +78,7 @@ import { CONTACT_EMAIL, LEGAL, REPO_URL } from "../site";
       <h2>Changes and law</h2>
       <p>
         If these terms change, we'll update them here and change the date at the top. They are governed by the
-        law of <Placeholder>{LEGAL.jurisdiction}</Placeholder>.
+        law of {LEGAL.jurisdiction}.
       </p>
     </div>
   </section>
