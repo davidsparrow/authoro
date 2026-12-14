@@ -3,8 +3,8 @@
 //
 // Opens every page of the built site in Chromium and fails on a console
 // error, a content-security-policy violation, a missing file, or any request
-// to another server. Also checks that the splash types its line, and that a
-// visitor who prefers reduced motion gets the whole line at once.
+// to another server. Also checks that the splash's moving line runs and pauses
+// on a whole line, and that a visitor who prefers reduced motion gets it still.
 //
 // Usage: node scripts/check-site.mjs   (after pnpm build)
 
@@ -93,7 +93,22 @@ for (const path of pages) await visit(path);
 // Scroll the demo into view, so the video and its poster load too.
 await visit("/", {
   check: async (page) => {
-    await page.locator("[data-typing].is-typed").waitFor({ timeout: 15_000 });
+    // The moving line runs, moves past its first ending, and pauses on a whole ending.
+    await page.locator("[data-tagline].is-running").waitFor({ timeout: 10_000 });
+    const live = page.locator("[data-tagline-live]");
+    const first = await live.innerText();
+    await page.waitForFunction(
+      (text) => document.querySelector("[data-tagline-live]")?.textContent !== text,
+      first,
+      { timeout: 10_000 },
+    );
+    await page.locator("[data-tagline-pause]").click();
+    if ((await page.locator("[data-tagline-pause]").getAttribute("aria-pressed")) !== "true")
+      problems.push("/: the pause button doesn't pause");
+    const paused = await live.innerText();
+    await page.waitForTimeout(600);
+    if (!/^A place to .+\.$/.test(paused) || (await live.innerText()) !== paused)
+      problems.push(`/: pausing doesn't hold a whole line (${JSON.stringify(paused)})`);
     await page.locator("video").scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector("video")?.readyState >= 2, null, {
       timeout: 10_000,
@@ -103,10 +118,16 @@ await visit("/", {
 await visit("/", {
   reducedMotion: "reduce",
   check: async (page) => {
-    const text = await page.locator("[data-typing]").innerText();
-    if (!text.includes("from the companies you work with."))
-      problems.push("/: reduced motion hides the line");
-    if (await page.locator("[data-typing] .caret").count()) problems.push("/: reduced motion still types");
+    const text = await page.locator("[data-tagline-live]").innerText();
+    if (text !== "A place to record your authorship.") problems.push("/: reduced motion hides the line");
+    await page.waitForTimeout(3000);
+    if (
+      (await page.locator("[data-tagline-live]").innerText()) !== text ||
+      (await page.locator(".caret").count())
+    )
+      problems.push("/: reduced motion still types");
+    if (await page.locator("[data-tagline-pause]").isVisible())
+      problems.push("/: reduced motion shows a pause button for a line that doesn't move");
   },
 });
 // The Song Tracker, built into the site at /app/, under its own stricter policy.
