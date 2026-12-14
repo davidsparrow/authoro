@@ -127,21 +127,21 @@ function startCanvas(canvas: HTMLCanvasElement, anchor: HTMLElement): void {
 /** How the moving line paces itself, in milliseconds. */
 const TYPE_MS = 52;
 const ERASE_MS = 26;
-const HOLD_MS = 2100;
-const LAST_HOLD_MS = 2800;
+const HOLD_MS = 1350;
+const LAST_HOLD_MS = 1800;
 const GAP_MS = 380;
 
 /**
  * Keeps the prefix in place and types each ending, waits, then erases it and
  * types the next, round and round. It starts on the first ending already
- * typed, which is what the page shows without JavaScript. The button pauses
- * it on a whole ending, and it rests while the tab or the splash is out of
- * sight. Visitors who prefer reduced motion keep the first ending, still.
+ * typed, which is what the page shows without JavaScript. It rests while the
+ * tab or the splash is out of sight. Visitors who prefer reduced motion keep
+ * the first ending, still, and if they switch it on mid-line the line stops on
+ * a whole ending.
  */
 function startTagline(root: HTMLElement): void {
   const live = root.querySelector<HTMLElement>("[data-tagline-live]");
-  const button = root.querySelector<HTMLButtonElement>("[data-tagline-pause]");
-  if (!live || !button || reduceMotion.matches || TAGLINE_ENDINGS.length < 2) return;
+  if (!live || reduceMotion.matches || TAGLINE_ENDINGS.length < 2) return;
 
   const prefix = document.createElement("span");
   prefix.textContent = TAGLINE_PREFIX;
@@ -154,7 +154,7 @@ function startTagline(root: HTMLElement): void {
   let shown = TAGLINE_ENDINGS[0]!.length;
   let phase: "hold" | "erase" | "gap" | "type" = "hold";
   let timer = 0;
-  let paused = false;
+  let still = false;
   let onScreen = true;
 
   const ending = () => TAGLINE_ENDINGS[index]!;
@@ -194,34 +194,29 @@ function startTagline(root: HTMLElement): void {
 
   function schedule(): void {
     window.clearTimeout(timer);
-    if (paused || !onScreen || document.hidden) return;
+    if (still || !onScreen || document.hidden) return;
     timer = window.setTimeout(step, delay());
   }
 
-  function setPaused(value: boolean): void {
-    paused = value;
-    if (paused && phase !== "hold") {
+  function setStill(value: boolean): void {
+    still = value;
+    if (still && phase !== "hold") {
       // Rest on a whole ending, never half a word.
       if (phase === "gap") index = (index + 1) % TAGLINE_ENDINGS.length;
       shown = ending().length;
       phase = "hold";
       render();
     }
-    button!.setAttribute("aria-pressed", String(paused));
-    root.classList.toggle("is-paused", paused);
+    root.classList.toggle("is-still", still);
     schedule();
   }
 
-  button.hidden = false;
-  button.addEventListener("click", () => setPaused(!paused));
   document.addEventListener("visibilitychange", schedule);
   new IntersectionObserver(([entry]) => {
     onScreen = entry?.isIntersecting ?? true;
     schedule();
   }).observe(root);
-  reduceMotion.addEventListener("change", () => {
-    if (reduceMotion.matches) setPaused(true);
-  });
+  reduceMotion.addEventListener("change", () => setStill(reduceMotion.matches));
 
   root.classList.add("is-running");
   render();

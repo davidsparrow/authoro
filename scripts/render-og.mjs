@@ -17,7 +17,7 @@ const site = join(root, "apps/site");
 const require = createRequire(join(site, "package.json"));
 const font = (pkg, file) =>
   readFileSync(join(dirname(require.resolve(`${pkg}/package.json`)), "files", file)).toString("base64");
-const seal = readFileSync(join(root, "assets/brand/authoro-seal-white.svg"), "utf8");
+const seal = readFileSync(join(root, "assets/brand/authoro-seal-green.svg"), "utf8");
 const out = join(site, "public/og.png");
 
 const html = `<!doctype html>

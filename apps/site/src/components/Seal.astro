@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// The Authoro seal, inline so it takes the text colour. A trademark: see TRADEMARKS.md.
+// The Authoro seal, inline, in the brand green the favicon uses. A trademark: see TRADEMARKS.md.
 interface Props {
   size?: number;
   class?: string;
@@ -25,3 +25,9 @@ const paths = [
 >
   {paths.map((d) => <path fill="currentColor" d={d} />)}
 </svg>
+
+<style>
+  svg {
+    color: var(--accent);
+  }
+</style>
