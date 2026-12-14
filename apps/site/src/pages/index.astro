@@ -3,7 +3,7 @@
 import Demo from "../components/Demo.astro";
 import Seal from "../components/Seal.astro";
 import Base from "../layouts/Base.astro";
-import { TRACKER_APP_PATH, TYPING_LINES } from "../site";
+import { SPLASH_TITLE, TAGLINE_ENDINGS, TAGLINE_PREFIX, TAGLINE_SPOKEN, TRACKER_APP_PATH } from "../site";
 
 const statements = [
   {
@@ -23,7 +23,7 @@ const statements = [
 
 <Base
   title="Authoro: the master record of everything you make"
-  description="Authoro keeps the record behind your work: every song, every version, and every licence, registration and statement from the companies you work with. Start with the free, offline Song Tracker."
+  description="Authoro keeps the record behind your work: every creation, every version, and every licence, registration and statement from the companies you work with. Start with the free, offline Song Tracker."
   overlayHeader
 >
   <section class="splash" aria-labelledby="splash-title">
@@ -32,12 +32,34 @@ const statements = [
       <div class="seal-float" data-splash-seal>
         <Seal size={128} class="seal" />
       </div>
-      <h1 id="splash-title" class="typing">
-        <span class="sr-only">{TYPING_LINES.join(" ")}</span>
-        <span class="typing-lines" data-typing aria-hidden="true">
-          {TYPING_LINES.map((line, index) => <span class={`line line-${index + 1}`} data-line>{line}</span>)}
-        </span>
-      </h1>
+      <div class="splash-text">
+        <h1 id="splash-title" class="splash-title">
+          {SPLASH_TITLE.map((line, index) => <span class={`title-line title-line-${index + 1}`}>{line}</span>)}
+        </h1>
+        <p class="tagline" data-tagline>
+          <span class="sr-only">{TAGLINE_SPOKEN}</span>
+          <span class="tagline-stack" aria-hidden="true">
+            {TAGLINE_ENDINGS.map((ending) => <span class="tagline-sizer">{TAGLINE_PREFIX}{ending}</span>)}
+            <span class="tagline-live" data-tagline-live>{TAGLINE_PREFIX}{TAGLINE_ENDINGS[0]}</span>
+          </span>
+          <button class="tagline-pause" type="button" data-tagline-pause aria-pressed="false" hidden>
+            <span class="sr-only">Pause the moving line</span>
+            <svg class="icon-pause" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"
+              ><rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor"></rect><rect
+                x="9.5"
+                y="2.5"
+                width="3"
+                height="11"
+                rx="1"
+                fill="currentColor"></rect></svg
+            >
+            <svg class="icon-play" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"
+              ><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7z" fill="currentColor"
+              ></path></svg
+            >
+          </button>
+        </p>
+      </div>
     </div>
     <a class="scroll-cue" href="#what">
       <span>What Authoro is</span>
@@ -142,51 +164,67 @@ const statements = [
     }
   }
 
-  .typing {
-    margin: 0;
-    font-size: inherit;
+  .splash-text {
+    display: grid;
+    justify-items: center;
+    gap: 2rem;
   }
 
-  .typing-lines {
+  .splash-title {
+    margin: 0;
+    font-size: inherit;
     display: grid;
     gap: 0.35rem;
   }
 
-  .line {
+  .title-line {
     display: block;
-  }
-
-  .line-1,
-  .line-2 {
     font-size: clamp(1.95rem, 5.2vw, 3.5rem);
     line-height: 1.12;
   }
 
-  .line-2 {
+  .title-line-2 {
     color: #dbe5df;
   }
 
-  .line-3 {
-    margin-top: 0.9rem;
+  .tagline {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-family: var(--serif);
     font-style: italic;
-    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+    /* Scales with the screen so the longest ending stays on one line on a phone. */
+    font-size: clamp(0.95rem, 4.3vw, 1.55rem);
     line-height: 1.35;
     color: var(--muted);
   }
 
-  .typing-lines :global(.rest) {
+  /* Every ending sits invisibly in the same cell, so the box is as wide and
+     tall as the longest one and nothing moves while the line types. */
+  .tagline-stack {
+    display: inline-grid;
+    text-align: left;
+  }
+
+  .tagline-stack > * {
+    grid-area: 1 / 1;
+  }
+
+  .tagline-sizer {
     visibility: hidden;
   }
 
-  .typing-lines :global(.caret) {
+  .tagline-live :global(.caret) {
     position: relative;
   }
 
-  .typing-lines :global(.caret)::after {
+  .tagline-live :global(.caret)::after {
     content: "";
     position: absolute;
-    left: 0.04em;
-    bottom: -0.12em;
+    left: 0.06em;
+    bottom: -0.1em;
     width: 0.07em;
     min-width: 2px;
     height: 1em;
@@ -194,14 +232,57 @@ const statements = [
     animation: blink 1.05s steps(1) infinite;
   }
 
-  .is-typing :global(.caret)::after {
+  .is-moving :global(.caret)::after,
+  .is-paused :global(.caret)::after {
     animation: none;
+  }
+
+  .is-paused :global(.caret) {
+    display: none;
   }
 
   @keyframes blink {
     50% {
       opacity: 0;
     }
+  }
+
+  .tagline-pause {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--faint);
+    cursor: pointer;
+  }
+
+  .tagline-pause[hidden] {
+    display: none;
+  }
+
+  .tagline-pause:hover,
+  .tagline-pause:focus-visible {
+    color: var(--text);
+    border-color: var(--faint);
+  }
+
+  .tagline-pause:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+  }
+
+  .tagline-pause .icon-play,
+  .tagline-pause[aria-pressed="true"] .icon-pause {
+    display: none;
+  }
+
+  .tagline-pause[aria-pressed="true"] .icon-play {
+    display: block;
   }
 
   .scroll-cue {
@@ -236,7 +317,7 @@ const statements = [
   @media (prefers-reduced-motion: reduce) {
     .seal-float,
     .scroll-cue svg,
-    .typing-lines :global(.caret)::after {
+    .tagline-live :global(.caret)::after {
       animation: none;
     }
   }

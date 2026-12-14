@@ -44,7 +44,7 @@ p { font-style: italic; font-size: 30px; line-height: 1.3; color: #a3aea8; margi
 <div class="text">
   <div class="brand">Authoro</div>
   <h1>The master record of everything you make.</h1>
-  <p>Every song. Every version. Every licence, registration and statement.</p>
+  <p>Every creation. Every version. Every licence, registration and statement.</p>
 </div>
 </body></html>`;
 
