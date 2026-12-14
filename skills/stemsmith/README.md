@@ -1,0 +1,22 @@
+# StemSmith
+
+An agent skill for rebuilding or cleaning up a song from its stems, and keeping a record of how it was done. It follows the Agent Skills layout (`SKILL.md` plus references and scripts), so it works with Claude and with other agents that read that format, such as Gemini CLI.
+
+- **`SKILL.md`**: the workflow the agent follows.
+- **`references/`**: detail the agent reads when a stage needs it: tools, transcription, instruments, comparison, clean-up, vocals, rights, keeping the record.
+- **`registry/restoration-tools.json`**: clean-up tools worth trying, with what is and is not known about each.
+- **`scripts/`**: four Python scripts for the song folder, MIDI clean-up, comparing a render with its reference, and checking what a clean-up tool removed.
+
+## Install
+
+Copy this folder into your agent's skills folder (for Claude Code, `~/.claude/skills/stemsmith/`), then:
+
+```bash
+pip install numpy soundfile mido
+```
+
+Transcription, instruments, a DAW and clean-up tools are separate and yours to choose; `references/adapters.md` lists what is needed and a free way to start.
+
+## Status
+
+First version. The bundled scripts have been run on test audio. The outside tools the skill refers to have not been tested with it yet, and the skill has not been run end to end on a real song.
