@@ -8,6 +8,7 @@
 
 import { z } from "zod";
 import { documentationLinksSchema } from "./links";
+import { publicSourcesSchema } from "./sources";
 
 /** Evidence classes, ordered from independently observed to self-reported. */
 export const EVIDENCE_CLASSES = {
@@ -135,7 +136,7 @@ const AI_METHODS: readonly CreationMethod[] = ["ai-assisted", "ai-generated-sect
  * The current creation disclosure schema. 1.1 adds `links` to the author's own
  * documentation; disclosures stored as 1.0 stay valid.
  */
-export const CREATION_DISCLOSURE_SCHEMA = "authoro-creation-disclosure/1.1";
+export const CREATION_DISCLOSURE_SCHEMA = "authoro-creation-disclosure/1.2";
 
 /** The creator's self-attestation about how the work was made. Displayed as "Author supplied". */
 export const creationDisclosureSchema = z
@@ -149,6 +150,8 @@ export const creationDisclosureSchema = z
     note: z.string().trim().max(2000).optional(),
     /** The author's own documentation of how the work was made (1.1). */
     links: documentationLinksSchema.default([]),
+    /** Where the work was made or sent, in the author's words (1.2). Never storage. */
+    sources: publicSourcesSchema.default([]),
   })
   .superRefine((disclosure, ctx) => {
     if (new Set(disclosure.methods).size !== disclosure.methods.length) {

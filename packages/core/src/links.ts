@@ -102,12 +102,3 @@ export const documentationLinksSchema = z
       seen.add(href);
     });
   });
-
-/** Documentation the author links to after registration. Displayed as "Author supplied". */
-export const DOCUMENTATION_SCHEMA = "authoro-documentation/1.0";
-
-export const documentationSchema = z.object({
-  links: documentationLinksSchema.min(1, "Add at least one link."),
-});
-
-export type Documentation = z.infer<typeof documentationSchema>;

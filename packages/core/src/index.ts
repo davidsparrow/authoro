@@ -6,5 +6,6 @@ export * from "./evidence";
 export * from "./envelope";
 export * from "./links";
 export * from "./sources";
+export * from "./documentation";
 export * from "./attestation";
 export * from "./work-types";

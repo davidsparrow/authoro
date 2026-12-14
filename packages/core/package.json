@@ -1,6 +1,6 @@
 {
   "name": "@authoro/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Open reference implementation of Authoro identifiers, document fingerprints, Proof Envelope schemas and verification logic.",
   "license": "Apache-2.0",
   "type": "module",

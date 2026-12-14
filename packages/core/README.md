@@ -82,7 +82,7 @@ Evidence classes: `continuous-observed` (A), `platform-history` (B), `publisher`
 
 ## Documentation links
 
-A submitter's links to their own documentation or audit trail for a work: in a Proof Envelope (1.1), in the creation disclosure (`authoro-creation-disclosure/1.1`), or added after registration (`authoro-documentation/1.0`, `{ "links": [...] }`). Links sit inside the hashed evidence, so they can't be swapped later.
+A submitter's links to their own documentation or audit trail for a work: in a Proof Envelope (1.1), in the creation disclosure (`authoro-creation-disclosure/1.1` and later), or added after registration (`authoro-documentation/1.0` and later, `{ "links": [...] }`). Links sit inside the hashed evidence, so they can't be swapped later.
 
 - `url`: `https://` only, on a public domain (no IP addresses or single-label hosts), without credentials, whitespace or control and bidirectional characters, at most 2,000 characters.
 - `label` (optional): up to 80 characters, e.g. "Revision history".
@@ -105,6 +105,8 @@ Where a work, or one file of it, was made, kept or sent, in the author's own wor
 - `note` (optional): up to 300 characters, such as the folder on a drive.
 
 At most ten per item. `describeSource` gives the phrase, "Mastered with LANDR". A `stored` source is owner-only (`isOwnerOnly`), because a share link to a file or folder often opens it for anyone who has the link: `publicSources` drops them before anything is shown to the public.
+
+On a record, sources travel in the author's creation disclosure (`authoro-creation-disclosure/1.2`, `sources`) or in documentation added after registration (`authoro-documentation/1.1`, `{ "links": [...], "sources": [...] }`, which needs at least one of the two). Both use `publicSourcesSchema`, which refuses an owner-only source rather than dropping it. Stored 1.1 disclosures and 1.0 additions stay valid.
 
 ## Author attestation (`authoro-author-attestation/1.0`)
 
