@@ -251,6 +251,56 @@ test("versions and the printable split sheet", async ({ page }, testInfo) => {
   expect(outside).toEqual([]);
 });
 
+test("links: where a song and its files came from, with a way back", async ({ page }, testInfo) => {
+  const outside = await openTracker(page, testInfo);
+  await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
+  await songwriterSong(page);
+  const tabs = page.getByRole("navigation", { name: "Song sections" });
+
+  await tabs.getByRole("link", { name: "Links" }).click();
+  await expect(page.getByText("No links yet.")).toBeVisible();
+  await page.getByRole("button", { name: "+ Add a link" }).click();
+  await page.locator('select[name="sourceAction"]').selectOption("published");
+  await page.locator('input[name="sourceTool"]').fill("Bandcamp");
+  await page.locator('input[name="sourceUrl"]').fill("sam.bandcamp.com/track/paper-lanterns");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const link = page.getByTestId("source").filter({ hasText: "Published on Bandcamp" });
+  await expect(link).toBeVisible();
+  await expect(link.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://sam.bandcamp.com/track/paper-lanterns",
+  );
+  await expect(link.getByRole("link")).toHaveText("sam.bandcamp.com ↗");
+
+  // A link the registry couldn't take is refused here too, in words.
+  await page.getByRole("button", { name: "+ Add a link" }).click();
+  await page.locator('input[name="sourceTool"]').fill("My old site");
+  await page.locator('input[name="sourceUrl"]').fill("http://example.com/song");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.locator(".source-form .error-text")).toContainText("https://");
+  await page.locator('select[name="sourceAction"]').selectOption("stored");
+  await expect(page.getByText("Storage links stay with you.")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByTestId("source")).toHaveCount(1);
+
+  await tabs.getByRole("link", { name: "Materials" }).click();
+  const material = page.getByTestId("material").first();
+  await material.getByRole("button", { name: "+ Where it came from" }).click();
+  await material.locator('select[name="sourceAction"]').selectOption("recorded");
+  await material.locator('input[name="sourceTool"]').fill("Voice Memos");
+  await material.locator('input[name="sourceDate"]').fill("2026-11-30");
+  await material.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(material.getByTestId("source")).toContainText("Recorded with Voice Memos");
+  await expect(material.getByText("Author supplied")).toBeVisible();
+
+  await tabs.getByRole("link", { name: "History" }).click();
+  await expect(page.getByTestId("history")).toContainText(
+    'Added "Published on Bandcamp" to "Paper Lanterns"',
+  );
+  await expect(page.getByTestId("history")).toContainText('Added "Recorded with Voice Memos"');
+  expect(outside).toEqual([]);
+});
+
 test("backup, delete everything, import, and get it all back", async ({ page }, testInfo) => {
   const outside = await openTracker(page, testInfo);
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });

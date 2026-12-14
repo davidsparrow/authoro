@@ -28,7 +28,7 @@ export function TextField(props: {
   label: string;
   value: string;
   onInput: (value: string) => void;
-  type?: "text" | "email" | "tel" | "date";
+  type?: "text" | "email" | "tel" | "date" | "url";
   placeholder?: string;
   hint?: string;
   required?: boolean;

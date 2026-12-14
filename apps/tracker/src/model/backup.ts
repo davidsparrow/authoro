@@ -3,7 +3,7 @@
  * Backups: `authoro-backup-YYYY-MM-DD.zip`.
  *
  *   manifest.json   every other file's path, size and SHA-256
- *   data.json       all records (`authoro-tracker/1`)
+ *   data.json       all records (`authoro-tracker/2`; backups in 1 still read)
  *   media/          the attached files, as added
  *   README.txt      what this is, for whoever finds it
  *
@@ -19,7 +19,14 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
 import { z } from "./zod";
 import { version } from "../../package.json";
 import { verifyChain } from "./history";
-import { checkReferences, snapshotSchema, TRACKER_SCHEMA, type Snapshot, type TrackerData } from "./schema";
+import {
+  checkReferences,
+  READABLE_SCHEMAS,
+  snapshotSchema,
+  TRACKER_SCHEMA,
+  type Snapshot,
+  type TrackerData,
+} from "./schema";
 
 export const APP_NAME = "Authoro Song Tracker";
 /** From package.json, which the release workflow checks against the tag. */
@@ -30,7 +37,7 @@ const MAX_FILES = 100_000;
 const MAX_TOTAL_BYTES = 2 * 1024 * 1024 * 1024;
 
 const manifestSchema = z.object({
-  schema: z.literal(TRACKER_SCHEMA),
+  schema: z.enum(READABLE_SCHEMAS),
   kind: z.literal("backup"),
   createdAt: z.iso.datetime({ offset: true }),
   generator: z.string().max(100),
@@ -176,6 +183,16 @@ export async function readBackup(zipBytes: Uint8Array): Promise<ReadBackup> {
   } catch {
     throw new BackupError(["manifest.json isn't valid JSON."]);
   }
+  const format = (manifestJson as { schema?: unknown } | null)?.schema;
+  if (
+    typeof format === "string" &&
+    format.startsWith("authoro-tracker/") &&
+    !(READABLE_SCHEMAS as readonly string[]).includes(format)
+  ) {
+    throw new BackupError([
+      "This backup was made by a newer Song Tracker. Download the latest tracker from authoro.net to open it.",
+    ]);
+  }
   const manifestResult = manifestSchema.safeParse(manifestJson);
   if (!manifestResult.success) throw new BackupError(issues(manifestResult.error, "manifest.json "));
   const manifest = manifestResult.data;
@@ -211,6 +228,9 @@ export async function readBackup(zipBytes: Uint8Array): Promise<ReadBackup> {
   const snapshotResult = snapshotSchema.safeParse(dataJson);
   if (!snapshotResult.success) throw new BackupError(issues(snapshotResult.error, "data.json "));
   const snapshot = snapshotResult.data;
+  if (snapshot.schema !== manifest.schema) {
+    throw new BackupError(["manifest.json and data.json disagree about which format this backup is in."]);
+  }
 
   problems.push(...checkReferences(snapshot));
 

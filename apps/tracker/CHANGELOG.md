@@ -2,6 +2,13 @@
 
 Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## 0.2.0
+
+- **Links: where each song and file came from.** Every song has a new **Links** tab, and every material and outside document has **+ Where it came from**. Say what happened and where, such as "Mastered with LANDR", "Distributed through DistroKid", "Registered with BMI" or "Stored at Dropbox", with a link back, a date and a note. Links are marked Author supplied: the tracker keeps your words and the link, and never opens or checks them.
+- **Storage links stay with you.** The export pack you send to collaborators carries your other links, but never a "Stored at" link, because a share link often opens a folder for anyone who has it.
+- **Dates show the right day.** In time zones west of Greenwich, such as the Americas, dates on outside documents showed the day before the one you entered. They now show the day you entered.
+- **Backups.** Backups use a new version of the tracker's format, to hold links. This version still opens every backup made before. An older copy of the tracker won't open a backup made by this one, rather than quietly losing its links, so if you keep a downloaded copy, download this one too.
+
 ## 0.1.2
 
 - **No error in the browser console.** Opening the tracker logged "Refused to evaluate a string as JavaScript". The library that checks records tried once to compile code at runtime, the tracker's security policy blocked it as designed, and nothing broke, but the error looked alarming. The library is now told not to try.

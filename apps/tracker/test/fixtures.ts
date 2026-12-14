@@ -40,6 +40,7 @@ export function song(id: string, extra: Partial<Song> = {}): Song {
     samples: { answer: "no", note: "" },
     lyrics: null,
     aspects: {},
+    sources: [],
     createdAt: AT,
     updatedAt: AT,
     ...extra,

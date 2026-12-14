@@ -53,6 +53,7 @@ export const SECTION_IDS = [
   "release",
   "materials",
   "documents",
+  "links",
   "versions",
   "history",
 ] as const;
@@ -69,6 +70,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   release: "Release and distributor",
   materials: "Materials",
   documents: "Outside documents",
+  links: "Links",
   versions: "Versions",
   history: "History",
 };
@@ -95,7 +97,15 @@ export function sectionsFor(song: SongForSections): Sections {
   const lenses = new Set(song.lenses);
   const writes = lenses.has("songwriter") || wroteMusicAsProducer(song);
   const represented = song.representation !== null;
-  const visible = new Set<SectionId>(["overview", "people", "materials", "documents", "versions", "history"]);
+  const visible = new Set<SectionId>([
+    "overview",
+    "people",
+    "materials",
+    "documents",
+    "links",
+    "versions",
+    "history",
+  ]);
 
   if (writes) visible.add("composition");
   if (lenses.has("producer") || lenses.has("performer")) visible.add("recording");

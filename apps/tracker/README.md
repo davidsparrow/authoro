@@ -15,7 +15,7 @@ The end-to-end tests need the browsers once: `pnpm --filter @authoro/tracker exe
 
 | Path                 | What                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------- |
-| `src/model/`         | The `authoro-tracker/1` schema, share maths, lenses, aspects, history chain, backups. |
+| `src/model/`         | The `authoro-tracker/2` schema, share maths, lenses, aspects, history chain, backups. |
 | `src/db/`            | IndexedDB storage. Every change and its history entry are written in one transaction. |
 | `src/stamps/`        | The aspect stamps, drawn as SVG.                                                      |
 | `src/cloud-draft.ts` | What the registry would need to prepare (never finalize) a registration of a song.    |

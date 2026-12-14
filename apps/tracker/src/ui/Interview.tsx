@@ -1061,6 +1061,7 @@ export function Interview() {
           type: typeOf(file),
           text: "",
           mediaId: file.media.id,
+          sources: [],
           createdAt: stamp,
           updatedAt: stamp,
         },
@@ -1086,6 +1087,7 @@ export function Interview() {
           ]
             .filter(Boolean)
             .join(" "),
+          sources: [],
           createdAt: stamp,
           updatedAt: stamp,
         },

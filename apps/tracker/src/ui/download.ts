@@ -29,8 +29,15 @@ export function formatBytes(bytes: number): string {
   return `${value >= 10 ? value.toFixed(0) : value.toFixed(1)} ${units[unit]}`;
 }
 
+/**
+ * A calendar date (`2026-11-12`) or a moment (`2026-11-12T10:00:00Z`), for
+ * reading. A calendar date is that day wherever the reader is: JavaScript
+ * reads `2026-11-12` as midnight UTC, which west of Greenwich is still the
+ * 11th, so it's built from its parts in local time instead.
+ */
 export function formatDate(iso: string): string {
-  const date = new Date(iso);
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const date = day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }

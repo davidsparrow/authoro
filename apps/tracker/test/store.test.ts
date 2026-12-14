@@ -5,7 +5,7 @@ import { prepareFile, TrackerStore } from "../src/db/store";
 import { readBackup } from "../src/model/backup";
 import { verifyChain } from "../src/model/history";
 import { newId } from "../src/model/ids";
-import { songSchema, type TrackerData } from "../src/model/schema";
+import { songSchema, type Song, type TrackerData } from "../src/model/schema";
 
 let store: TrackerStore;
 let dbName: string;
@@ -63,6 +63,7 @@ async function addSong(title = "Paper Lanterns") {
           type: "audio",
           text: "",
           mediaId: memo.media.id,
+          sources: [],
           createdAt: at,
           updatedAt: at,
         },
@@ -206,6 +207,62 @@ describe("the store", () => {
     expect(store.media(mediaId)).toBeUndefined();
     expect(await store.blob(mediaId)).toBeUndefined();
     expect(store.data.history.at(-1)!.summary).toBe('Deleted "Paper Lanterns"');
+  });
+
+  it("adds and removes sources, each with a line in the history, and keeps them after reopening", async () => {
+    const song = await addSong();
+    const memo = store.attributesOf(song.id)[0]!;
+    const bandcamp = {
+      action: "published",
+      tool: "Bandcamp",
+      url: "https://sam.bandcamp.com/track/x",
+    } as const;
+    await store.setSources({ store: "songs", id: song.id }, [bandcamp], 'Added "Published on Bandcamp"');
+    await store.setSources(
+      { store: "attributes", id: memo.id },
+      [{ action: "stored", tool: "Dropbox" }],
+      'Added "Stored at Dropbox" to Voice memo',
+    );
+    expect(store.data.history.at(-1)!.summary).toBe('Added "Stored at Dropbox" to Voice memo');
+    store.close();
+    store = await TrackerStore.open(dbName);
+    expect(store.song(song.id)!.sources).toEqual([bandcamp]);
+    expect(store.attributesOf(song.id)[0]!.sources).toEqual([{ action: "stored", tool: "Dropbox" }]);
+    await store.setSources({ store: "songs", id: song.id }, [], 'Removed "Published on Bandcamp"');
+    expect(store.song(song.id)!.sources).toEqual([]);
+    expect((await verifyChain(store.data.history)).ok).toBe(true);
+  });
+
+  it("refuses a source that breaks the rules, without writing anything", async () => {
+    const song = await addSong();
+    const length = store.data.history.length;
+    await expect(
+      store.setSources(
+        { store: "songs", id: song.id },
+        [{ action: "published", tool: "Site", url: "http://example.com" }],
+        "Added a link",
+      ),
+    ).rejects.toThrow();
+    expect(store.data.history).toHaveLength(length);
+    expect(store.song(song.id)!.sources).toEqual([]);
+  });
+
+  it("reads records saved before the tracker kept sources", async () => {
+    const song = await addSong();
+    store.close();
+    const { openDB } = await import("idb");
+    const raw = await openDB(dbName);
+    const { sources: _sources, ...old } = (await raw.get("songs", song.id)) as Song;
+    await raw.put("songs", old);
+    raw.close();
+    store = await TrackerStore.open(dbName);
+    expect(store.song(song.id)!.sources).toEqual([]);
+    await store.setSources(
+      { store: "songs", id: song.id },
+      [{ action: "made", tool: "GarageBand" }],
+      "Added",
+    );
+    expect(store.song(song.id)!.sources).toHaveLength(1);
   });
 
   it("rejects records that fail the schema without writing anything", async () => {
