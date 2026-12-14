@@ -3,8 +3,9 @@
 //
 // Opens every page of the built site in Chromium and fails on a console
 // error, a content-security-policy violation, a missing file, or any request
-// to another server. Also checks that the splash's moving line runs and pauses
-// on a whole line, and that a visitor who prefers reduced motion gets it still.
+// to another server. Also checks that the splash's moving line runs, stays
+// centred as it types, stops on a whole line when the visitor turns on reduced
+// motion, and that a visitor who already prefers reduced motion gets it still.
 //
 // Usage: node scripts/check-site.mjs   (after pnpm build)
 
@@ -93,7 +94,8 @@ for (const path of pages) await visit(path);
 // Scroll the demo into view, so the video and its poster load too.
 await visit("/", {
   check: async (page) => {
-    // The moving line runs, moves past its first ending, and pauses on a whole ending.
+    // The moving line runs, moves past its first ending, and stays centred
+    // while it types: half a line sits in the middle, not at the left edge.
     await page.locator("[data-tagline].is-running").waitFor({ timeout: 10_000 });
     const live = page.locator("[data-tagline-live]");
     const first = await live.innerText();
@@ -102,13 +104,24 @@ await visit("/", {
       first,
       { timeout: 10_000 },
     );
-    await page.locator("[data-tagline-pause]").click();
-    if ((await page.locator("[data-tagline-pause]").getAttribute("aria-pressed")) !== "true")
-      problems.push("/: the pause button doesn't pause");
-    const paused = await live.innerText();
+    const offCentre = await page.evaluate(() => {
+      const line = document.querySelector("[data-tagline-live]");
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const text = range.getBoundingClientRect();
+      const box = line.parentElement.getBoundingClientRect();
+      return Math.abs(text.left + text.width / 2 - (box.left + box.width / 2));
+    });
+    if (offCentre > 3) problems.push(`/: the moving line is ${Math.round(offCentre)}px off centre`);
+    // Turning on reduced motion mid-line stops it on a whole ending, without a caret.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator("[data-tagline].is-still").waitFor({ timeout: 5_000 });
+    const still = await live.innerText();
     await page.waitForTimeout(600);
-    if (!/^A place to .+\.$/.test(paused) || (await live.innerText()) !== paused)
-      problems.push(`/: pausing doesn't hold a whole line (${JSON.stringify(paused)})`);
+    if (!/^A place to .+\.$/.test(still) || (await live.innerText()) !== still)
+      problems.push(`/: reduced motion doesn't stop on a whole line (${JSON.stringify(still)})`);
+    if (await page.locator(".caret").isVisible()) problems.push("/: the stopped line still shows a caret");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.locator("video").scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector("video")?.readyState >= 2, null, {
       timeout: 10_000,
@@ -126,8 +139,6 @@ await visit("/", {
       (await page.locator(".caret").count())
     )
       problems.push("/: reduced motion still types");
-    if (await page.locator("[data-tagline-pause]").isVisible())
-      problems.push("/: reduced motion shows a pause button for a line that doesn't move");
   },
 });
 // The Song Tracker, built into the site at /app/, under its own stricter policy.
