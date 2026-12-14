@@ -37,6 +37,7 @@ async function dataWithMedia(): Promise<{
     type: "audio",
     text: "",
     mediaId: "M-1",
+    sources: [{ action: "recorded", tool: "Voice Memos", date: "2026-11-30" }],
     createdAt: AT,
     updatedAt: AT,
   });
@@ -82,7 +83,7 @@ describe("backups", () => {
       ["README.txt", "data.json", "manifest.json", mediaPath("M-1", "voice memo.wav")].sort(),
     );
     const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
-    expect(manifest.schema).toBe("authoro-tracker/1");
+    expect(manifest.schema).toBe("authoro-tracker/2");
     for (const entry of manifest.files) {
       expect(entry.sha256).toBe(formatHash(await sha256Hex(files[entry.path]!)));
     }
@@ -92,10 +93,47 @@ describe("backups", () => {
     const { data, blobs } = await dataWithMedia();
     const read = await readBackup(await buildBackup(data, blobs, AT));
     const { schema, exportedAt, ...restored } = read.snapshot;
-    expect(schema).toBe("authoro-tracker/1");
+    expect(schema).toBe("authoro-tracker/2");
     expect(exportedAt).toBe(AT);
     expect(restored).toEqual(data);
     expect([...read.blobs.entries()]).toEqual([...blobs.entries()]);
+  });
+
+  it("read a backup from tracker 1, which kept no sources", async () => {
+    const { data, blobs } = await dataWithMedia();
+    const files = unzipSync(await buildBackup(data, blobs, AT));
+    const json = JSON.parse(strFromU8(files["data.json"]!));
+    json.schema = "authoro-tracker/1";
+    for (const list of [json.songs, json.attributes, json.documents]) {
+      for (const record of list) delete record.sources;
+    }
+    const bytes = strToU8(JSON.stringify(json));
+    files["data.json"] = bytes;
+    const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
+    manifest.schema = "authoro-tracker/1";
+    await fixManifest(manifest, "data.json", bytes);
+    files["manifest.json"] = strToU8(JSON.stringify(manifest));
+    const read = await readBackup(zipSync(files));
+    expect(read.snapshot.songs[0]!.sources).toEqual([]);
+    expect(read.snapshot.attributes[0]!.sources).toEqual([]);
+  });
+
+  it("refuse a backup from a newer tracker, saying so", async () => {
+    const { data, blobs } = await dataWithMedia();
+    const files = unzipSync(await buildBackup(data, blobs, AT));
+    const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
+    manifest.schema = "authoro-tracker/3";
+    files["manifest.json"] = strToU8(JSON.stringify(manifest));
+    await expect(readBackup(zipSync(files))).rejects.toThrow(/newer Song Tracker/);
+  });
+
+  it("refuse a backup whose manifest and data disagree about the format", async () => {
+    const { data, blobs } = await dataWithMedia();
+    const files = unzipSync(await buildBackup(data, blobs, AT));
+    const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
+    manifest.schema = "authoro-tracker/1";
+    files["manifest.json"] = strToU8(JSON.stringify(manifest));
+    await expect(readBackup(zipSync(files))).rejects.toThrow(/disagree/);
   });
 
   it("reject a file that doesn't match the manifest", async () => {

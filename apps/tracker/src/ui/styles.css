@@ -263,6 +263,7 @@ fieldset > legend {
 input[type="text"],
 input[type="email"],
 input[type="tel"],
+input[type="url"],
 input[type="date"],
 input:not([type]),
 select,
@@ -667,6 +668,46 @@ dialog::backdrop {
   background: #fff8e1;
   padding: 0.4rem 0.6rem;
   border-radius: 4px;
+}
+
+/* Sources: where something was made, kept or sent. */
+.sources {
+  margin-top: 12px;
+}
+
+.sources.compact {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.source-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+
+.source-list li + li {
+  margin-top: 6px;
+}
+
+.source-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.source-line strong {
+  font-weight: 600;
+}
+
+.source-form {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
 }
 
 @media print {

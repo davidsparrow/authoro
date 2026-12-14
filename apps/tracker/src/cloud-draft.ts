@@ -7,16 +7,26 @@
  * registry only registers a work when its signed-in author completes the
  * attestation there. Every statement is labelled "Author supplied", because
  * that is what it is. Only fingerprints leave the tracker: no lyrics, no
- * audio, no documents.
+ * audio, no documents. Sources travel with their links, except storage: a
+ * "Stored at" link can open the folder for anyone who has it, so it stays
+ * with its owner.
+ *
+ * 2 adds `sources`.
  */
 
-import { CREATION_METHODS, EVIDENCE_CLASSES } from "@authoro/core";
+import {
+  CREATION_METHODS,
+  describeSource,
+  EVIDENCE_CLASSES,
+  publicSources,
+  type Source,
+} from "@authoro/core";
 import { aspectDefinition, AUTHOR_SUPPLIED } from "./model/aspects";
 import { LENSES } from "./model/lenses";
 import type { AspectId, Attribute, Contributor, Media, OutsideDocument, Person, Song } from "./model/schema";
 import { formatShare } from "./model/shares";
 
-export const CLOUD_DRAFT_SCHEMA = "authoro-tracker-draft/1";
+export const CLOUD_DRAFT_SCHEMA = "authoro-tracker-draft/2";
 
 export interface CloudDraft {
   schema: typeof CLOUD_DRAFT_SCHEMA;
@@ -27,6 +37,14 @@ export interface CloudDraft {
   fingerprints: { label: string; mediaType: string; contentHash: string; textHash: string | null }[];
   statements: { evidenceClass: "self"; label: typeof AUTHOR_SUPPLIED; text: string }[];
   contributors: { name: string; role: string; compositionShare: string | null; masterShare: string | null }[];
+  /** Where the song and its files were made, kept or sent, in the author's words. Never storage. */
+  sources: {
+    about: string;
+    label: typeof AUTHOR_SUPPLIED;
+    text: string;
+    url: string | null;
+    date: string | null;
+  }[];
 }
 
 export interface DraftInput {
@@ -115,6 +133,23 @@ export function buildCloudDraft(input: DraftInput): CloudDraft {
     );
   }
 
+  const sources: CloudDraft["sources"] = [];
+  const addSources = (about: string, list: readonly Source[]) => {
+    for (const source of publicSources(list)) {
+      sources.push({
+        about,
+        label: EVIDENCE_CLASSES.self.label,
+        text: describeSource(source),
+        url: source.url ?? null,
+        date: source.date ?? null,
+      });
+    }
+  };
+  addSources("The song", song.sources);
+  for (const attribute of input.attributes) addSources(attribute.label, attribute.sources);
+  for (const document of input.documents)
+    addSources(`${document.company} (${document.kind})`, document.sources);
+
   return {
     schema: CLOUD_DRAFT_SCHEMA,
     finalized: false,
@@ -135,5 +170,6 @@ export function buildCloudDraft(input: DraftInput): CloudDraft {
         contributor.compositionShare == null ? null : formatShare(contributor.compositionShare),
       masterShare: contributor.masterShare == null ? null : formatShare(contributor.masterShare),
     })),
+    sources,
   };
 }

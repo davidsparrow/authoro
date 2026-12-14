@@ -14,7 +14,7 @@
  * chain.
  */
 
-import { fingerprintDocument, fingerprintPastedText, inferMediaType } from "@authoro/core";
+import { fingerprintDocument, fingerprintPastedText, inferMediaType, type Source } from "@authoro/core";
 import { buildBackup, backupFileName, type ReadBackup } from "../model/backup";
 import { nextEntry, type HistoryFields } from "../model/history";
 import { newId, now } from "../model/ids";
@@ -42,6 +42,18 @@ import {
   type VersionKind,
 } from "../model/schema";
 import { ALL_STORES, openTrackerDb, type RecordStore, type TrackerDatabase } from "./db";
+
+/** The records that carry sources: where each was made, kept or sent. */
+export type SourceTarget = { store: "songs" | "attributes" | "documents"; id: string };
+
+/**
+ * Records saved before the tracker kept sources have none. Fill them in on
+ * read, so the rest of the app can rely on the field; the stored record
+ * gains it the next time it's saved.
+ */
+function withSources<T extends { sources: Source[] }>(record: T): T {
+  return Array.isArray(record.sources) ? record : { ...record, sources: [] };
+}
 
 /** Web Crypto hashes a whole file in memory, so larger files are stored but not fingerprinted. */
 export const MAX_FINGERPRINT_BYTES = 100 * 1024 * 1024;
@@ -211,11 +223,11 @@ export class TrackerStore {
     this.data = sortData({
       profile: profiles[0] ?? null,
       people,
-      songs,
+      songs: songs.map(withSources),
       contributors,
-      attributes,
+      attributes: attributes.map(withSources),
       media,
-      documents,
+      documents: documents.map(withSources),
       history,
     });
     this.notify();
@@ -817,6 +829,22 @@ export class TrackerStore {
       });
     }
     await this.commit(changes, { remove: document.mediaId ? [document.mediaId] : [] });
+  }
+
+  /** Replaces the sources on a song, a material or a document. */
+  async setSources(target: SourceTarget, sources: Source[], summary: string): Promise<void> {
+    const list: { id: string; sources: Source[] }[] = this.data[target.store];
+    const record = list.find((item) => item.id === target.id);
+    if (!record) return;
+    await this.commit([
+      {
+        kind: "put",
+        store: target.store,
+        record: { ...record, sources, updatedAt: now() } as RecordOf[typeof target.store],
+        action: "update",
+        summary,
+      },
+    ]);
   }
 
   // ---- backup, import and wipe --------------------------------------------------

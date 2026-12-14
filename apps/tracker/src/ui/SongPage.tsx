@@ -46,6 +46,7 @@ import {
 } from "../model/shares";
 import { exportPack } from "./export-pack";
 import { PreparedBy, VERSION_LABELS } from "./shared";
+import { SourceList } from "./Sources";
 import { href, navigate, useAction, useResettable, useStore } from "./app-state";
 import {
   Checks,
@@ -155,6 +156,7 @@ export function SongPage({ songId, section }: { songId: string; section?: string
       {current === "release" && <Release song={song} />}
       {current === "materials" && <Materials song={song} />}
       {current === "documents" && <Documents song={song} />}
+      {current === "links" && <Links song={song} />}
       {current === "versions" && <Versions song={song} />}
       {current === "history" && <History song={song} total={data.history.length} />}
     </div>
@@ -1038,6 +1040,12 @@ function Materials({ song }: { song: Song }) {
             </div>
             {attribute.type === "text" && <p style={{ whiteSpace: "pre-wrap" }}>{attribute.text}</p>}
             {media && <MediaPreview media={media} />}
+            <SourceList
+              compact
+              target={{ store: "attributes", id: attribute.id }}
+              sources={attribute.sources}
+              about={attribute.label}
+            />
           </div>
         );
       })}
@@ -1156,6 +1164,12 @@ function Documents({ song }: { song: Song }) {
             </div>
             {document.note && <p class="small">{document.note}</p>}
             {media && <MediaPreview media={media} />}
+            <SourceList
+              compact
+              target={{ store: "documents", id: document.id }}
+              sources={document.sources}
+              about={`the ${document.company} document`}
+            />
           </div>
         );
       })}
@@ -1178,6 +1192,7 @@ function Documents({ song }: { song: Song }) {
                 date: form.date,
                 mediaId: null,
                 note: form.note.trim(),
+                sources: [],
                 createdAt: at,
                 updatedAt: at,
               },
@@ -1239,6 +1254,24 @@ function Documents({ song }: { song: Song }) {
         </div>
         <ErrorText error={action.error} />
       </form>
+    </div>
+  );
+}
+
+function Links({ song }: { song: Song }) {
+  return (
+    <div class="card">
+      <div class="row" style={{ justifyContent: "space-between" }}>
+        <h2>Links</h2>
+        <Supplied />
+      </div>
+      <p class="muted small">
+        Where this song lives outside the tracker: the tools it was made, mixed and mastered with, where it's
+        stored, and where it's out in the world, each with a link back. The tracker keeps your words and the
+        link; it never opens or checks them. Files and documents have their own, under each one.
+      </p>
+      {song.sources.length === 0 && <p class="muted">No links yet.</p>}
+      <SourceList target={{ store: "songs", id: song.id }} sources={song.sources} about={`"${song.title}"`} />
     </div>
   );
 }

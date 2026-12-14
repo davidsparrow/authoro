@@ -10,10 +10,28 @@ describe("snapshot schema", () => {
     expect(snapshotSchema.safeParse(await snapshot()).success).toBe(true);
   });
 
-  it("rejects another schema version", async () => {
-    expect(snapshotSchema.safeParse({ ...(await snapshot()), schema: "authoro-tracker/2" }).success).toBe(
+  it("rejects a schema version it doesn't know", async () => {
+    expect(snapshotSchema.safeParse({ ...(await snapshot()), schema: "authoro-tracker/3" }).success).toBe(
       false,
     );
+  });
+
+  it("reads a version 1 snapshot, which kept no sources", async () => {
+    const old = { ...(await snapshot()), schema: "authoro-tracker/1" };
+    old.songs = old.songs.map(({ sources: _sources, ...song }) => song as typeof song & { sources: [] });
+    const parsed = snapshotSchema.parse(old);
+    expect(parsed.songs[0]!.sources).toEqual([]);
+  });
+
+  it("checks sources with core's rules", () => {
+    const base = song("S-1");
+    expect(songSchema.safeParse({ ...base, sources: [{ action: "mastered", tool: "LANDR" }] }).success).toBe(
+      true,
+    );
+    expect(
+      songSchema.safeParse({ ...base, sources: [{ action: "made", tool: "X", url: "javascript:alert(1)" }] })
+        .success,
+    ).toBe(false);
   });
 
   it("rejects malformed hashes, unknown values and oversized text", () => {

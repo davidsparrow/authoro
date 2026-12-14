@@ -1,16 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The tracker's data model, `authoro-tracker/1`.
+ * The tracker's data model, `authoro-tracker/2`.
  *
  * Every record the tracker stores, and every record a backup brings in, passes
  * through these schemas. Imports are untrusted: lengths are capped, enums are
  * closed, hashes must be well-formed, and cross-references are checked by
  * `checkReferences`.
+ *
+ * 2 adds `sources` to songs, materials and documents: where each was made,
+ * kept or sent, with a link back. A backup from 1 still reads, with no sources.
+ * The version changed so that an older tracker refuses a newer backup instead
+ * of quietly dropping its sources.
  */
 
+import { sourcesSchema } from "@authoro/core";
 import { z } from "./zod";
 
-export const TRACKER_SCHEMA = "authoro-tracker/1";
+export const TRACKER_SCHEMA = "authoro-tracker/2";
+/** Every data model this tracker can read, oldest first. */
+export const READABLE_SCHEMAS = ["authoro-tracker/1", TRACKER_SCHEMA] as const;
 
 const id = z.string().regex(/^[0-9A-Za-z_-]{1,64}$/, "Invalid id");
 const text = (max: number) => z.string().max(max);
@@ -164,6 +172,8 @@ export const songSchema = z.object({
     .default(null),
   lyrics: lyricsSchema.nullable().default(null),
   aspects: z.partialRecord(aspectIdSchema, declarationSchema).default({}),
+  /** Where the song lives: the tools and platforms it passed through, with links back. */
+  sources: sourcesSchema.default([]),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -191,6 +201,7 @@ export const attributeSchema = z.object({
   type: z.enum(ATTRIBUTE_TYPES),
   text: optionalText(50_000),
   mediaId: id.nullable().default(null),
+  sources: sourcesSchema.default([]),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -220,6 +231,7 @@ export const documentSchema = z.object({
   date: day,
   mediaId: id.nullable().default(null),
   note: optionalText(2000),
+  sources: sourcesSchema.default([]),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -245,7 +257,7 @@ export type HistoryEntry = z.infer<typeof historyEntrySchema>;
 const MAX_RECORDS = 20_000;
 
 export const snapshotSchema = z.object({
-  schema: z.literal(TRACKER_SCHEMA),
+  schema: z.enum(READABLE_SCHEMAS),
   exportedAt: timestamp,
   profile: profileSchema.nullable(),
   people: z.array(personSchema).max(MAX_RECORDS),

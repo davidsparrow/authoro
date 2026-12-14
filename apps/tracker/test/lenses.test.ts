@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { sectionsFor } from "../src/model/lenses";
 import { song } from "./fixtures";
 
-const shared = ["overview", "people", "materials", "documents", "versions", "history"];
+const shared = ["overview", "people", "materials", "documents", "links", "versions", "history"];
 
 describe("sections by lens", () => {
   it("show everyone the shared sections", () => {
