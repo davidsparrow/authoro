@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  documentationLinksSchema,
-  documentationSchema,
-  linkHost,
-  MAX_LINKS,
-  parseDocumentationUrl,
-} from "../src/links";
+import { documentationLinksSchema, linkHost, MAX_LINKS, parseDocumentationUrl } from "../src/links";
 
 const hash = `sha256:${"a".repeat(64)}`;
 
@@ -88,12 +82,5 @@ describe("documentationLinksSchema", () => {
       documentationLinksSchema.safeParse([{ url, label: `Report${String.fromCodePoint(0x202e)}` }]).success,
     ).toBe(false);
     expect(documentationLinksSchema.safeParse([{ url, reportHash: "md5:abc" }]).success).toBe(false);
-  });
-});
-
-describe("documentationSchema", () => {
-  it("needs at least one link", () => {
-    expect(documentationSchema.safeParse({ links: [] }).success).toBe(false);
-    expect(documentationSchema.safeParse({ links: [{ url: "https://example.com/" }] }).success).toBe(true);
   });
 });

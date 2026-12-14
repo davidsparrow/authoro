@@ -70,6 +70,23 @@ export type Source = z.infer<typeof sourceSchema>;
 
 export const sourcesSchema = z.array(sourceSchema).max(MAX_SOURCES, `Add at most ${MAX_SOURCES} sources.`);
 
+/**
+ * Sources that may go on a record anyone can read: owner-only ones, such as
+ * "Stored at", are refused rather than dropped, so nothing the author typed
+ * disappears without a word.
+ */
+export const publicSourcesSchema = sourcesSchema.superRefine((sources, ctx) => {
+  sources.forEach((source, index) => {
+    if (SOURCE_ACTIONS[source.action].ownerOnly) {
+      ctx.addIssue({
+        code: "custom",
+        path: [index, "action"],
+        message: `"${SOURCE_ACTIONS[source.action].label}" sources are kept private, so they can't go on a public record.`,
+      });
+    }
+  });
+});
+
 /** "Mastered with LANDR". */
 export function describeSource(source: Pick<Source, "action" | "tool">): string {
   return `${SOURCE_ACTIONS[source.action].label} ${source.tool}`;
