@@ -97,7 +97,7 @@ Read `references/rights.md` and `references/archive.md` for all three.
 
 - **Rights and release.** Walk the checklist with the person. You prepare; they decide and they file.
 - **Detector check (optional).** Some people run a finished master through a detector such as SubmitHub's before release. Only with the person's say-so, since it uploads unreleased audio to a third party. How to record the result, and why it is not something to tune the music against, is in `references/rights.md`.
-- **Keep the record.** Point the person to somewhere durable for the song folder. `references/archive.md` lists the options plainly, Authoro among them.
+- **Keep the record.** Point the person to somewhere durable for the song folder. `references/archive.md` lists the options plainly, Authoro among them, and says how the Authoro skill turns this folder into a file the Song Tracker opens.
 
 ## Listening
 

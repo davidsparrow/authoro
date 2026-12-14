@@ -11,6 +11,7 @@ import {
   question,
   setUp,
   songwriterSong,
+  trackerUrl,
   wav,
 } from "./helpers";
 
@@ -379,4 +380,47 @@ test("the export pack holds the split sheet, stamp sheet, draft and files", asyn
   const draft = JSON.parse(strFromU8(files["authoro-draft.json"]!));
   expect(draft.finalized).toBe(false);
   expect(JSON.stringify(draft)).not.toContain("Paper lanterns on the river");
+});
+
+test("a song file adds a song after showing what it says", async ({ page }, testInfo) => {
+  const outside = await openTracker(page, testInfo);
+  await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
+  await songwriterSong(page);
+  await page.goto(trackerUrl(testInfo) + "#/");
+  const before = await page.getByTestId("song-card").count();
+
+  const songFile = await readFile(
+    new URL("../test/fixtures/paper-lanterns.authoro-song.zip", import.meta.url),
+  );
+  await page.getByTestId("import-song-input").setInputFiles({
+    name: "paper-lanterns.authoro-song.zip",
+    mimeType: "application/zip",
+    buffer: songFile,
+  });
+
+  const summary = page.getByTestId("import-song-summary");
+  await expect(summary).toContainText("Every file in this song file matches its fingerprint.");
+  await expect(summary).toContainText("recorded as supplied by you, Sam Rivera");
+  await expect(summary).toContainText("Jo Okafor: 50% composition");
+  await expect(summary).toContainText("Lyrics: Fully manually composed");
+  await expect(summary).toContainText("Music: AI-assisted");
+  await expect(summary).toContainText("Made with Suno");
+  await page.getByRole("button", { name: "Add this song" }).click();
+
+  await expect(page.getByRole("heading", { name: "Paper Lanterns" })).toBeVisible();
+  await expect(page.locator('.stamp[data-aspect="lyrics"]').first()).toHaveAttribute("data-fill", "solid");
+  await expect(page.locator('.stamp[data-aspect="music"]').first()).toHaveAttribute("data-fill", "half");
+  await page.goto(trackerUrl(testInfo) + "#/");
+  await expect(page.getByTestId("song-card")).toHaveCount(before + 1);
+
+  // A backup is not a song file, and says so.
+  await page.getByTestId("import-song-input").setInputFiles({
+    name: "not-a-song.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from("not a zip"),
+  });
+  await expect(page.getByTestId("import-song-problems")).toContainText(
+    "isn't a zip file the tracker can read",
+  );
+  expect(outside).toEqual([]);
 });
