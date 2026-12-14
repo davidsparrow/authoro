@@ -28,7 +28,7 @@ const PUBLIC_HOSTNAME =
   /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/;
 
 /** Control and bidirectional formatting characters, which can disguise what text says. */
-function hasHiddenCharacters(value: string): boolean {
+export function hasHiddenCharacters(value: string): boolean {
   for (const char of value) {
     const code = char.codePointAt(0)!;
     if (code < 0x20 || (code >= 0x7f && code < 0xa0)) return true;
