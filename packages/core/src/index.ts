@@ -5,5 +5,6 @@ export * from "./canonical-json";
 export * from "./evidence";
 export * from "./envelope";
 export * from "./links";
+export * from "./sources";
 export * from "./attestation";
 export * from "./work-types";

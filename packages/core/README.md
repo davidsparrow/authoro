@@ -90,6 +90,22 @@ A submitter's links to their own documentation or audit trail for a work: in a P
 
 At most five links per piece of evidence, each URL once. `parseDocumentationUrl` applies these rules; `linkHost` gives the host readers see ("Documentation hosted by writermark.example"), keeping internationalized names in punycode so look-alike characters can't impersonate another domain. Authoro never fetches, stores or monitors linked documentation.
 
+## Sources
+
+Where a work, or one file of it, was made, kept or sent, in the author's own words: "Mastered with LANDR", "Registered with BMI", "Stored at Dropbox". A source is always shown as "Author supplied"; Authoro never fetches, checks or monitors its link.
+
+```json
+{ "action": "mastered", "tool": "LANDR", "url": "https://app.landr.com/projects/123", "date": "2026-11-12" }
+```
+
+- `action`: one of `made`, `recorded`, `edited`, `mixed`, `mastered`, `licensed`, `distributed`, `registered`, `published`, `stored` or `other`. `SOURCE_ACTIONS` gives each one's phrase ("Made with", "Licensed from", "Stored at", "See also").
+- `tool`: the tool, platform or company, 1 to 80 characters.
+- `url` (optional): the same rule as documentation links.
+- `date` (optional): `YYYY-MM-DD`.
+- `note` (optional): up to 300 characters, such as the folder on a drive.
+
+At most ten per item. `describeSource` gives the phrase, "Mastered with LANDR". A `stored` source is owner-only (`isOwnerOnly`), because a share link to a file or folder often opens it for anyone who has the link: `publicSources` drops them before anything is shown to the public.
+
 ## Author attestation (`authoro-author-attestation/1.0`)
 
 The final human step of a registration. Its canonical-JSON ([RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)) hash lets anyone confirm the stored attestation is unaltered. It binds the proof ID, the version's hashes, the attesting author profile (an opaque ID, never the account, so pen names stay unlinkable), a hash of the creator's disclosure, a salted hash of the typed name, and the hash of the exact statement text the creator agreed to.
