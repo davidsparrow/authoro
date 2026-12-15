@@ -2,6 +2,11 @@
 
 Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## 0.3.0
+
+- **Add a song from a file.** The Songs page has a new **Add from a file** button. It opens a song file (`.authoro-song.zip`): one song with its people, shares, lyrics, declarations, links, materials and paperwork, prepared outside the tracker, for example by the Authoro agent skill. The tracker checks every file against its fingerprint, shows you what the song file says, and adds the song only when you agree. Everything in it is then recorded as supplied by you, and nothing already in your tracker is changed. This is for your own songs; a representative adds a client's song with New song.
+- **More audio files are recognised.** M4A, AAC, FLAC, AIFF, Ogg, Opus and MIDI files that arrive without a type are now treated as audio.
+
 ## 0.2.0
 
 - **Links: where each song and file came from.** Every song has a new **Links** tab, and every material and outside document has **+ Where it came from**. Say what happened and where, such as "Mastered with LANDR", "Distributed through DistroKid", "Registered with BMI" or "Stored at Dropbox", with a link back, a date and a note. Links are marked Author supplied: the tracker keeps your words and the link, and never opens or checks them.

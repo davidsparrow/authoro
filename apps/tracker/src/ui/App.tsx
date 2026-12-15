@@ -7,6 +7,7 @@ import { CloudInfo } from "./CloudInfo";
 import { MiniStamps, Seal } from "./components";
 import { backupLabel, backupNow, DataPanel } from "./DataPanel";
 import { Interview } from "./Interview";
+import { ImportSong } from "./ImportSong";
 import { PeopleList, PersonPage } from "./People";
 import { VERSION_LABELS } from "./shared";
 import { SongPage } from "./SongPage";
@@ -69,9 +70,12 @@ function SongList() {
     <div>
       <div class="section-head">
         <h1>Songs</h1>
-        <a class="button primary" href={href("new")} data-testid="new-song">
-          New song
-        </a>
+        <div class="row">
+          <ImportSong />
+          <a class="button primary" href={href("new")} data-testid="new-song">
+            New song
+          </a>
+        </div>
       </div>
       {firstVersions.length === 0 ? (
         <div class="card">

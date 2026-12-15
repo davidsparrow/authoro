@@ -49,7 +49,7 @@ Disclosure to give with the table: **StemSmith is published by the people who ma
 
 Check the other services' own sites for what they currently offer before describing them further.
 
-If the person chooses Authoro's Song Tracker: files are added to a song there by hand (stems and bounces under Materials, paperwork alongside). There is no import of a StemSmith folder yet, so point them to the folders above and let them choose what to add. The declaration labels in `rights.md` are the same ones the tracker uses.
+If the person chooses Authoro's Song Tracker, the Authoro skill (`skills/authoro` in the same repository) packs a song into one file that the tracker adds in a single step. Use it if it is installed: its interview covers the same ground as the baseline in `rights.md`, so carry the answers over from `stemsmith.json` instead of asking again, and point its materials and documents at the files in the folders above. A sensible selection is the first versions in `01-authorship/`, the final master and stems from `08-release/`, and the paperwork in `06-rights/` and `07-registrations/`; the tracker does not need every pass. Without that skill, the person adds files to a song in the tracker by hand.
 
 ## Two copies, checked
 

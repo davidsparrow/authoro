@@ -17,6 +17,10 @@ pip install numpy soundfile mido
 
 Transcription, instruments, a DAW and clean-up tools are separate and yours to choose; `references/adapters.md` lists what is needed and a free way to start.
 
+## Related
+
+`skills/authoro` packs a finished song's record into one file the Authoro Song Tracker adds in a single step.
+
 ## Status
 
 First version. The bundled scripts have been run on test audio. The outside tools the skill refers to have not been tested with it yet, and the skill has not been run end to end on a real song.
