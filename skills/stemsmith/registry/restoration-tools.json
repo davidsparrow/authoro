@@ -1,0 +1,145 @@
+{
+  "schema": "stemsmith-restoration-tools/1",
+  "about": "Tools for reducing shimmer, hiss and ringing in generated audio. Compiled from the makers' own pages on the date shown. Nothing here has been listened to or installed by the authors of this skill, and the order is not a ranking. Check price, licence and trial on the maker's page before recommending one.",
+  "last_looked_at": "2026-12-14",
+  "tools": [
+    {
+      "name": "Deshimmer",
+      "url": "https://github.com/TheApeMachine/deshimmer",
+      "kind": "made for generated audio",
+      "runs": "locally, Python",
+      "price": "free",
+      "licence": "MIT, as stated in its repository",
+      "treats": ["metallic shimmer", "resonances", "noise", "phase swish"],
+      "automation": "Scriptable. Includes a parameter search that weighs artifact reduction against keeping transients, width and tonal balance.",
+      "notes": "A good first thing to try because it can be run in a loop with residual.py."
+    },
+    {
+      "name": "Shimmer (The Treq)",
+      "url": "https://treqmusic.com/tools/shimmer/",
+      "kind": "made for generated audio",
+      "runs": "locally, Python",
+      "price": "free",
+      "licence": "Free to use on your own music, including commercially. Its current licence restricts reusing or modifying the code; read it before building on it.",
+      "treats": ["flickering hiss", "vocal grain", "metallic ringing", "harshness", "fixed tones"],
+      "automation": "Command line and a local interface are described by its maker.",
+      "notes": "Source is at https://github.com/henricksmedia/shimmer"
+    },
+    {
+      "name": "InstaSong Desunofier",
+      "url": "https://www.instasong.co/tools/desunofier",
+      "kind": "made for generated audio",
+      "runs": "in the browser, described as local",
+      "price": "free",
+      "treats": ["general clean-up"],
+      "automation": "None known.",
+      "notes": "Quick to try on one file."
+    },
+    {
+      "name": "Sunofix",
+      "url": "https://sunofix.app/",
+      "kind": "made for generated audio",
+      "runs": "cloud: the audio is uploaded",
+      "price": "pay per credit, about $0.75 to $1 a credit",
+      "treats": ["synthetic haze", "metallic vocals", "hiss", "harsh highs"],
+      "automation": "No public interface known. The person uploads and downloads by hand.",
+      "notes": "Its site lets you hear the source, the cleaned result and the removed signal, which is the comparison this skill asks for."
+    },
+    {
+      "name": "Suno Shimmer Remover (mixingandmastering.ai)",
+      "url": "https://mixingandmastering.ai/suno-shimmer-remover",
+      "kind": "made for generated audio",
+      "runs": "cloud: the audio is uploaded",
+      "price": "pay per credit",
+      "treats": ["shimmer, working on separated stems"],
+      "automation": "None known."
+    },
+    {
+      "name": "Honenuki (Volta)",
+      "url": "https://honenuki.com/en",
+      "kind": "made for generated audio",
+      "runs": "locally, DAW plugin",
+      "price": "$39.99 once; 14-day trial",
+      "treats": ["metallic ringing", "high-frequency hiss", "sibilance"],
+      "automation": "Three separate filters with their own controls, plus controls to give back air and attack. Suits trying strengths one artifact at a time."
+    },
+    {
+      "name": "Gloss (SpectraForge Audio)",
+      "url": "https://www.spectraforgeaudio.com/gloss",
+      "kind": "made for generated audio",
+      "runs": "locally, DAW plugin",
+      "price": "£39.99",
+      "treats": ["harshness", "stereo smear", "brittle highs"],
+      "automation": "Plugin parameters."
+    },
+    {
+      "name": "Intrect de-artifact",
+      "url": "https://intrect.io/products/de-artifact/",
+      "kind": "made for generated audio",
+      "runs": "locally, DAW plugin (VST3, AU, CLAP, AAX), Windows and Mac",
+      "price": "$149; 14-day trial",
+      "treats": ["metallic shimmer", "watery texture", "codec residue", "stem-separation artifacts"],
+      "automation": "Plugin parameters. Has a mode for monitoring the removed signal.",
+      "notes": "Its maker published a comparison of eight tools at https://intrect.io/blog/ai-music-artifact-removal-benchmark/ which also tests each tool on clean recordings. Useful for method; it is the maker's own study."
+    },
+    {
+      "name": "Zynaptiq UNCHIRP",
+      "url": "https://www.zynaptiq.com/unchirp/",
+      "kind": "general restoration",
+      "runs": "locally, DAW plugin",
+      "price": "about $269; 30-day trial",
+      "treats": ["codec chirping", "watery sound", "smeared transients"],
+      "automation": "Plugin parameters.",
+      "notes": "Made for lossy-codec damage, which resembles some generated-audio artifacts."
+    },
+    {
+      "name": "iZotope RX",
+      "url": "https://izotope.com/products/rx-standard",
+      "kind": "general restoration",
+      "runs": "locally, standalone editor and plugins",
+      "price": "paid; check the maker's page",
+      "treats": ["hiss", "clicks", "clipping", "single events painted out by hand on a spectrogram"],
+      "automation": "Batch processing in the editor."
+    },
+    {
+      "name": "Acon Digital Restoration Suite",
+      "url": "https://acondigital.com/products/restoration-suite",
+      "kind": "general restoration",
+      "runs": "locally, DAW plugin",
+      "price": "paid; check the maker's page",
+      "treats": ["hiss", "broadband noise", "hum", "crackle"],
+      "automation": "Plugin parameters."
+    },
+    {
+      "name": "oeksound soothe",
+      "url": "https://oeksound.com/plugins/soothe2/",
+      "kind": "general restoration",
+      "runs": "locally, DAW plugin",
+      "price": "paid; check the maker's page",
+      "treats": ["harsh resonances that come and go"],
+      "automation": "Plugin parameters."
+    },
+    {
+      "name": "TDR Nova",
+      "url": "https://www.tokyodawn.net/tdr-nova/free/",
+      "kind": "general restoration",
+      "runs": "locally, DAW plugin",
+      "price": "free",
+      "treats": ["a harsh band that comes and goes", "sibilance", "fixed ringing, with narrow bands"],
+      "automation": "Plugin parameters."
+    },
+    {
+      "name": "Audacity",
+      "url": "https://www.audacityteam.org/",
+      "kind": "general restoration",
+      "runs": "locally, standalone editor",
+      "price": "free",
+      "treats": [
+        "constant hiss, by learning a noise profile from a gap",
+        "fixed ringing, with notch filters"
+      ],
+      "automation": "Macros and scripting.",
+      "notes": "Enough for steady noise and for looking at spectrograms."
+    }
+  ]
+}
