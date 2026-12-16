@@ -83,7 +83,7 @@ for (const resource of RESOURCES) counts[resource.category] += 1;
     <div class="wall" data-wall>
       {
         cards.map((card) => (
-          <article class:list={["res", `tone-${card.tone}`, { feature: card.feature }]} data-category={card.category}>
+          <article class:list={["res", `tone-${card.tone}`]} data-category={card.category}>
             <div class="res-top">
               {card.icon ? (
                 <img
@@ -191,13 +191,13 @@ for (const resource of RESOURCES) counts[resource.category] += 1;
 </script>
 
 <style>
-  /* The filter row */
+  /* The filter row, held just under the sticky site header. */
   .subhead {
     position: sticky;
-    top: 0;
+    top: var(--header-h);
     z-index: 20;
     border-bottom: 1px solid var(--line);
-    background: rgb(10 12 11 / 0.92);
+    background: rgb(10 12 11 / 0.96);
     backdrop-filter: blur(10px);
   }
 
@@ -455,6 +455,7 @@ for (const resource of RESOURCES) counts[resource.category] += 1;
     box-shadow: none;
   }
 
+  /* One size for every card's line under the name. */
   .hook {
     font-family: var(--serif);
     font-size: 1.45rem;
@@ -464,14 +465,9 @@ for (const resource of RESOURCES) counts[resource.category] += 1;
     margin: 0 0 0.8rem;
   }
 
-  .feature .hook {
-    font-size: clamp(1.7rem, 2.1vw, 2rem);
-    line-height: 1.08;
-    margin-bottom: 1rem;
-  }
-
   .what {
-    font-size: 0.92rem;
+    font-family: var(--lato);
+    font-size: 0.95rem;
     line-height: 1.55;
     color: var(--ink-2);
     margin-bottom: 1rem;
@@ -494,26 +490,31 @@ for (const resource of RESOURCES) counts[resource.category] += 1;
     list-style: none;
   }
 
+  /* Free is a white pill and every other tag a dark one, on every card. A
+     fine edge keeps a pill visible on a card of nearly its own colour. */
   .tag {
     font-size: 0.7rem;
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0.01em;
-    color: var(--ink-2);
-    background: var(--tag);
+    color: #f2f4f2;
+    background: #1d2022;
     border-radius: 999px;
     padding: 0.32rem 0.55rem;
     white-space: nowrap;
   }
 
   .tag.free {
-    background: var(--ink);
-    color: var(--card);
+    color: #161513;
+    background: #fff;
   }
 
-  .tag.guide {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--ink-3);
+  .tone-white .tag.free {
+    box-shadow: inset 0 0 0 1px rgb(22 21 19 / 0.3);
+  }
+
+  .tone-charcoal .tag:not(.free) {
+    box-shadow: inset 0 0 0 1px rgb(241 243 241 / 0.32);
   }
 
   .prices {
@@ -531,7 +532,8 @@ for (const resource of RESOURCES) counts[resource.category] += 1;
     list-style: none;
     margin: 0;
     padding: 0;
-    font-size: 0.76rem;
+    font-family: var(--lato);
+    font-size: 0.8rem;
     line-height: 1.45;
     color: var(--ink-2);
   }

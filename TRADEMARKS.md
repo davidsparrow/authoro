@@ -17,6 +17,6 @@ The code in this repository is licensed under Apache-2.0. The licence covers the
 
 ## Other companies' logos
 
-The logos in `apps/site/public/logos/` and the icons in `apps/site/public/resource-icons/` belong to their owners. They're there only to name services creators use, in the strip on the authoro.net home page and on its Resources page, and they aren't covered by this repository's licence. None of those companies is affiliated with Authoro or endorses it. If you fork the site, remove them or get your own permission.
+The logos in `apps/site/public/logos/` and the icons in `apps/site/public/resource-icons/` belong to their owners. They're there only to name services creators use, in the strip on the authoro.net home page and on its Resources page, and they aren't covered by this repository's licence. The GitHub mark in the site header belongs to GitHub and links to this repository. None of those companies is affiliated with Authoro or endorses it. If you fork the site, remove them or get your own permission.
 
 If you're unsure, write to hello@authoro.net.

@@ -50,8 +50,6 @@ export interface Resource {
   note?: string;
   /** A guide to read rather than a service to use. */
   guide?: boolean;
-  /** A bigger headline. */
-  feature?: boolean;
 }
 
 export const RESOURCES: Resource[] = [
@@ -83,7 +81,6 @@ export const RESOURCES: Resource[] = [
     ],
     pricing: "https://distrokid.com/pricing/",
     note: "Says you keep 100% of earnings. YouTube Content ID is a paid add-on that takes 20%.",
-    feature: true,
   },
   {
     name: "UnitedMasters",
@@ -148,7 +145,6 @@ export const RESOURCES: Resource[] = [
     prices: ["Free"],
     free: "Free",
     note: "You can't upload here: a distributor delivers your music. Discovery Mode trades a lower royalty for exposure.",
-    feature: true,
   },
   {
     name: "YouTube",
@@ -187,7 +183,6 @@ export const RESOURCES: Resource[] = [
     prices: ["Free to join and register"],
     free: "Free",
     note: "US digital mechanicals only, not performance royalties. You register your songs yourself.",
-    feature: true,
   },
   {
     name: "BMI",
@@ -235,7 +230,6 @@ export const RESOURCES: Resource[] = [
     ],
     pricing: "https://www.copyright.gov/about/fees.html",
     note: "Group and album options cost more but cover several works in one filing.",
-    feature: true,
   },
   {
     name: "Safe Creative",
@@ -325,7 +319,6 @@ export const RESOURCES: Resource[] = [
     prices: ["Free"],
     free: "Free",
     note: "The tool doesn't keep your answers, so save your own copy.",
-    feature: true,
   },
   {
     name: "Artwork Archive",
@@ -372,7 +365,6 @@ export const RESOURCES: Resource[] = [
     pricing: "https://atteste.art/#pricing",
     free: "Free tier",
     note: "Records what the owner reports. It says it doesn't authenticate works.",
-    feature: true,
   },
   {
     name: "ArtAttest by LutinX",
@@ -472,7 +464,6 @@ export const RESOURCES: Resource[] = [
     ],
     pricing: "https://groover.co/en/lp/pricing/",
     note: "No placement promised. Credits come back if a contact doesn't reply within 7 days.",
-    feature: true,
   },
   {
     name: "Playlist Push",
@@ -662,7 +653,6 @@ export const RESOURCES: Resource[] = [
     ],
     pricing: "https://musicatlas.ai/pricing",
     note: "Non-exclusive. You approve every licence.",
-    feature: true,
   },
   {
     name: "TAXI",
@@ -792,7 +782,6 @@ export const RESOURCES: Resource[] = [
     prices: ["Free"],
     free: "Free",
     note: "Your song gets seven ratings for every ten you give.",
-    feature: true,
   },
   {
     name: "Tracklounge",
@@ -816,7 +805,6 @@ export const RESOURCES: Resource[] = [
     prices: ["Free"],
     free: "Free",
     note: "One track at a time. No streaming links.",
-    feature: true,
   },
   {
     name: "NSAI Song Evaluations",
@@ -1046,7 +1034,6 @@ export const RESOURCES: Resource[] = [
     pricing: "https://songtown.com/#membership-options",
     free: "Free lessons",
     note: "Platinum members get one song a month reviewed by a pro.",
-    feature: true,
   },
   {
     name: "Unlock Your Sound guides",

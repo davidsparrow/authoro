@@ -8,7 +8,10 @@
 // motion, and that a visitor who already prefers reduced motion gets it still.
 // The logo strip under it drifts with every logo loaded, and stays still for
 // reduced motion. The Resources wall keeps its cards apart, uses one to five
-// columns, and filters by category.
+// columns, and filters by category. On every page the header stays at the top
+// as the page scrolls, with the name centred on the seal, and nothing is wider
+// than a 320px phone. Login shows its note, Lato loads, and the Authoro-Cloud
+// request form writes its email (to the one address it may open) and nothing else.
 //
 // Usage: node scripts/check-site.mjs   (after pnpm build)
 
@@ -19,6 +22,9 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+// The early-access form hands its request to the visitor's email app, which
+// Chromium reports as a request. That one address is the only exception.
+const CONTACT_MAILTO = "mailto:hello@authoro.net?";
 const dist = join(root, "apps/site/dist");
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -80,7 +86,7 @@ async function visit(path, { reducedMotion = "no-preference", viewport, check } 
   });
   page.on("request", (request) => {
     const url = request.url();
-    if (!url.startsWith(origin) && !url.startsWith("data:"))
+    if (!url.startsWith(origin) && !url.startsWith("data:") && !url.startsWith(CONTACT_MAILTO))
       problems.push(`${path}: outside request to ${url}`);
   });
   await page.addInitScript(() => {
@@ -93,7 +99,57 @@ async function visit(path, { reducedMotion = "no-preference", viewport, check } 
   await context.close();
 }
 
-for (const path of pages) await visit(path);
+// The header stays at the top after a scroll, and the name's letters sit
+// centred on the seal, in the header and the footer.
+async function headerProblems(page) {
+  await page.evaluate(() => document.fonts.ready);
+  const found = [];
+  const offsets = await page.evaluate(() =>
+    [".site-header .brand", ".site-footer .brand"].map((selector) => {
+      const brand = document.querySelector(selector);
+      const name = brand.querySelector(".brand-name");
+      const seal = brand.querySelector("svg").getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const box = range.getBoundingClientRect();
+      const style = getComputedStyle(name);
+      const context = document.createElement("canvas").getContext("2d");
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const metrics = context.measureText(name.textContent);
+      const ink =
+        box.top +
+        metrics.fontBoundingBoxAscent +
+        (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2;
+      return [selector, ink - (seal.top + seal.height / 2)];
+    }),
+  );
+  for (const [selector, offset] of offsets)
+    if (Math.abs(offset) > 1.5)
+      found.push(`"Authoro" is ${offset.toFixed(1)}px off the seal's middle in ${selector}`);
+  await page.mouse.wheel(0, 1500);
+  await page.waitForTimeout(400);
+  const top = await page
+    .locator("[data-site-header]")
+    .evaluate((header) => header.getBoundingClientRect().top);
+  if (Math.abs(top) > 0.5) found.push(`the header scrolls away (top ${Math.round(top)}px)`);
+  return found;
+}
+
+for (const path of pages) {
+  await visit(path, {
+    check: async (page) => {
+      for (const problem of await headerProblems(page)) problems.push(`${path}: ${problem}`);
+    },
+  });
+  await visit(path, {
+    viewport: { width: 320, height: 640 },
+    check: async (page) => {
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (width > 320) problems.push(`${path} at 320px: the page is ${width}px wide`);
+      for (const problem of await headerProblems(page)) problems.push(`${path} at 320px: ${problem}`);
+    },
+  });
+}
 
 // Scroll the demo into view, so the video and its poster load too.
 await visit("/", {
@@ -231,6 +287,38 @@ for (const [width, most] of [
     },
   });
 }
+// Login shows its note and opens the early-access form. The form writes the
+// request into an email for the visitor's email app, and a copy to paste.
+await visit("/resources/", {
+  check: async (page) => {
+    const login = page.locator("[data-login]");
+    await login.hover();
+    await page
+      .getByRole("tooltip", { name: "Early Access Request" })
+      .waitFor({ timeout: 2_000 })
+      .catch(() => problems.push("Login doesn't show its Early Access Request note"));
+    const fonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((font) => font.family.includes("Lato") && font.status === "loaded")
+        .length;
+    });
+    if (fonts < 2) problems.push(`/resources/: ${fonts} of Lato's 2 weights loaded`);
+    await login.getByRole("link").click();
+    await page.waitForURL(/\/cloud\/#early-access$/);
+    await page.getByLabel("Name").fill("Sam Example");
+    await page.getByLabel("Email").fill("sam@example.com");
+    await page.getByLabel("Your role").selectOption("Songwriter");
+    await page.getByRole("button", { name: "Send request" }).click();
+    await page.locator("[data-early-access-sent]").waitFor({ timeout: 5_000 });
+    const href = await page.locator("[data-mail-link]").getAttribute("href");
+    const body = new URL(href).searchParams.get("body") ?? "";
+    if (
+      !href.startsWith(CONTACT_MAILTO) ||
+      !/Name: Sam Example\r\nEmail: sam@example\.com\r\nRole: Songwriter/.test(body)
+    )
+      problems.push(`/cloud/: the request email is wrong: ${href}`);
+  },
+});
 // The Song Tracker, built into the site at /app/, under its own stricter policy.
 await visit("/app/", {
   check: async (page) => {

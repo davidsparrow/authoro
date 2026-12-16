@@ -5,6 +5,24 @@
 @import "@fontsource/geist-sans/400.css";
 @import "@fontsource/geist-sans/600.css";
 
+/* Lato 2.015, which has a true semibold (Google's Lato stops at 400 and 700).
+   The files are its authors' own web fonts, unmodified: see src/fonts/lato/OFL.txt. */
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/lato/lato-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/lato/lato-semibold.woff2") format("woff2");
+}
+
 :root {
   color-scheme: dark;
   --bg: #0a0c0b;
@@ -20,9 +38,18 @@
   --accent-ink: #04170a;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Geist Sans", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lato: "Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The sticky header's height: one row on wide screens, two below 52rem. */
+  --header-h: 4.5rem;
   --page: min(72rem, 100% - 2.5rem);
   --prose: min(40rem, 100% - 2.5rem);
   --radius: 12px;
+}
+
+@media (max-width: 52rem) {
+  :root {
+    --header-h: 6.25rem;
+  }
 }
 
 *,
@@ -35,6 +62,8 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* Links to a part of a page land below the sticky header, not under it. */
+  scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,7 +175,7 @@ code {
   position: absolute;
   left: 1rem;
   top: -4rem;
-  z-index: 20;
+  z-index: 40;
   background: var(--text);
   color: var(--bg);
   padding: 0.5rem 0.9rem;

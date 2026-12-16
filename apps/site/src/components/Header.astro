@@ -1,9 +1,13 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
+// The site header stays at the top of the window on every page. Wide screens
+// get one row: the name, the page links, then GitHub and Login at the far
+// right. Below 52rem the page links drop to a second row of their own.
+import { REPO_URL } from "../site";
 import Seal from "./Seal.astro";
 
 interface Props {
-  /** Float over the page's first frame instead of sitting above it. */
+  /** Float over the page's first frame, clear until the page scrolls (the home page). */
   overlay?: boolean;
 }
 const { overlay = false } = Astro.props;
@@ -11,18 +15,18 @@ const here = Astro.url.pathname;
 const links = [
   { href: "/song-tracker/", label: "Song Tracker" },
   { href: "/resources/", label: "Resources" },
-  { href: "/about/", label: "About" },
+  { href: "/cloud/", label: "Authoro-Cloud" },
   { href: "/contact/", label: "Contact" },
 ];
 ---
 
-<header class:list={["site-header", { overlay }]}>
+<header class:list={["site-header", { overlay }]} data-site-header>
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="Authoro, home">
       <Seal size={28} />
-      <span>Authoro</span>
+      <span class="brand-name">Authoro</span>
     </a>
-    <nav aria-label="Main">
+    <nav class="links" aria-label="Main">
       <ul>
         {
           links.map((link) => (
@@ -35,30 +39,73 @@ const links = [
         }
       </ul>
     </nav>
+    <div class="ends">
+      <a class="github" href={REPO_URL} aria-label="Authoro on GitHub" title="Authoro on GitHub">
+        <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+          ></path>
+        </svg>
+      </a>
+      <span class="login" data-login>
+        <a href="/cloud/#early-access" aria-describedby="login-tip">Login</a>
+        <span class="login-tip" id="login-tip" role="tooltip">Early Access Request</span>
+      </span>
+    </div>
   </div>
 </header>
 
+<script>
+  // The home page's header is clear over the first frame and takes its
+  // background once the page scrolls. Without JavaScript it keeps one.
+  const header = document.querySelector<HTMLElement>("[data-site-header].overlay");
+  if (header) {
+    const update = () => {
+      header.dataset.scroll = window.scrollY < 8 ? "top" : "down";
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+  }
+</script>
+
 <style>
   .site-header {
-    position: relative;
-    z-index: 10;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     border-bottom: 1px solid var(--line);
+    background: rgb(10 12 11 / 0.95);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
   }
 
   .site-header.overlay {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto;
-    border-bottom: 0;
+    border-bottom-color: transparent;
+  }
+
+  .site-header.overlay[data-scroll="top"] {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .site-header.overlay[data-scroll="down"] {
+    border-bottom-color: var(--line);
   }
 
   .bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 1rem;
-    min-height: 4.5rem;
+    height: var(--header-h);
   }
 
+  /* The name, 30% larger than before, its letters centred on the seal. */
   .brand {
     display: inline-flex;
     align-items: center;
@@ -66,74 +113,196 @@ const links = [
     color: var(--text);
     text-decoration: none;
     font-family: var(--serif);
-    font-size: 1.4rem;
+    font-size: 1.82rem;
     font-weight: 500;
+    line-height: 1;
     letter-spacing: -0.01em;
   }
 
-  ul {
+  /* Newsreader's letters sit high in their box: this lowers the middle of
+     "Authoro" to the middle of the seal (measured in Chromium). */
+  .brand-name {
+    translate: 0 0.13em;
+  }
+
+  .links {
+    margin-left: auto;
+  }
+
+  .links ul {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.2rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  nav a {
+  .links a {
     display: block;
-    padding: 0.45rem 0.75rem;
+    padding: 0.45rem 0.8rem;
     border-radius: 999px;
     color: var(--muted);
     text-decoration: none;
-    font-size: 0.97rem;
+    font-family: var(--lato);
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     white-space: nowrap;
   }
 
-  nav a:hover {
+  .links a:hover {
     color: var(--text);
     background: rgb(255 255 255 / 0.06);
   }
 
-  nav a[aria-current="page"] {
+  .links a[aria-current="page"] {
     color: var(--accent-bright);
     background: rgb(95 209 111 / 0.1);
   }
 
-  @media (max-width: 34rem) {
-    .brand span {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-    }
+  .ends {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-    ul {
+  .github {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 50%;
+    color: var(--muted);
+  }
+
+  .github:hover {
+    color: var(--text);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .login {
+    position: relative;
+  }
+
+  .login a {
+    display: block;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--lato);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .login a:hover {
+    border-color: var(--accent-bright);
+    color: var(--accent-bright);
+  }
+
+  .login-tip {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    right: 0;
+    padding: 0.42rem 0.7rem;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--lato);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 -3px;
+    transition:
+      opacity 0.15s,
+      translate 0.15s,
+      visibility 0.15s;
+  }
+
+  /* A small point up to the button. */
+  .login-tip::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    right: 1.1rem;
+    border: 5px solid transparent;
+    border-bottom-color: var(--text);
+  }
+
+  .login:hover .login-tip,
+  .login:focus-within .login-tip {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+  }
+
+  /* Two rows: the name with GitHub and Login, then the page links. */
+  @media (max-width: 52rem) {
+    .bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-rows: 3.6rem 1fr;
+      grid-template-areas:
+        "brand . ends"
+        "links links links";
       gap: 0;
     }
 
-    nav a {
+    .brand {
+      grid-area: brand;
+    }
+
+    .ends {
+      grid-area: ends;
+    }
+
+    .links {
+      grid-area: links;
+      margin: 0;
+      align-self: center;
+    }
+
+    .links ul {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .links ul {
+      gap: 0;
+      justify-content: space-between;
+    }
+
+    .links a {
       padding-inline: 0.5rem;
       font-size: 0.9rem;
     }
   }
 
-  /* Four links still fit on the narrowest phones. */
-  @media (max-width: 24rem) {
-    nav a {
-      padding-inline: 0.4rem;
-      font-size: 0.84rem;
+  @media (max-width: 23rem) {
+    .links a {
+      padding-inline: 0.3rem;
+      font-size: 0.78rem;
+      letter-spacing: 0;
     }
   }
 
-  @media (max-width: 21rem) {
-    .bar {
-      gap: 0.4rem;
-    }
-
-    nav a {
-      padding-inline: 0.28rem;
-      font-size: 0.76rem;
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .login a,
+    .login-tip {
+      transition: none;
     }
   }
 </style>
