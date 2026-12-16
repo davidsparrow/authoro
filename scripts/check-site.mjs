@@ -165,13 +165,25 @@ await visit("/", {
 });
 // The Resources wall: cards never overlap or leave the wall, there are one to
 // five columns, and a chip shows only its category and puts it in the address.
+// On each card every price fits on one line, the name never runs under the
+// category badge, and every icon file is there.
 async function wallProblems(page) {
   return page.evaluate(() => {
     const wall = document.querySelector("[data-wall]").getBoundingClientRect();
-    const boxes = [...document.querySelectorAll("[data-wall] > .tile:not([hidden])")].map((tile) =>
-      tile.getBoundingClientRect(),
-    );
+    const cards = [...document.querySelectorAll("[data-wall] > .res:not([hidden])")];
+    const boxes = cards.map((card) => card.getBoundingClientRect());
     const found = new Set();
+    for (const card of cards) {
+      const name = card.querySelector("h2").textContent.trim();
+      for (const line of card.querySelectorAll(".prices li")) {
+        const height = parseFloat(getComputedStyle(line).lineHeight);
+        if (line.getBoundingClientRect().height > height * 1.5)
+          found.add(`a price on ${name} takes two lines`);
+      }
+      const title = card.querySelector("h2").getBoundingClientRect();
+      if (title.right > card.querySelector(".badge").getBoundingClientRect().left + 0.5)
+        found.add(`${name} runs under its badge`);
+    }
     for (const [index, box] of boxes.entries()) {
       if (box.left < wall.left - 0.5 || box.right > wall.right + 0.5)
         found.add("a card sticks out of the wall");
@@ -198,6 +210,13 @@ for (const [width, most] of [
       for (const problem of found) problems.push(`/resources/ at ${width}px: ${problem}`);
       if (columns < 1 || columns > most) problems.push(`/resources/ at ${width}px: ${columns} columns`);
       if (width !== 1280) return;
+      // The page's own policy blocks fetch, so ask for each icon from outside it.
+      const sources = await page.evaluate(() => [
+        ...new Set([...document.querySelectorAll("img.logo")].map((image) => image.src)),
+      ]);
+      const missing = [];
+      for (const source of sources) if (!(await page.request.get(source)).ok()) missing.push(source);
+      for (const source of missing) problems.push(`/resources/: no icon at ${source}`);
       await page.getByRole("button", { name: /^Feedback/ }).click();
       const shown = await page.evaluate(() =>
         [...document.querySelectorAll("[data-wall] [data-category]:not([hidden])")].map(

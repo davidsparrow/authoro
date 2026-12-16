@@ -3,7 +3,8 @@
 // read down each column. This places them in reading order instead, each in
 // the shortest column (one to five of them, at least --min-column wide), and
 // shows the chips that filter by category. A chip's category goes in the
-// address, so a filtered view can be shared.
+// address, so a filtered view can be shared. It also makes each card's i work
+// by touch: the first tap shows the note, which links to the pricing page.
 
 function start(wall: HTMLElement, filters: HTMLElement, status: HTMLElement): void {
   const tiles = [...wall.children].filter((child): child is HTMLElement => child instanceof HTMLElement);
@@ -53,7 +54,7 @@ function start(wall: HTMLElement, filters: HTMLElement, status: HTMLElement): vo
     for (const button of buttons) {
       const on = button.dataset.filter === filter;
       button.setAttribute("aria-pressed", String(on));
-      if (on) label = button.firstChild?.textContent?.trim() ?? "";
+      if (on) label = button.dataset.label ?? "";
     }
     if (announce) {
       status.textContent =
@@ -83,9 +84,47 @@ function start(wall: HTMLElement, filters: HTMLElement, status: HTMLElement): vo
   void document.fonts.ready.then(schedule);
 }
 
+/**
+ * Notes show on hover and focus by CSS alone. With a touch screen there's no
+ * hover, so a tap on the i opens its note instead of following its link, and
+ * the link inside the note goes on to the pricing page. Escape hides an open
+ * note, hovered or not, until the pointer or focus leaves it.
+ */
+function startNotes(): void {
+  const notes = [...document.querySelectorAll<HTMLElement>("[data-info]")];
+  const touch = matchMedia("(hover: none)");
+  const close = (except?: HTMLElement) => {
+    for (const note of notes) if (note !== except) note.classList.remove("is-open");
+  };
+  for (const note of notes) {
+    const button = note.querySelector<HTMLElement>(".info-button");
+    button?.addEventListener("click", (event) => {
+      if (!touch.matches && button instanceof HTMLAnchorElement) return;
+      event.preventDefault();
+      const open = !note.classList.contains("is-open");
+      close(note);
+      note.classList.toggle("is-open", open);
+      note.classList.remove("is-dismissed");
+    });
+    note.addEventListener("pointerleave", () => note.classList.remove("is-dismissed"));
+    note.addEventListener("focusout", () => note.classList.remove("is-dismissed"));
+  }
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest("[data-info]")) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    for (const note of notes) {
+      if (note.matches(":hover, :focus-within, .is-open")) note.classList.add("is-dismissed");
+      note.classList.remove("is-open");
+    }
+  });
+}
+
 const wall = document.querySelector<HTMLElement>("[data-wall]");
 const filters = document.querySelector<HTMLElement>("[data-filters]");
 const status = document.querySelector<HTMLElement>("[data-status]");
 if (wall && filters && status) start(wall, filters, status);
+startNotes();
 
 export {};

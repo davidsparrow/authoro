@@ -1,0 +1,99 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A Resources category as a small round badge: one bright colour each, in
+// rainbow order across the filter row, with a white or dark mark inside.
+import type { Category } from "../data/resources";
+
+interface Props {
+  category: Category;
+  size?: number;
+  class?: string;
+}
+const { category, size = 26, class: className } = Astro.props;
+
+const BADGES: Record<Category, { colour: string; mark: string; paths: string[]; dots?: [number, number][] }> =
+  {
+    // A paper plane: sent out.
+    distribution: {
+      colour: "#ef3b36",
+      mark: "#fff",
+      paths: ["M20.5 3.5 3.5 10.6l6.8 2.6 2.6 6.8 7.6-16.5Z", "m10.3 13.2 4.6-4.6"],
+    },
+    // A rubber stamp: put on the record.
+    rights: {
+      colour: "#ff7d1a",
+      mark: "#fff",
+      paths: ["M7 20.5h10", "M5.5 17h13v-2.6a2 2 0 0 0-2-2h-2.3V9.6a2.7 2.7 0 1 0-4.4 0v2.8H7.5a2 2 0 0 0-2 2V17Z"],
+    },
+    // A palette.
+    art: {
+      colour: "#ffc81f",
+      mark: "#2b2100",
+      paths: [
+        "M12 3.5a8.5 8.5 0 1 0 0 17c1 0 1.5-.8 1.5-1.5 0-.5-.3-.8-.3-1.3 0-.8.6-1.4 1.4-1.4h1.9a3.9 3.9 0 0 0 3.9-3.9c0-4.9-3.8-8.9-8.4-8.9Z",
+      ],
+      dots: [
+        [7.6, 11.2],
+        [9.8, 7.4],
+        [14.3, 7.4],
+      ],
+    },
+    // A loudspeaker: pitching and press.
+    pitching: {
+      colour: "#22b04b",
+      mark: "#fff",
+      paths: ["M4 10v4h3.2l6 4.2V5.8L7.2 10H4Z", "M16.4 9.2a4 4 0 0 1 0 5.6", "M18.8 6.8a7.4 7.4 0 0 1 0 10.4"],
+    },
+    // A clapperboard: film and TV.
+    sync: {
+      colour: "#2a6fff",
+      mark: "#fff",
+      paths: [
+        "M4.5 10.5h15v8a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-8Z",
+        "m4.5 10.5-.7-3.3a1.2 1.2 0 0 1 .9-1.4l12.6-2.7a1.2 1.2 0 0 1 1.4.9l.5 2.3-14.7 4.2Z",
+        "m8.4 5.4 2.3 3.4",
+        "m12.6 4.5 2.3 3.4",
+      ],
+    },
+    // A speech bubble.
+    feedback: {
+      colour: "#8e44ff",
+      mark: "#fff",
+      paths: ["M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8.2a1.5 1.5 0 0 1-1.5 1.5H11l-4.2 3.3v-3.3H5.5A1.5 1.5 0 0 1 4 14.7V6.5A1.5 1.5 0 0 1 5.5 5Z"],
+    },
+    // A mortarboard.
+    learning: {
+      colour: "#ff3d97",
+      mark: "#fff",
+      paths: ["m2.8 9.5 9.2-4.8 9.2 4.8-9.2 4.8-9.2-4.8Z", "M6.6 11.6v4.2c0 1.3 2.4 2.6 5.4 2.6s5.4-1.3 5.4-2.6v-4.2", "M21.2 9.5v4.6"],
+    },
+  };
+
+const badge = BADGES[category];
+---
+
+<svg
+  class:list={["category-icon", className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle cx="12" cy="12" r="12" fill={badge.colour}></circle>
+  <g transform="translate(12 12) scale(0.72) translate(-12 -12)">
+    {
+      badge.paths.map((d) => (
+        <path
+          d={d}
+          fill="none"
+          stroke={badge.mark}
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      ))
+    }
+    {badge.dots?.map(([cx, cy]) => <circle cx={cx} cy={cy} r="1.25" fill={badge.mark} />)}
+  </g>
+</svg>

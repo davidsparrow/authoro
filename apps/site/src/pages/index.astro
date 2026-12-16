@@ -47,13 +47,6 @@ const statements = [
       </div>
     </div>
     <div class="splash-foot">
-      <a class="scroll-cue" href="#what">
-        <span>What Authoro is</span>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
-          ><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-          ></path></svg
-        >
-      </a>
       <LogoStrip />
     </div>
   </section>
@@ -241,34 +234,8 @@ const statements = [
     gap: 2.2rem;
   }
 
-  .scroll-cue {
-    display: grid;
-    justify-items: center;
-    gap: 0.2rem;
-    color: var(--faint);
-    text-decoration: none;
-    font-size: 0.82rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .scroll-cue:hover {
-    color: var(--text);
-  }
-
-  .scroll-cue svg {
-    animation: nudge 2.4s ease-in-out infinite;
-  }
-
-  @keyframes nudge {
-    50% {
-      transform: translateY(4px);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .seal-float,
-    .scroll-cue svg,
     .tagline-live :global(.caret)::after {
       animation: none;
     }
