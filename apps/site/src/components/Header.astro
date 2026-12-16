@@ -89,10 +89,14 @@ const links = [
     white-space: nowrap;
   }
 
-  nav a:hover,
-  nav a[aria-current="page"] {
+  nav a:hover {
     color: var(--text);
     background: rgb(255 255 255 / 0.06);
+  }
+
+  nav a[aria-current="page"] {
+    color: var(--accent-bright);
+    background: rgb(95 209 111 / 0.1);
   }
 
   @media (max-width: 34rem) {

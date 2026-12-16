@@ -5,6 +5,13 @@ import Seal from "./Seal.astro";
 ---
 
 <footer class="site-footer">
+  {
+    Astro.slots.has("note") && (
+      <div class="wrap page-note">
+        <slot name="note" />
+      </div>
+    )
+  }
   <div class="wrap cols">
     <div class="about">
       <a class="brand" href="/"><Seal size={22} /> Authoro</a>
@@ -36,6 +43,26 @@ import Seal from "./Seal.astro";
     border-top: 1px solid var(--line);
     padding-block: 3rem;
     background: #080a09;
+  }
+
+  /* A page's own fine print, such as the Resources page's note on prices. */
+  .page-note {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .page-note :global(p) {
+    margin: 0;
+    max-width: 62rem;
+  }
+
+  .page-note :global(strong) {
+    color: var(--muted);
+    font-weight: 600;
   }
 
   .cols {

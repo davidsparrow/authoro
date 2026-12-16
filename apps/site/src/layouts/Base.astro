@@ -43,6 +43,14 @@ const image = new URL("/og.png", SITE_URL).href;
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {
+      Astro.slots.has("footer-note") ? (
+        <Footer>
+          <slot name="footer-note" slot="note" />
+        </Footer>
+      ) : (
+        <Footer />
+      )
+    }
   </body>
 </html>
