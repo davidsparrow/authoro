@@ -331,6 +331,9 @@ label.choice small {
   background: var(--surface-2);
   margin-bottom: 1rem;
 }
+.notice > p:last-child {
+  margin-bottom: 0;
+}
 .notice.warn {
   border-color: #6b5214;
   background: var(--warn-soft);
