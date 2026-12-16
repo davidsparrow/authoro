@@ -1,0 +1,502 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// Authoro-Cloud, the premium service: files and paperwork kept together, on
+// every device, with a weekly email of what's pending. It isn't open yet, so
+// the page ends with an early-access request. That form sends nothing itself:
+// it writes an email for the visitor's own email app (see scripts/early-access).
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL } from "../site";
+
+const perks = [
+  [
+    "Your files, with their paperwork.",
+    "Masters, stems, demos, artwork, contracts and split sheets, kept privately next to the record of each one: its versions, the people on it, the splits, the fingerprints and every registration.",
+  ],
+  [
+    "Safe when a laptop isn't.",
+    "Your catalogue lives in the cloud as well as on your devices, so a lost phone or a failed drive doesn't take it with it.",
+  ],
+  ["On every device.", "Sign in at home, in the studio or on your phone, and pick up where you left off."],
+  [
+    "A weekly reminder.",
+    "Once a week, a short email sums up what's still pending and links to the full list, so nothing stalls because it slipped your mind.",
+  ],
+  [
+    "The full pending list.",
+    "One page lists everything that's waiting across your catalogue, and what each one still needs.",
+  ],
+  [
+    "Private unless you say so.",
+    "Your files and drafts are yours alone. A public record, when you choose to make one, shows the fingerprints of your files, never the files.",
+  ],
+];
+
+const pending = [
+  "Registrations you started and haven't finished, with a PRO, the MLC or a copyright office.",
+  "Splits nobody has agreed yet, and split sheets still waiting for signatures.",
+  "Records waiting for you to finish and attest them.",
+  "Paperwork with a piece missing: a licence without dates, a release without its ISRC, artwork without its licence.",
+];
+
+// An example of the weekly email. The songs are made up.
+const example = [
+  ["Low Tide, version 3", "Split sheet: 2 of 3 writers haven't signed", "Split"],
+  ["Paper Moon", "Not yet registered with your PRO", "Registration"],
+  ["Paper Moon cover art", "The licence has no end date", "Licence"],
+  ["Night Drive demo", "Waiting for you to attest it", "Record"],
+];
+
+const roles = [
+  "Artist",
+  "Songwriter",
+  "Producer",
+  "Band",
+  "Label",
+  "Publisher",
+  "Manager",
+  "Visual artist",
+  "Writer or poet",
+  "Something else",
+];
+const mailFallback = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Authoro-Cloud early access request")}`;
+---
+
+<Base
+  title="Authoro-Cloud: your work and its paperwork, kept for you"
+  description="Authoro-Cloud keeps your files and their paperwork together, on every device, and emails you each week with what's still pending. Ask for early access."
+>
+  <section class="cloud-head" aria-labelledby="cloud-title">
+    <div class="wrap head-grid">
+      <div class="head-text">
+        <p class="eyebrow">Authoro-Cloud · Early access</p>
+        <h1 id="cloud-title">Everything you make, kept safe and kept moving.</h1>
+        <p class="lede">
+          Authoro-Cloud is the premium home for your work: your files and all the paperwork around them, stored
+          together, on every device, with a weekly email that tells you what's still waiting on you.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#early-access">Ask for early access</a>
+          <a class="button" href="#pending">What counts as pending</a>
+        </div>
+      </div>
+
+      <figure class="mail">
+        <div class="mail-card">
+          <div class="mail-meta">
+            <p><span>From</span> Authoro-Cloud</p>
+            <p><span>Subject</span> 4 things are waiting on you this week</p>
+          </div>
+          <p class="mail-intro">Here's what's pending across your catalogue.</p>
+          <ul class="mail-list">
+            {
+              example.map(([work, what, kind]) => (
+                <li>
+                  <span class="mail-kind">{kind}</span>
+                  <span class="mail-work">{work}</span>
+                  <span class="mail-what">{what}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mail-button" aria-hidden="true">See all 11 pending items</p>
+        </div>
+        <figcaption>An example of the weekly email. The songs are made up.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="perks-title">
+    <div class="wrap">
+      <h2 id="perks-title">What you get</h2>
+      <ul class="grid perks">
+        {
+          perks.map(([title, body]) => (
+            <li class="card">
+              <h3>{title}</h3>
+              <p class="muted">{body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="pending" aria-labelledby="pending-title">
+    <div class="prose">
+      <h2 id="pending-title">What counts as pending</h2>
+      <p class="muted">
+        Anything you've started and not finished. The weekly email counts them up, and the full list shows each one
+        with what it still needs.
+      </p>
+      <ul class="pending">
+        {pending.map((item) => <li>{item}</li>)}
+      </ul>
+      <h2>Where it fits</h2>
+      <p class="muted">
+        <a href="/song-tracker/">The Song Tracker</a> stays free and offline, keeping your record in one file on
+        your own computer. Authoro-Cloud is for when you'd rather we kept it for you, files and all. Looking up a
+        public record, and checking a file against it, stays free for everyone.
+      </p>
+    </div>
+  </section>
+
+  <section class="section access" id="early-access" aria-labelledby="access-title">
+    <div class="prose">
+      <p class="eyebrow">Early access</p>
+      <h2 id="access-title">Ask for early access</h2>
+      <p class="muted">
+        We're opening Authoro-Cloud to a small group first. Tell us who you are and we'll be in touch.
+      </p>
+
+      <form class="access-form" data-early-access hidden>
+        <label class="field">
+          <span>Name</span>
+          <input name="name" type="text" autocomplete="name" maxlength="120" required />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" autocomplete="email" maxlength="200" required />
+        </label>
+        <label class="field wide">
+          <span>Your role</span>
+          <select name="role" required>
+            <option value="" disabled selected>Choose one</option>
+            {roles.map((role) => <option>{role}</option>)}
+          </select>
+        </label>
+        <div class="wide submit">
+          <button class="button primary" type="submit">Send request</button>
+          <p class="small muted">
+            This opens your email app with the request written out to {CONTACT_EMAIL}. Nothing leaves this page
+            until you send it from there.
+          </p>
+        </div>
+      </form>
+
+      <div class="access-sent" data-early-access-sent hidden>
+        <p class="sent-title" tabindex="-1" data-sent-title>Your request is ready in your email app.</p>
+        <p class="small muted">
+          Press send there and you're on the list. If no email app opened, copy the request and email it to <a
+            href={mailFallback}>{CONTACT_EMAIL}</a
+          >.
+        </p>
+        <pre class="request" data-request-text></pre>
+        <div class="sent-actions">
+          <button class="button" type="button" data-copy>Copy the request</button>
+          <a class="button" href={mailFallback} data-mail-link>Open my email app again</a>
+        </div>
+        <p class="small muted" data-copy-status aria-live="polite"></p>
+      </div>
+
+      <p class="small muted plain">
+        Or write to <a href={mailFallback}>{CONTACT_EMAIL}</a> with your name and your role. See the
+        <a href="/privacy/">privacy notice</a> for what happens to it.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/early-access";
+</script>
+
+<style>
+  .cloud-head {
+    padding-block: clamp(3rem, 7vw, 5.5rem) clamp(3.5rem, 8vw, 6rem);
+    background: radial-gradient(ellipse at 80% 30%, #10180f 0%, var(--bg) 60%);
+  }
+
+  .head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  @media (max-width: 52rem) {
+    .head-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .head-text h1 {
+    max-width: 14ch;
+  }
+
+  /* The example email: a paper card, like the Resources cards. */
+  .mail {
+    margin: 0;
+  }
+
+  .mail-card {
+    background: #f4f0e7;
+    color: #161513;
+    border-radius: var(--radius);
+    padding: 1.4rem 1.5rem 1.5rem;
+    box-shadow:
+      0 30px 80px -30px rgb(0 0 0 / 0.8),
+      0 0 0 1px rgb(255 255 255 / 0.04);
+    rotate: 0.8deg;
+  }
+
+  .mail-meta {
+    font-family: var(--lato);
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgb(22 21 19 / 0.14);
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .mail-meta p {
+    margin: 0;
+  }
+
+  .mail-meta p + p {
+    margin-top: 0.2rem;
+    font-weight: 600;
+  }
+
+  .mail-meta span {
+    display: inline-block;
+    width: 4.2rem;
+    color: rgb(22 21 19 / 0.55);
+    font-weight: 400;
+  }
+
+  .mail-intro {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    line-height: 1.25;
+    margin-bottom: 0.9rem;
+  }
+
+  .mail-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.1rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .mail-list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.65rem;
+    align-items: baseline;
+    padding: 0.6rem 0.75rem;
+    border-radius: 9px;
+    background: rgb(22 21 19 / 0.05);
+    font-family: var(--lato);
+  }
+
+  .mail-kind {
+    grid-row: span 2;
+    align-self: center;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #f2f4f2;
+    background: #1d2022;
+    border-radius: 999px;
+    padding: 0.3rem 0.5rem;
+    line-height: 1;
+    min-width: 5.6rem;
+    text-align: center;
+  }
+
+  .mail-work {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .mail-what {
+    font-size: 0.85rem;
+    color: rgb(22 21 19 / 0.72);
+  }
+
+  .mail-button {
+    display: inline-block;
+    margin: 0;
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--lato);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .mail figcaption {
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    color: var(--faint);
+    text-align: center;
+  }
+
+  @media (max-width: 30rem) {
+    .mail-card {
+      rotate: none;
+      padding: 1.15rem 1.1rem 1.25rem;
+    }
+
+    .mail-kind {
+      min-width: 0;
+    }
+  }
+
+  .perks {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+  }
+
+  .perks h3 {
+    font-size: 1.3rem;
+  }
+
+  .pending {
+    margin: 1.25rem 0 2.5rem;
+    padding-left: 1.2rem;
+  }
+
+  .pending li {
+    margin-bottom: 0.55rem;
+  }
+
+  .pending li::marker {
+    color: var(--accent-bright);
+  }
+
+  /* The request form */
+  .access {
+    background: var(--surface);
+  }
+
+  .access-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.75rem;
+  }
+
+  .access-form[hidden],
+  .access-sent[hidden] {
+    display: none;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 34rem) {
+    .access-form {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .field input,
+  .field select {
+    font: inherit;
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    min-height: 2.9rem;
+    width: 100%;
+  }
+
+  .field select {
+    appearance: none;
+    padding-right: 2.4rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.15rem) 55%,
+      calc(100% - 0.8rem) 55%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+
+  .field input:focus-visible,
+  .field select:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.25rem;
+    margin-top: 0.25rem;
+  }
+
+  .submit p {
+    flex: 1 1 16rem;
+    margin: 0;
+  }
+
+  .button[type="submit"],
+  .button[type="button"] {
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .access-sent {
+    margin-top: 2rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: rgb(57 181 74 / 0.06);
+  }
+
+  .sent-title {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .sent-title:focus {
+    outline: none;
+  }
+
+  .request {
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font-family: var(--lato);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  [data-copy-status] {
+    margin: 0.75rem 0 0;
+    min-height: 1.4em;
+  }
+
+  .plain {
+    margin-top: 2rem;
+  }
+</style>

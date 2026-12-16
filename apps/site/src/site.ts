@@ -49,5 +49,5 @@ export const TAGLINE_SPOKEN = `${TAGLINE_PREFIX}${TAGLINE_ENDINGS.map((ending) =
 export const LEGAL = {
   name: "IndieEra",
   jurisdiction: "the State of California, United States",
-  updated: "11 December 2026",
+  updated: "16 December 2026",
 };
