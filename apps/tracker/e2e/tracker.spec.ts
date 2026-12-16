@@ -361,22 +361,50 @@ test("a tampered backup is refused", async ({ page }, testInfo) => {
   await expect(page.getByRole("alert")).toContainText("This backup can't be imported.");
 });
 
-test("the export pack holds the split sheet, stamp sheet, draft and files", async ({ page }, testInfo) => {
+test("the Authoro Kit holds a summary, every version's files and a fingerprint of each", async ({
+  page,
+}, testInfo) => {
   await openTracker(page, testInfo);
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
   await songwriterSong(page);
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download export pack" }).click();
+  await page.getByRole("button", { name: "Download the Authoro Kit" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("paper-lanterns-pack.zip");
+  expect(download.suggestedFilename()).toBe("paper-lanterns-authoro-kit.zip");
   const { unzipSync, strFromU8 } = await import("fflate");
+  const { createHash } = await import("node:crypto");
   const files = unzipSync(new Uint8Array(await readFile(await download.path())));
+  const folder = "versions/1-first-version";
   expect(Object.keys(files).sort()).toEqual(
-    ["README.txt", "authoro-draft.json", "files/first idea.wav", "split-sheet.html", "stamps.svg"].sort(),
+    [
+      "README.txt",
+      "fingerprints.txt",
+      "index.html",
+      "manifest.json",
+      `${folder}/authoro-draft.json`,
+      `${folder}/files/first idea.wav`,
+      `${folder}/lyrics.txt`,
+      `${folder}/split-sheet.html`,
+      `${folder}/stamps.svg`,
+    ].sort(),
   );
-  expect(strFromU8(files["stamps.svg"]!)).toContain("PREPARED WITH AUTHORO");
-  expect(strFromU8(files["split-sheet.html"]!)).toContain("Split sheet: working copy");
-  const draft = JSON.parse(strFromU8(files["authoro-draft.json"]!));
+  // Every line of fingerprints.txt is the SHA-256 of the file it names.
+  const lines = strFromU8(files["fingerprints.txt"]!).trim().split("\n");
+  expect(lines).toHaveLength(Object.keys(files).length - 2);
+  for (const line of lines) {
+    const [hex, path] = line.split("  ");
+    expect(createHash("sha256").update(files[path!]!).digest("hex"), path).toBe(hex);
+  }
+  const index = strFromU8(files["index.html"]!);
+  expect(index).toContain("Author supplied");
+  expect(index).toContain("Matches");
+  expect(strFromU8(files[`${folder}/stamps.svg`]!)).toContain("PREPARED WITH AUTHORO");
+  expect(strFromU8(files[`${folder}/split-sheet.html`]!)).toContain("Split sheet: working copy");
+  expect(strFromU8(files[`${folder}/lyrics.txt`]!)).toContain("Paper lanterns on the river");
+  const draft = JSON.parse(strFromU8(files[`${folder}/authoro-draft.json`]!));
   expect(draft.finalized).toBe(false);
   expect(JSON.stringify(draft)).not.toContain("Paper lanterns on the river");
+  const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
+  expect(manifest.schema).toBe("authoro-kit/1");
+  expect(manifest.history.length).toBeGreaterThan(0);
 });

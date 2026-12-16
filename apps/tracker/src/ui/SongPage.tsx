@@ -44,7 +44,8 @@ import {
   splitEqually,
   type ShareColumn,
 } from "../model/shares";
-import { exportPack } from "./export-pack";
+import { downloadKit } from "./authoro-kit";
+import { DEFAULT_KIT_OPTIONS, type KitOptions } from "../kit";
 import { PreparedBy, VERSION_LABELS } from "./shared";
 import { SourceList } from "./Sources";
 import { href, navigate, useAction, useResettable, useStore } from "./app-state";
@@ -170,6 +171,9 @@ function Overview({ song }: { song: Song }) {
   const [artist, setArtist] = useState(song.artist);
   const [note, setNote] = useState(song.versionNote);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [kitExtras, setKitExtras] = useState<(keyof KitOptions)[]>(
+    (Object.keys(DEFAULT_KIT_OPTIONS) as (keyof KitOptions)[]).filter((key) => DEFAULT_KIT_OPTIONS[key]),
+  );
   const contributors = store.contributorsOf(song.id);
   const declarer = personName(store.person(data.profile?.selfPersonId));
 
@@ -309,17 +313,41 @@ function Overview({ song }: { song: Song }) {
           <a class="button" href={href("song", song.id, "sheet")}>
             Printable split sheet
           </a>
-          <button type="button" onClick={() => void action.run(() => exportPack(store, song))}>
-            Download export pack
+          <button
+            type="button"
+            disabled={action.busy}
+            onClick={() =>
+              void action.run(() =>
+                downloadKit(store, song, {
+                  notes: kitExtras.includes("notes"),
+                  storage: kitExtras.includes("storage"),
+                }),
+              )
+            }
+          >
+            Download the Authoro Kit
           </button>
           <button type="button" class="danger" onClick={() => setConfirmDelete(true)}>
             Delete this song
           </button>
         </div>
         <p class="small muted" style={{ marginTop: "0.75rem" }}>
-          The export pack is a zip with the split sheet, the stamp sheet, the song's details and its files,
-          ready to send to your collaborators. <a href={href("cloud")}>Register a song on Authoro</a>
+          The Authoro Kit is one zip with everything about this song and its versions: a summary you can
+          print, the split sheets and stamp sheets, the files and paperwork, the history, and a fingerprint of
+          every file. Send it to a lawyer, a manager or a collaborator. Everything in it is marked Author
+          supplied. <a href={href("cloud")}>Register a song on Authoro</a>
         </p>
+        <Checks
+          legend="Also put in the kit"
+          name="kitExtras"
+          inline
+          values={kitExtras}
+          options={[
+            { value: "notes", label: "My notes on people, paperwork and links" },
+            { value: "storage", label: 'Where the files are stored ("Stored at" links)' },
+          ]}
+          onChange={setKitExtras}
+        />
       </div>
 
       <Confirm
