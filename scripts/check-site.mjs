@@ -12,6 +12,7 @@
 // as the page scrolls, with the name centred on the seal, and nothing is wider
 // than a 320px phone. Login shows its note, Lato loads, and the Authoro-Cloud
 // request form writes its email (to the one address it may open) and nothing else.
+// The Song Tracker's manifest and icons load under its own policy.
 //
 // Usage: node scripts/check-site.mjs   (after pnpm build)
 
@@ -38,6 +39,7 @@ const TYPES = {
   ".woff2": "font/woff2",
   ".woff": "font/woff",
   ".txt": "text/plain",
+  ".webmanifest": "application/manifest+json",
 };
 
 if (!existsSync(dist)) {
@@ -320,9 +322,22 @@ await visit("/resources/", {
   },
 });
 // The Song Tracker, built into the site at /app/, under its own stricter policy.
+// Its manifest and icons, which Safari uses to add it to a Home Screen or Dock,
+// load under that policy and are where the manifest says.
 await visit("/app/", {
   check: async (page) => {
     await page.getByTestId("storage-note").waitFor({ timeout: 10_000 });
+    const cdp = await page.context().newCDPSession(page);
+    const manifest = await cdp.send("Page.getAppManifest");
+    if (!manifest.url.endsWith("/app/manifest.webmanifest") || manifest.errors.length > 0 || !manifest.data) {
+      problems.push(`/app/: the manifest didn't load: ${manifest.url} ${JSON.stringify(manifest.errors)}`);
+      return;
+    }
+    const icons = JSON.parse(manifest.data).icons.map((icon) => icon.src);
+    for (const src of [...icons, "apple-touch-icon.png"]) {
+      const response = await page.request.get(new URL(src, manifest.url).href);
+      if (!response.ok()) problems.push(`/app/: ${response.status()} for the icon ${src}`);
+    }
   },
 });
 await visit("/no-such-page/", {
