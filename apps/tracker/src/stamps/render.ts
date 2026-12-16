@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Stamps as SVG strings, so the same drawing appears on the song page, the
- * printable split sheet and the stamp sheet in an export pack.
+ * printable split sheet and the stamp sheet in an Authoro Kit.
  *
  * The four declared states differ by fill and by line, so they stay distinct
  * in greyscale and in print:
@@ -74,7 +74,7 @@ export interface StampSheet {
   stamps: StampView[];
 }
 
-/** A standalone stamp sheet with the seal, for an export pack. */
+/** A standalone stamp sheet with the seal, for an Authoro Kit. */
 export function stampSheetSvg(sheet: StampSheet): string {
   const width = 820;
   const columns = 5;

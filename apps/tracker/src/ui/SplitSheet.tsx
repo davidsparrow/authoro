@@ -31,7 +31,7 @@ export function sheetIsComplete(store: TrackerStore, song: Song): boolean {
   );
 }
 
-/** The sheet itself, without app chrome. Also rendered into the export pack. */
+/** The sheet itself, without app chrome. Also rendered into the Authoro Kit. */
 export function SplitSheetDocument({ song, date }: { song: Song; date: string }) {
   const { store, data } = useStore();
   const contributors = store.contributorsOf(song.id);

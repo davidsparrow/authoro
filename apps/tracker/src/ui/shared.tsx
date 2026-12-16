@@ -1,18 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { personName } from "../db/store";
 import { CAPACITY_LABELS } from "../model/lenses";
-import type { Song, VersionKind } from "../model/schema";
+import type { Song } from "../model/schema";
 import { useStore } from "./app-state";
 
-export const VERSION_LABELS: Record<VersionKind, string> = {
-  first: "First version",
-  demo: "Demo",
-  remix: "Remix",
-  "radio-edit": "Radio edit",
-  live: "Live",
-  translation: "Translation",
-  other: "Other version",
-};
+export { VERSION_LABELS } from "../model/versions";
 
 /** "Prepared by X for Y. Author supplied; not confirmed by Y." */
 export function PreparedBy({ song }: { song: Song }) {
