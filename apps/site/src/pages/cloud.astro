@@ -1,22 +1,28 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Authoro-Cloud, the premium service: files and paperwork kept together, on
-// every device, with a weekly email of what's pending. It isn't open yet, so
-// the page ends with an early-access request. That form sends nothing itself:
-// it writes an email for the visitor's own email app (see scripts/early-access).
+// Authoro-Cloud, the premium service and the Art Tracker: every kind of work,
+// from songs to paintings, photographs, books and films, with its files and
+// paperwork kept together, on every device, and a weekly email of what's
+// pending. Its copy and examples mix kinds of work: it is never a song tool.
+// It isn't open yet, so the page ends with an early-access request. That form
+// sends nothing itself: it writes an email for the visitor's own email app
+// (see scripts/early-access).
 import Base from "../layouts/Base.astro";
 import { CONTACT_EMAIL } from "../site";
 
 const perks = [
   [
-    "Your files, with their paperwork.",
-    "Masters, stems, demos, artwork, contracts and split sheets, kept privately next to the record of each one: its versions, the people on it, the splits, the fingerprints and every registration.",
+    "Every kind of work.",
+    "Songs, paintings, photographs, books, poems, films, designs and code, each with the details its kind of work needs. A painter never wades through release codes, and a songwriter never sees edition numbers.",
   ],
   [
-    "Safe when a laptop isn't.",
-    "Your catalogue lives in the cloud as well as on your devices, so a lost phone or a failed drive doesn't take it with it.",
+    "Your files, with their paperwork.",
+    "Masters and stems, manuscripts, print files, photos and video, kept privately with their contracts, licences and receipts, next to the record of each work: its versions, who worked on it, any splits, the fingerprints and every registration.",
   ],
-  ["On every device.", "Sign in at home, in the studio or on your phone, and pick up where you left off."],
+  [
+    "Safe, and on every device.",
+    "Your catalogue lives in the cloud, so a lost phone or a failed drive doesn't take it with it. Sign in at home, in the studio or on your phone, and pick up where you left off.",
+  ],
   [
     "A weekly reminder.",
     "Once a week, a short email sums up what's still pending and links to the full list, so nothing stalls because it slipped your mind.",
@@ -32,47 +38,59 @@ const perks = [
 ];
 
 const pending = [
-  "Registrations you started and haven't finished, with a PRO, the MLC or a copyright office.",
-  "Splits nobody has agreed yet, and split sheets still waiting for signatures.",
+  "Registrations you started and haven't finished, with a copyright office or a collecting society.",
+  "Splits nobody has agreed yet, and agreements still waiting for signatures: split sheets, commissions, collaborations.",
   "Records waiting for you to finish and attest them.",
-  "Paperwork with a piece missing: a licence without dates, a release without its ISRC, artwork without its licence.",
+  "Paperwork with a piece missing: a licence without dates, a release without its ISRC, a portrait without its model release, a loan to a gallery without its agreement.",
+  "Dates coming up: a licence about to end, or work due back from a show.",
 ];
 
-// An example of the weekly email. The songs are made up.
+// What Authoro-Cloud adds to the free Song Tracker.
+const adds = [
+  "It takes every kind of work, not only songs.",
+  "It keeps your files for you, not in one browser's storage that can be cleared or lost with a laptop.",
+  "It shows the same catalogue on every device you sign in on, with no backup files to carry between them.",
+  "It emails you each week with what's pending, which a file that never goes online can't do.",
+  "It takes a Song Tracker backup, so nothing you've already recorded is left behind.",
+];
+
+// An example of the weekly email, with a mix of kinds of work. They're made up.
 const example = [
   ["Low Tide, version 3", "Split sheet: 2 of 3 writers haven't signed", "Split"],
-  ["Paper Moon", "Not yet registered with your PRO", "Registration"],
-  ["Paper Moon cover art", "The licence has no end date", "Licence"],
-  ["Night Drive demo", "Waiting for you to attest it", "Record"],
+  ["Harbour at Dusk", "On loan to a gallery, with no loan agreement on file", "Agreement"],
+  ["Salt Road photo series", "Two portraits have no model release", "Paperwork"],
+  ["The Long Field, draft 6", "Waiting for you to attest it", "Record"],
 ];
 
 const roles = [
-  "Artist",
+  "Musician or band",
   "Songwriter",
   "Producer",
-  "Band",
-  "Label",
-  "Publisher",
-  "Manager",
-  "Visual artist",
+  "Visual artist or illustrator",
+  "Photographer",
   "Writer or poet",
+  "Filmmaker or animator",
+  "Designer",
+  "Label, publisher or gallery",
+  "Manager or agent",
   "Something else",
 ];
 const mailFallback = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Authoro-Cloud early access request")}`;
 ---
 
 <Base
-  title="Authoro-Cloud: your work and its paperwork, kept for you"
-  description="Authoro-Cloud keeps your files and their paperwork together, on every device, and emails you each week with what's still pending. Ask for early access."
+  title="Authoro-Cloud: the Art Tracker for everything you make"
+  description="Authoro-Cloud is the Art Tracker: songs, art, photographs, writing and films, with their files and paperwork kept together on every device, and a weekly email of what's still pending. Ask for early access."
 >
   <section class="cloud-head" aria-labelledby="cloud-title">
     <div class="wrap head-grid">
       <div class="head-text">
-        <p class="eyebrow">Authoro-Cloud · Early access</p>
+        <p class="eyebrow">Authoro-Cloud · The Art Tracker · Early access</p>
         <h1 id="cloud-title">Everything you make, kept safe and kept moving.</h1>
         <p class="lede">
-          Authoro-Cloud is the premium home for your work: your files and all the paperwork around them, stored
-          together, on every device, with a weekly email that tells you what's still waiting on you.
+          Authoro-Cloud is the Art Tracker: one private home for everything you make, from songs and paintings to
+          photographs, books and films. Your files and all the paperwork around them are kept together, on every
+          device, with a weekly email that tells you what's still waiting on you.
         </p>
         <div class="actions">
           <a class="button primary" href="#early-access">Ask for early access</a>
@@ -100,7 +118,7 @@ const mailFallback = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Auth
           </ul>
           <p class="mail-button" aria-hidden="true">See all 11 pending items</p>
         </div>
-        <figcaption>An example of the weekly email. The songs are made up.</figcaption>
+        <figcaption>An example of the weekly email. The works are made up.</figcaption>
       </figure>
     </div>
   </section>
@@ -133,10 +151,14 @@ const mailFallback = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Auth
       </ul>
       <h2>Where it fits</h2>
       <p class="muted">
-        <a href="/song-tracker/">The Song Tracker</a> stays free and offline, keeping your record in one file on
-        your own computer. Authoro-Cloud is for when you'd rather we kept it for you, files and all. Looking up a
-        public record, and checking a file against it, stays free for everyone.
+        <a href="/song-tracker/">The Song Tracker</a> stays free and offline, keeping your songs in one file on
+        your own computer. Authoro-Cloud is for when you'd rather we kept it for you, files and all. Compared with
+        the Song Tracker:
       </p>
+      <ul class="pending">
+        {adds.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="muted">Looking up a public record, and checking a file against it, stays free for everyone.</p>
     </div>
   </section>
 
