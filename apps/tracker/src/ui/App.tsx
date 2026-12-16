@@ -5,7 +5,7 @@ import { LENSES } from "../model/lenses";
 import { href, useAction, useRoute, useStore } from "./app-state";
 import { CloudInfo } from "./CloudInfo";
 import { MiniStamps, Seal } from "./components";
-import { backupLabel, backupNow, DataPanel } from "./DataPanel";
+import { backupLabel, backupNow, DataPanel, SafariTabHint } from "./DataPanel";
 import { Interview } from "./Interview";
 import { PeopleList, PersonPage } from "./People";
 import { VERSION_LABELS } from "./shared";
@@ -67,6 +67,7 @@ function SongList() {
   const representative = data.profile?.mode === "representative";
   return (
     <div>
+      <SafariTabHint />
       <div class="section-head">
         <h1>Songs</h1>
         <a class="button primary" href={href("new")} data-testid="new-song">

@@ -2,6 +2,13 @@
 
 Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## Unreleased
+
+- **Keep your records apart from Safari.** In a Safari tab, the web version at [authoro.net/app](https://authoro.net/app/) now says how to add it as an app: **Add to Home Screen** on an iPhone or iPad, or File > **Add to Dock** on a Mac with macOS Sonoma or later. An app added from Safari keeps its own records, apart from Safari's, and Apple exempts Home Screen apps from the rule that deletes a website's data after 7 days of using Safari without opening it. The app starts empty, so the note says to back up in Safari and import the backup in the app. A short note above your songs says the same until you hide it.
+- **A name and an icon.** The web version now has a web app manifest and icons, so it lands on a Home Screen or Dock with its name and the Authoro seal. On an iPhone or iPad before iOS 26 it also opens as an app rather than in Safari. The page's security policy allows only those files, from the same address, and it still can't send anything anywhere.
+- **The app knows it's an app.** Opened from a Home Screen or Dock, the tracker says what deletes its records there, instead of naming a browser setting that doesn't apply. On an iPhone it used to name Chrome's setting, because a Home Screen app leaves Safari's name out of what it tells websites.
+- The downloaded file works as before: none of this applies to it.
+
 ## 0.3.0
 
 - **The Authoro Kit replaces the export pack.** **Download the Authoro Kit** on a song gives one zip with everything about the song and every version of it, to send to a lawyer, a manager or a collaborator. `index.html` is a summary you can read or print to PDF: what you said about each version, the people and shares, where it was made, kept or sent, the paperwork, the files, and the song's history. Each version has its own folder with its split sheet, stamp sheet, draft, lyrics and files. `fingerprints.txt` lists the SHA-256 of every file, so anyone can check a copy with `shasum -a 256 -c fingerprints.txt`, and the summary says whether each file still matches the fingerprint the tracker recorded when you added it. A README says plainly that everything is Author supplied, that dates come from your computer's clock, and that the kit isn't a legal document. Your notes and "Stored at" links stay out unless you tick them in.

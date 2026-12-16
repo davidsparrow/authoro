@@ -16,7 +16,8 @@
     "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
     "check:site": "node scripts/check-site.mjs",
     "demo": "node scripts/record-demo.mjs",
-    "og": "node scripts/render-og.mjs"
+    "og": "node scripts/render-og.mjs",
+    "icons": "node scripts/render-icons.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.0",

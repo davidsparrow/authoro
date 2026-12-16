@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { browserFamily } from "../src/ui/browser";
+import { browserFamily, safariApp } from "../src/ui/browser";
 
 const AGENTS = {
   chrome:
@@ -15,6 +15,9 @@ const AGENTS = {
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1",
   iphoneFirefox:
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15",
+  // A Home Screen app leaves out "Version/" and "Safari/".
+  iphoneHomeScreen:
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
 };
 
 describe("browserFamily", () => {
@@ -36,5 +39,28 @@ describe("browserFamily", () => {
 
   it("falls back to Chromium's wording for anything unknown", () => {
     expect(browserFamily("")).toBe("chromium");
+  });
+});
+
+describe("safariApp", () => {
+  const tab = { ios: false, window: false };
+
+  it("finds a Home Screen app, which leaves Safari out of its user agent", () => {
+    expect(safariApp(AGENTS.iphoneHomeScreen, { ios: true, window: true })).toBe("home-screen");
+  });
+
+  it("finds an app added to the Dock on a Mac", () => {
+    expect(safariApp(AGENTS.safari, { ios: false, window: true })).toBe("dock");
+  });
+
+  it("is null in a Safari tab", () => {
+    expect(safariApp(AGENTS.safari, tab)).toBeNull();
+    expect(safariApp(AGENTS.iphoneSafari, tab)).toBeNull();
+  });
+
+  it("is null for other browsers' installed apps, which share the browser's records", () => {
+    expect(safariApp(AGENTS.chrome, { ios: false, window: true })).toBeNull();
+    expect(safariApp(AGENTS.edge, { ios: false, window: true })).toBeNull();
+    expect(safariApp(AGENTS.firefox, { ios: false, window: true })).toBeNull();
   });
 });

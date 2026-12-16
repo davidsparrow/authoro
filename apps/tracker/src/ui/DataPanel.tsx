@@ -7,10 +7,10 @@
 import { useEffect, useState } from "preact/hooks";
 import { requestPersistence, type TrackerStore } from "../db/store";
 import { verifyChain, type ChainCheck } from "../model/history";
-import { navigate, useAction, useStore } from "./app-state";
+import { href, navigate, useAction, useStore } from "./app-state";
 import { Confirm, TextField } from "./components";
 import { daysSince, downloadBytes, formatBytes, formatDateTime } from "./download";
-import { browserFamily } from "./browser";
+import { browserFamily, thisSafariApp } from "./browser";
 import { ImportBackup } from "./ImportBackup";
 
 export const HOSTED_URL = "https://authoro.net/app/";
@@ -20,6 +20,63 @@ function where(): "file" | "hosted" | "other" {
   if (window.location.hostname === "authoro.net" || window.location.hostname === "www.authoro.net")
     return "hosted";
   return "other";
+}
+
+/** The web version in a Safari tab, where Safari's own rules can delete the records. */
+function inSafariTab(): boolean {
+  return where() !== "file" && browserFamily(navigator.userAgent) === "safari" && thisSafariApp() === null;
+}
+
+const HINT_KEY = "authoro-tracker:safari-app-hint";
+
+function hintHidden(): boolean {
+  try {
+    return localStorage.getItem(HINT_KEY) === "hidden";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Above the song list, for someone using the web version in a Safari tab: the
+ * two ways Safari deletes the records, and that an app added from Safari keeps
+ * its own. Hidden for good once they close it.
+ */
+export function SafariTabHint() {
+  const [shown, setShown] = useState(() => inSafariTab() && !hintHidden());
+  if (!shown) return null;
+  return (
+    <div
+      class="notice small"
+      style={{ textAlign: "left", marginBottom: "1.5rem" }}
+      data-testid="safari-app-hint"
+    >
+      <p>
+        <strong>Safari can delete these records</strong> when you clear your history, and once you've used
+        Safari for 7 days without opening the tracker. Added to your Home Screen or Dock, the tracker keeps
+        its records apart from Safari's.
+      </p>
+      <div class="row">
+        <a class="button small" href={href("data")}>
+          How to add it
+        </a>
+        <button
+          type="button"
+          class="small"
+          onClick={() => {
+            try {
+              localStorage.setItem(HINT_KEY, "hidden");
+            } catch {
+              // Storage refused: the note comes back next time, which is harmless.
+            }
+            setShown(false);
+          }}
+        >
+          Hide this note
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export async function backupNow(store: TrackerStore): Promise<void> {
@@ -32,6 +89,39 @@ export function backupLabel(lastBackupAt: string | null): { text: string; stale:
   if (days === null) return { text: "No backup yet", stale: true };
   if (days === 0) return { text: "Backed up today", stale: false };
   return { text: `Last backup ${days} day${days === 1 ? "" : "s"} ago`, stale: days >= 7 };
+}
+
+/** In a Safari tab on the web: how to make the tracker an app with records of its own. */
+function AddFromSafari() {
+  return (
+    <p data-testid="add-from-safari">
+      <strong>To keep them apart from Safari,</strong> add the tracker as an app: on an iPhone or iPad, tap
+      Share, then <strong>Add to Home Screen</strong>; on a Mac with macOS Sonoma or later, choose File &gt;{" "}
+      <strong>Add to Dock</strong>. The app keeps its own records, apart from Safari's, and Apple exempts Home
+      Screen apps from the 7-day rule. It starts empty: back up here, then import the backup in the app.
+    </p>
+  );
+}
+
+/** In an app added from Safari: what does, and doesn't, delete its records. */
+function WhatDeletesTheApp({ app }: { app: "home-screen" | "dock" }) {
+  return (
+    <p data-testid="what-deletes-it">
+      {app === "dock" ? (
+        <>
+          This app keeps its own records, apart from Safari's, so clearing Safari's history doesn't delete
+          them. Clearing this app's website data (in its Settings, under Privacy) does, and removing the app
+          can too.
+        </>
+      ) : (
+        <>
+          This app keeps its own records, apart from Safari's, and Apple exempts Home Screen apps from the
+          rule that deletes a website's data after 7 days of using Safari without opening it. Removing the app
+          from your Home Screen can delete them.
+        </>
+      )}
+    </p>
+  );
 }
 
 /** What deletes the data in this browser, said plainly. */
@@ -61,11 +151,16 @@ function WhatDeletesIt({ file }: { file: boolean }) {
 /** A short explanation of where this copy keeps its data, and what deletes it. */
 export function StorageNote() {
   const place = where();
+  const app = thisSafariApp();
   const firefox = browserFamily(navigator.userAgent) === "firefox";
   return (
     <div class="notice small" style={{ textAlign: "left" }} data-testid="storage-note">
       <p>
-        {place === "file" ? (
+        {app ? (
+          <>
+            <strong>Your records stay in this app,</strong> on this device. Nothing is uploaded.
+          </>
+        ) : place === "file" ? (
           <>
             <strong>You opened the downloaded file.</strong> Your records are kept by this browser on this
             computer, not inside the file
@@ -78,7 +173,8 @@ export function StorageNote() {
           </>
         )}
       </p>
-      <WhatDeletesIt file={place === "file"} />
+      {app ? <WhatDeletesTheApp app={app} /> : <WhatDeletesIt file={place === "file"} />}
+      {inSafariTab() && <AddFromSafari />}
       <p>
         So press <strong>Back up</strong> often (at the top of the page, once you're set up). Each backup
         downloads one .zip of everything to your computer, and importing it brings everything back.
