@@ -84,6 +84,10 @@ const keeps = [
             >All versions</a
           > · <a href={TRACKER_SOURCE_URL}>Source code</a>
         </p>
+        <p class="muted small keep-note">
+          Your songs are kept by the browser you open it in. Clearing that browser's cookies and site data, or its
+          history in Safari, deletes them, so back up often. <a href="#private">How to keep them safe</a>
+        </p>
       </div>
       <Demo />
     </div>
@@ -127,7 +131,7 @@ const keeps = [
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="private">
     <div class="wrap private-cols">
       <div>
         <p class="eyebrow">Private by design</p>
@@ -139,8 +143,10 @@ const keeps = [
           network requests at all: its security policy forbids them, so there is nowhere for your songs to go.
         </p>
         <p>
-          That also means your records are only as safe as that storage. A browser can clear it, and a lost
-          laptop takes it with it. So the tracker keeps a backup reminder in view. A backup is one zip file
+          That also means your records are only as safe as that storage. Clearing "cookies and site data" deletes
+          it, and so does clearing your history in Safari. A private window keeps nothing once it's closed. In
+          Safari, the web version's data is also deleted once you've used Safari for 7 days without opening it.
+          And a lost laptop takes it with it. So the tracker keeps a backup reminder in view. A backup is one zip file
           with every record and file, plus a list of fingerprints that the tracker checks when you import it.
         </p>
         <p class="muted">

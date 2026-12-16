@@ -10,6 +10,7 @@ import { verifyChain, type ChainCheck } from "../model/history";
 import { navigate, useAction, useStore } from "./app-state";
 import { Confirm, TextField } from "./components";
 import { daysSince, downloadBytes, formatBytes, formatDateTime } from "./download";
+import { browserFamily } from "./browser";
 import { ImportBackup } from "./ImportBackup";
 
 export const HOSTED_URL = "https://authoro.net/app/";
@@ -33,28 +34,64 @@ export function backupLabel(lastBackupAt: string | null): { text: string; stale:
   return { text: `Last backup ${days} day${days === 1 ? "" : "s"} ago`, stale: days >= 7 };
 }
 
-/** A short explanation of where this copy keeps its data. */
-export function StorageNote() {
-  const place = where();
-  const firefox = navigator.userAgent.includes("Firefox");
+/** What deletes the data in this browser, said plainly. */
+function WhatDeletesIt({ file }: { file: boolean }) {
+  const family = browserFamily(navigator.userAgent);
   return (
-    <div class="notice small" style={{ textAlign: "left" }} data-testid="storage-note">
-      {place === "file" ? (
+    <p data-testid="what-deletes-it">
+      {family === "safari" ? (
         <>
-          <strong>You opened the downloaded file.</strong> Its data is kept by this browser
-          {firefox ? ", tied to where the file is saved" : ""}. Moving the file or clearing browser data can
-          lose it, so press <strong>Back up</strong> often (at the top of the page, once you're set up). Each
-          backup downloads one .zip of everything to your computer. For a steadier home, import that .zip at{" "}
-          <a href={HOSTED_URL}>{HOSTED_URL}</a>: the two copies don't share data, so a backup is how you move
-          across. When the Authoro registry opens, the same .zip will bring your songs into it.
+          In Safari, <strong>Clear History</strong> deletes them, and so does Remove All Website Data.
+          {file
+            ? ""
+            : " Safari also deletes a website's data once you've used Safari for 7 days without opening it, so open the tracker at least once a week."}
         </>
       ) : (
         <>
-          <strong>Your data stays in this browser,</strong> on this device, at this address. Nothing is
-          uploaded. Clearing browser data deletes it, so press <strong>Back up</strong> often: each backup
-          downloads one .zip of everything to your computer.
+          Clearing{" "}
+          <strong>{family === "firefox" ? "Cookies and site data" : "Cookies and other site data"}</strong> in
+          the browser's settings deletes them. Clearing only your history or cached files doesn't.
         </>
-      )}
+      )}{" "}
+      A private or incognito window keeps nothing once it's closed.
+    </p>
+  );
+}
+
+/** A short explanation of where this copy keeps its data, and what deletes it. */
+export function StorageNote() {
+  const place = where();
+  const firefox = browserFamily(navigator.userAgent) === "firefox";
+  return (
+    <div class="notice small" style={{ textAlign: "left" }} data-testid="storage-note">
+      <p>
+        {place === "file" ? (
+          <>
+            <strong>You opened the downloaded file.</strong> Your records are kept by this browser on this
+            computer, not inside the file
+            {firefox ? ", and they're tied to where the file is saved, so moving it loses them" : ""}.
+          </>
+        ) : (
+          <>
+            <strong>Your records stay in this browser,</strong> on this device, at this address. Nothing is
+            uploaded.
+          </>
+        )}
+      </p>
+      <WhatDeletesIt file={place === "file"} />
+      <p>
+        So press <strong>Back up</strong> often (at the top of the page, once you're set up). Each backup
+        downloads one .zip of everything to your computer, and importing it brings everything back.
+        {place === "file" ? (
+          <>
+            {" "}
+            The web version at <a href={HOSTED_URL}>{HOSTED_URL}</a> keeps its own separate records; a backup
+            is how you move between them.
+          </>
+        ) : (
+          ""
+        )}
+      </p>
     </div>
   );
 }
@@ -107,7 +144,7 @@ export function DataPanel() {
           <dt>Kept by the browser</dt>
           <dd>
             {persisted === true
-              ? "Yes: the browser agreed not to clear this data on its own."
+              ? "Yes: the browser agreed not to clear this data on its own. Clearing it yourself still deletes it."
               : persisted === false
                 ? "Not promised: the browser may clear it if the device runs low on space."
                 : "Unknown"}

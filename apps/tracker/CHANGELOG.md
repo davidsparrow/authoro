@@ -2,6 +2,11 @@
 
 Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## Unreleased
+
+- **Plain warnings about what deletes your records.** The note on the welcome screen and the storage page now names the setting that deletes the tracker's records in your browser: "Cookies and other site data" in Chrome and Edge, "Cookies and site data" in Firefox, and **Clear History** in Safari. It says that clearing only your history or cached files doesn't touch them (except in Safari), that a private window keeps nothing once it's closed, and that Safari deletes the web version's data once you've used Safari for 7 days without opening it. The storage page adds that clearing data yourself deletes it even when the browser promised to keep it.
+- **No "steadier home" claim.** The note no longer calls the web version a steadier home than the downloaded file: in Safari it's the other way round. It says the two keep separate records, and a backup moves you between them.
+
 ## 0.2.0
 
 - **Links: where each song and file came from.** Every song has a new **Links** tab, and every material and outside document has **+ Where it came from**. Say what happened and where, such as "Mastered with LANDR", "Distributed through DistroKid", "Registered with BMI" or "Stored at Dropbox", with a link back, a date and a note. Links are marked Author supplied: the tracker keeps your words and the link, and never opens or checks them.
