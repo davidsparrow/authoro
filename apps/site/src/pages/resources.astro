@@ -1,0 +1,420 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A wall of small cards, edge to edge under the header: services and guides
+// for distributing, registering, pitching, licensing and testing creative
+// work. Without JavaScript the wall is CSS columns and every card shows; with
+// it, cards sit in reading order and the chips filter them.
+import Base from "../layouts/Base.astro";
+import { CATEGORIES, RESOURCES, RESOURCES_CHECKED, type Category, type Resource } from "../data/resources";
+
+const categories = Object.keys(CATEGORIES) as Category[];
+
+// Deal the categories out in turn, so the full wall is mixed rather than
+// arranged in blocks. Each category keeps its own order.
+const groups = categories.map((category) => RESOURCES.filter((resource) => resource.category === category));
+const ordered: Resource[] = [];
+for (let round = 0; ordered.length < RESOURCES.length; round += 1) {
+  for (const group of groups) {
+    const next = group[round];
+    if (next) ordered.push(next);
+  }
+}
+
+const featureTones = ["green", "paper", "deep"];
+let features = 0;
+const seen: Record<string, number> = {};
+const cards = ordered.map((resource) => {
+  const index = (seen[resource.category] = (seen[resource.category] ?? -1) + 1);
+  const tone = resource.feature ? featureTones[features++ % featureTones.length] : index % 2 ? "b" : "a";
+  return { ...resource, tone, host: new URL(resource.url).hostname.replace(/^www\./, "") };
+});
+
+const counts = Object.fromEntries(categories.map((category) => [category, 0])) as Record<Category, number>;
+for (const resource of RESOURCES) counts[resource.category] += 1;
+const freeCount = RESOURCES.filter((resource) => resource.free).length;
+---
+
+<Base
+  title="Resources for independent creators · Authoro"
+  description={`${RESOURCES.length} services and guides for distributing, registering, pitching, licensing and getting feedback on your work, with what each one costs and which have a free option.`}
+>
+  <section class="resources" aria-labelledby="resources-title">
+    <div class="wall" data-wall>
+      <header class="tile intro">
+        <p class="eyebrow">Resources</p>
+        <h1 id="resources-title">Where your work goes next.</h1>
+        <p class="intro-lede">
+          {RESOURCES.length} services and guides for distributing, registering, pitching, licensing and testing your
+          work, with what each one costs. {freeCount} have a free option.
+        </p>
+        <div class="filters" data-filters role="group" aria-label="Show resources for" hidden>
+          <button type="button" data-filter="all" aria-pressed="true">All <span>{RESOURCES.length}</span></button>
+          {
+            categories.map((category) => (
+              <button type="button" data-filter={category} aria-pressed="false">
+                {CATEGORIES[category]} <span>{counts[category]}</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="sr-only" data-status aria-live="polite"></p>
+        <p class="fine">
+          Prices are what each site listed in {RESOURCES_CHECKED}, in its own currency. They change, so check before
+          you pay. <span class="free-key">Free</span> marks a free plan, tier, trial or tool. Authoro isn't affiliated with
+          or paid by anyone here, and a listing isn't an endorsement.
+        </p>
+      </header>
+      {
+        cards.map((card) => (
+          <article
+            class:list={["tile", "res", `cat-${card.category}`, `tone-${card.tone}`, { feature: card.feature }]}
+            data-category={card.category}
+          >
+            <div class="res-top">
+              <span class="label">{card.guide ? `Guide · ${CATEGORIES[card.category]}` : CATEGORIES[card.category]}</span>
+              {card.free && <span class="free">{card.free}</span>}
+            </div>
+            <h2>
+              <a href={card.url} rel="nofollow">
+                {card.name}
+              </a>
+            </h2>
+            <p class="hook">{card.hook}</p>
+            <p class="what">{card.what}</p>
+            <dl>
+              <div>
+                <dt>For</dt>
+                <dd>{card.who}</dd>
+              </div>
+              <div>
+                <dt>Price</dt>
+                <dd>{card.price}</dd>
+              </div>
+            </dl>
+            {card.note && <p class="note">{card.note}</p>}
+            <p class="host" aria-hidden="true">
+              {card.host} <span class="arrow">↗</span>
+            </p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/resources";
+</script>
+
+<style>
+  .wall {
+    /* Without JavaScript: columns at least this wide, five at most. */
+    --min-column: 16.5rem;
+    columns: var(--min-column) 5;
+    column-gap: 0;
+  }
+
+  .wall.is-masonry {
+    columns: auto;
+    position: relative;
+  }
+
+  .tile {
+    break-inside: avoid;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.6rem 1.5rem 1.4rem;
+  }
+
+  .tile[hidden] {
+    display: none;
+  }
+
+  .is-masonry > .tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* The opening tile */
+  .intro {
+    padding: clamp(2rem, 4vw, 2.75rem) clamp(1.5rem, 2.5vw, 2rem) 2rem;
+    background: var(--bg);
+  }
+
+  .intro h1 {
+    font-size: clamp(2.3rem, 3.4vw, 3rem);
+    margin-bottom: 0.9rem;
+  }
+
+  .intro-lede {
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.4rem 0 1.4rem;
+  }
+
+  .filters button {
+    font: inherit;
+    font-size: 0.86rem;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .filters button span {
+    color: var(--faint);
+    font-size: 0.78rem;
+    margin-left: 0.15rem;
+  }
+
+  .filters button:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+
+  .filters button[aria-pressed="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  .filters button[aria-pressed="true"] span {
+    color: #4f5a54;
+  }
+
+  .fine {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--faint);
+  }
+
+  .free-key {
+    font-weight: 600;
+    color: var(--accent-bright);
+  }
+
+  /* Cards */
+  .res {
+    --ink: var(--text);
+    --ink-2: var(--muted);
+    --ink-3: var(--faint);
+    --tag-bg: rgb(95 209 111 / 0.14);
+    --tag-ink: var(--accent-bright);
+    color: var(--ink);
+    transition: filter 0.2s;
+  }
+
+  .res:hover {
+    filter: brightness(1.18);
+  }
+
+  .res:has(a:focus-visible) {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: -2px;
+  }
+
+  .res a:focus-visible {
+    outline: none;
+  }
+
+  .cat-distribution.tone-a { background: #101a15; }
+  .cat-distribution.tone-b { background: #0d1511; }
+  .cat-rights.tone-a { background: #121620; }
+  .cat-rights.tone-b { background: #0f121a; }
+  .cat-art.tone-a { background: #1c1713; }
+  .cat-art.tone-b { background: #17130f; }
+  .cat-pitching.tone-a { background: #1a1420; }
+  .cat-pitching.tone-b { background: #150f1a; }
+  .cat-sync.tone-a { background: #0f1a1c; }
+  .cat-sync.tone-b { background: #0b1517; }
+  .cat-feedback.tone-a { background: #1b1a12; }
+  .cat-feedback.tone-b { background: #16150d; }
+  .cat-learning.tone-a { background: #171717; }
+  .cat-learning.tone-b { background: #121212; }
+
+  .tone-green {
+    background: var(--accent);
+    --ink: #04170a;
+    --ink-2: rgb(4 23 10 / 0.78);
+    --ink-3: rgb(4 23 10 / 0.62);
+    --tag-bg: #04170a;
+    --tag-ink: #b9f3c2;
+  }
+
+  .tone-paper {
+    background: #e8ede9;
+    --ink: #0a0c0b;
+    --ink-2: #3d4842;
+    --ink-3: #5d6862;
+    --tag-bg: #0a0c0b;
+    --tag-ink: #8de29a;
+  }
+
+  .tone-deep {
+    background: #0f2a18;
+    --ink-2: #b4c7bb;
+    --ink-3: #7f9688;
+  }
+
+  .tone-deep .hook {
+    color: var(--accent-bright);
+  }
+
+  .res-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding-top: 0.2rem;
+  }
+
+  .free {
+    flex: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--tag-ink);
+    background: var(--tag-bg);
+    border-radius: 999px;
+    padding: 0.18rem 0.6rem;
+    white-space: nowrap;
+  }
+
+  .res h2 {
+    font-family: var(--sans);
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin: 0 0 0.35rem;
+  }
+
+  .res h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* The whole card is the link. */
+  .res h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .hook {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 0.85rem;
+  }
+
+  .feature .hook {
+    font-size: clamp(1.75rem, 2.2vw, 2.1rem);
+    line-height: 1.08;
+    margin-bottom: 1.1rem;
+  }
+
+  .feature {
+    padding: 2rem 1.75rem 1.6rem;
+  }
+
+  .what {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin-bottom: 1rem;
+  }
+
+  dl {
+    margin: 0 0 0.9rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    gap: 0.5rem;
+  }
+
+  dt {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding-top: 0.15rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .note {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+    margin-bottom: 0.9rem;
+  }
+
+  .host {
+    margin: auto 0 0;
+    padding-top: 0.2rem;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+
+  .res:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+
+  @media (max-width: 40rem) {
+    .tile {
+      padding: 1.4rem 1.25rem 1.25rem;
+    }
+
+    .feature {
+      padding: 1.75rem 1.4rem 1.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .res,
+    .arrow {
+      transition: none;
+    }
+  }
+</style>

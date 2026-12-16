@@ -15,4 +15,8 @@ The code in this repository is licensed under Apache-2.0. The licence covers the
 - Display the Authoro Mark or any Authoro record status outside the Authoro registry.
 - Register domains, accounts or app names that could be mistaken for Authoro.
 
+## Other companies' logos
+
+The logos in `apps/site/public/logos/` belong to their owners. They're there only to name services creators use, in the strip on the authoro.net home page, and they aren't covered by this repository's licence. None of those companies is affiliated with Authoro or endorses it. If you fork the site, remove them or get your own permission.
+
 If you're unsure, write to hello@authoro.net.

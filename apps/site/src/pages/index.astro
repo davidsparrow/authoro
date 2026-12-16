@@ -1,6 +1,7 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 import Demo from "../components/Demo.astro";
+import LogoStrip from "../components/LogoStrip.astro";
 import Seal from "../components/Seal.astro";
 import Base from "../layouts/Base.astro";
 import { SPLASH_TITLE, TAGLINE_ENDINGS, TAGLINE_PREFIX, TAGLINE_SPOKEN, TRACKER_APP_PATH } from "../site";
@@ -45,13 +46,16 @@ const statements = [
         </p>
       </div>
     </div>
-    <a class="scroll-cue" href="#what">
-      <span>What Authoro is</span>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
-        ><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-        ></path></svg
-      >
-    </a>
+    <div class="splash-foot">
+      <a class="scroll-cue" href="#what">
+        <span>What Authoro is</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+          ><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+          ></path></svg
+        >
+      </a>
+      <LogoStrip />
+    </div>
   </section>
 
   <section id="what" class="section">
@@ -104,6 +108,7 @@ const statements = [
     position: relative;
     min-height: 100svh;
     display: grid;
+    grid-template-rows: 1fr auto;
     place-items: center;
     overflow: hidden;
     isolation: isolate;
@@ -120,7 +125,7 @@ const statements = [
 
   .splash-content {
     width: min(58rem, 100% - 2.5rem);
-    padding-block: 7rem 6rem;
+    padding-block: 7rem 3rem;
     text-align: center;
     display: grid;
     justify-items: center;
@@ -229,11 +234,14 @@ const statements = [
     }
   }
 
+  .splash-foot {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 2.2rem;
+  }
+
   .scroll-cue {
-    position: absolute;
-    bottom: 1.6rem;
-    left: 50%;
-    translate: -50% 0;
     display: grid;
     justify-items: center;
     gap: 0.2rem;
