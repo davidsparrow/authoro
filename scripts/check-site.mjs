@@ -6,6 +6,9 @@
 // to another server. Also checks that the splash's moving line runs, stays
 // centred as it types, stops on a whole line when the visitor turns on reduced
 // motion, and that a visitor who already prefers reduced motion gets it still.
+// The logo strip under it drifts with every logo loaded, and stays still for
+// reduced motion. The Resources wall keeps its cards apart, uses one to five
+// columns, and filters by category.
 //
 // Usage: node scripts/check-site.mjs   (after pnpm build)
 
@@ -23,6 +26,7 @@ const TYPES = {
   ".js": "text/javascript",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".jpg": "image/jpeg",
   ".mp4": "video/mp4",
   ".woff2": "font/woff2",
@@ -64,8 +68,8 @@ const pages = [];
 const problems = [];
 const browser = await chromium.launch();
 
-async function visit(path, { reducedMotion = "no-preference", check } = {}) {
-  const context = await browser.newContext({ reducedMotion });
+async function visit(path, { reducedMotion = "no-preference", viewport, check } = {}) {
+  const context = await browser.newContext({ reducedMotion, ...(viewport ? { viewport } : {}) });
   const page = await context.newPage();
   page.on("console", (message) => {
     if (message.type() === "error") problems.push(`${path}: console error: ${message.text()}`);
@@ -113,6 +117,20 @@ await visit("/", {
       return Math.abs(text.left + text.width / 2 - (box.left + box.width / 2));
     });
     if (offCentre > 3) problems.push(`/: the moving line is ${Math.round(offCentre)}px off centre`);
+    // The logo strip drifts left, and every logo in it loads.
+    const stripX = () =>
+      page
+        .locator("[data-logo-track]")
+        .evaluate((track) => new DOMMatrix(getComputedStyle(track).transform).m41);
+    const startX = await stripX();
+    await page.waitForTimeout(1200);
+    if (!((await stripX()) < startX)) problems.push("/: the logo strip doesn't move");
+    const unloaded = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-logo-track] img")]
+        .filter((image) => !image.complete || image.naturalWidth === 0)
+        .map((image) => image.getAttribute("src")),
+    );
+    if (unloaded.length > 0) problems.push(`/: logos that didn't load: ${unloaded.join(", ")}`);
     // Turning on reduced motion mid-line stops it on a whole ending, without a caret.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.locator("[data-tagline].is-still").waitFor({ timeout: 5_000 });
@@ -133,6 +151,10 @@ await visit("/", {
   check: async (page) => {
     const text = await page.locator("[data-tagline-live]").innerText();
     if (text !== "A place to record your authorship.") problems.push("/: reduced motion hides the line");
+    const drift = await page
+      .locator("[data-logo-track]")
+      .evaluate((track) => getComputedStyle(track).animationName);
+    if (drift !== "none") problems.push("/: reduced motion still moves the logo strip");
     await page.waitForTimeout(3000);
     if (
       (await page.locator("[data-tagline-live]").innerText()) !== text ||
@@ -141,6 +163,55 @@ await visit("/", {
       problems.push("/: reduced motion still types");
   },
 });
+// The Resources wall: cards never overlap or leave the wall, there are one to
+// five columns, and a chip shows only its category and puts it in the address.
+async function wallProblems(page) {
+  return page.evaluate(() => {
+    const wall = document.querySelector("[data-wall]").getBoundingClientRect();
+    const boxes = [...document.querySelectorAll("[data-wall] > .tile:not([hidden])")].map((tile) =>
+      tile.getBoundingClientRect(),
+    );
+    const found = new Set();
+    for (const [index, box] of boxes.entries()) {
+      if (box.left < wall.left - 0.5 || box.right > wall.right + 0.5)
+        found.add("a card sticks out of the wall");
+      for (const other of boxes.slice(index + 1)) {
+        const across = Math.min(box.right, other.right) - Math.max(box.left, other.left);
+        const down = Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top);
+        if (across > 0.5 && down > 0.5) found.add("cards overlap");
+      }
+    }
+    const columns = new Set(boxes.map((box) => Math.round(box.left))).size;
+    return { problems: [...found], columns };
+  });
+}
+for (const [width, most] of [
+  [2560, 5],
+  [1280, 5],
+  [390, 1],
+]) {
+  await visit("/resources/", {
+    viewport: { width, height: 900 },
+    check: async (page) => {
+      await page.locator("[data-wall].is-masonry").waitFor({ timeout: 10_000 });
+      const { problems: found, columns } = await wallProblems(page);
+      for (const problem of found) problems.push(`/resources/ at ${width}px: ${problem}`);
+      if (columns < 1 || columns > most) problems.push(`/resources/ at ${width}px: ${columns} columns`);
+      if (width !== 1280) return;
+      await page.getByRole("button", { name: /^Feedback/ }).click();
+      const shown = await page.evaluate(() =>
+        [...document.querySelectorAll("[data-wall] [data-category]:not([hidden])")].map(
+          (card) => card.dataset.category,
+        ),
+      );
+      if (shown.length === 0 || shown.some((category) => category !== "feedback"))
+        problems.push("/resources/: the Feedback chip doesn't filter");
+      if (!page.url().endsWith("#feedback")) problems.push("/resources/: the filter isn't in the address");
+      for (const problem of (await wallProblems(page)).problems)
+        problems.push(`/resources/ filtered: ${problem}`);
+    },
+  });
+}
 // The Song Tracker, built into the site at /app/, under its own stricter policy.
 await visit("/app/", {
   check: async (page) => {

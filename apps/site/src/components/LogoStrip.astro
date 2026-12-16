@@ -1,0 +1,128 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A slow line of other companies' logos along the bottom of the splash. The
+// caption says what they are and the note says what they aren't: none of
+// these companies is affiliated with Authoro. It pauses under the pointer,
+// and visitors who prefer reduced motion get a still row they can scroll.
+import { STRIP_LOGOS } from "../data/logo-strip";
+---
+
+<div class="logo-strip" data-logo-strip>
+  <p class="caption" id="logo-strip-caption">Keep the paperwork from everywhere your work goes</p>
+  <div class="window">
+    <ul class="track" data-logo-track aria-labelledby="logo-strip-caption">
+      {
+        STRIP_LOGOS.map((logo) => (
+          <li>
+            <img src={`/logos/${logo.id}.webp`} alt={logo.name} width={logo.width} height={logo.height} />
+          </li>
+        ))
+      }
+      {
+        STRIP_LOGOS.map((logo) => (
+          <li class="repeat" aria-hidden="true">
+            <img src={`/logos/${logo.id}.webp`} alt="" width={logo.width} height={logo.height} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <p class="note">Logos belong to their owners, who aren't affiliated with Authoro.</p>
+</div>
+
+<style>
+  .logo-strip {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    padding-bottom: 1.1rem;
+  }
+
+  .caption {
+    margin: 0;
+    padding-inline: 1.25rem;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .note {
+    margin: 0;
+    padding-inline: 1.25rem;
+    text-align: center;
+    font-size: 0.72rem;
+    color: #4f5a54;
+  }
+
+  .window {
+    width: 100%;
+    overflow: hidden;
+    /* The logos fade in at one edge and out at the other. */
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem 0;
+    /* Two copies of the row; moving by exactly one copy loops without a seam.
+       The space sits after each logo, not between them, so the copies match. */
+    animation: drift 110s linear infinite;
+  }
+
+  .track:hover {
+    animation-play-state: paused;
+  }
+
+  .track li {
+    flex: none;
+    padding-inline-end: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .track img {
+    opacity: 0.5;
+    transition: opacity 0.3s;
+  }
+
+  .track li:hover img {
+    opacity: 0.85;
+  }
+
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .track {
+      zoom: 0.8;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
+
+    .track .repeat {
+      display: none;
+    }
+
+    .window {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .track li:first-child {
+      padding-inline-start: 12vw;
+    }
+  }
+</style>
