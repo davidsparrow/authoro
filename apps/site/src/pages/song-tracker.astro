@@ -68,7 +68,7 @@ const keeps = [
           One file that keeps every song you make: the versions, the people, the splits, the files and the
           paperwork. No account, no upload, and nothing sent anywhere.
         </p>
-        <div class="actions">
+        <div class="actions for-pointer">
           <a class="button primary" href={TRACKER_DOWNLOAD_URL}>
             <svg viewBox="0 0 24 24" aria-hidden="true"
               ><path
@@ -83,6 +83,15 @@ const keeps = [
           </a>
           <a class="button" href={TRACKER_APP_PATH}>Open in your browser</a>
         </div>
+        <div class="actions for-touch">
+          <a class="button primary" href={TRACKER_APP_PATH}>Open the Song Tracker</a>
+          <a class="button" href={TRACKER_DOWNLOAD_URL}>Download the file</a>
+        </div>
+        <p class="small for-touch home-screen-note" data-home-screen-note>
+          <strong>On an iPhone or iPad,</strong> open it in Safari, then tap Share and
+          <strong>Add to Home Screen</strong>. Added there, it keeps your records apart from Safari's, and Apple
+          exempts Home Screen apps from Safari's 7-day rule.
+        </p>
         <p class="muted small">
           One small HTML file. Open it in any modern browser, online or off. <a href={RELEASES_URL}
             >All versions</a
@@ -187,9 +196,13 @@ const keeps = [
           </p>
         </div>
       </div>
-      <div class="actions center">
+      <div class="actions center for-pointer">
         <a class="button primary" href={TRACKER_DOWNLOAD_URL}>Download the Song Tracker</a>
         <a class="button" href={TRACKER_APP_PATH}>Open in your browser</a>
+      </div>
+      <div class="actions center for-touch">
+        <a class="button primary" href={TRACKER_APP_PATH}>Open the Song Tracker</a>
+        <a class="button" href={TRACKER_DOWNLOAD_URL}>Download the file</a>
       </div>
     </div>
   </section>
@@ -200,6 +213,32 @@ const keeps = [
 </script>
 
 <style>
+  /* Phones and tablets get the web version first: a downloaded HTML file is
+     awkward to open there, and on an iPhone or iPad the web version can go on
+     the Home Screen, where Safari's 7-day rule doesn't reach it. */
+  .for-touch {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .for-pointer {
+      display: none;
+    }
+
+    .actions.for-touch {
+      display: flex;
+    }
+
+    .home-screen-note {
+      display: block;
+    }
+  }
+
+  .home-screen-note {
+    border-left: 2px solid var(--accent);
+    padding-left: 0.85rem;
+  }
+
   .hero {
     padding-bottom: clamp(3rem, 8vw, 5rem);
   }
