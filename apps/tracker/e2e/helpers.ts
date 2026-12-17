@@ -10,10 +10,47 @@ export function trackerUrl(testInfo: TestInfo): string {
     : `http://127.0.0.1:${port}/authoro-song-tracker.html`;
 }
 
+type SaveStandIn = {
+  showSaveFilePicker?: (options: { suggestedName: string }) => Promise<unknown>;
+  __saveOptions?: unknown;
+  __cancelSave?: boolean;
+};
+
+/**
+ * Playwright can't click through a browser's Save dialog, so where the browser
+ * has one (Chromium), a stand-in answers for the person: it keeps what the
+ * tracker asked for in window.__saveOptions and hands the file over as a
+ * download, which the tests already catch. With window.__cancelSave set, it
+ * closes the dialog instead.
+ */
+function standInForSaveDialog(): void {
+  const page = window as unknown as SaveStandIn;
+  if (typeof page.showSaveFilePicker !== "function") return;
+  page.showSaveFilePicker = async (options) => {
+    page.__saveOptions = options;
+    if (page.__cancelSave) throw new DOMException("The person closed the dialog", "AbortError");
+    const parts: BlobPart[] = [];
+    return {
+      createWritable: async () => ({
+        write: async (data: BlobPart) => void parts.push(data),
+        close: async () => {
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(new Blob(parts, { type: "application/zip" }));
+          link.download = options.suggestedName;
+          document.body.append(link);
+          link.click();
+          link.remove();
+        },
+      }),
+    };
+  };
+}
+
 /** Opens the tracker and records any request that leaves the page. The tracker must make none. */
 export async function openTracker(page: Page, testInfo: TestInfo): Promise<string[]> {
   const outside: string[] = [];
   const url = trackerUrl(testInfo);
+  await page.addInitScript(standInForSaveDialog);
   page.on("request", (request) => {
     const target = request.url();
     if (target.startsWith("data:") || target.startsWith("blob:") || target.split("#")[0] === url) return;

@@ -2,10 +2,10 @@
 import { personName } from "../db/store";
 import { stampAspects } from "../model/aspects";
 import { LENSES } from "../model/lenses";
-import { href, useAction, useRoute, useStore } from "./app-state";
+import { href, useRoute, useStore } from "./app-state";
 import { CloudInfo } from "./CloudInfo";
 import { MiniStamps, Seal } from "./components";
-import { backupLabel, backupNow, DataPanel, SafariTabHint } from "./DataPanel";
+import { BackupButton, backupLabel, DataPanel, SafariTabHint } from "./DataPanel";
 import { Interview } from "./Interview";
 import { PeopleList, PersonPage } from "./People";
 import { VERSION_LABELS } from "./shared";
@@ -14,8 +14,7 @@ import { SplitSheetPage } from "./SplitSheet";
 import { Setup, Welcome } from "./Start";
 
 function TopBar({ route }: { route: string[] }) {
-  const { store, data } = useStore();
-  const action = useAction();
+  const { data } = useStore();
   const backup = backupLabel(data.profile?.lastBackupAt ?? null);
   const current = route[0] ?? "";
   return (
@@ -47,14 +46,7 @@ function TopBar({ route }: { route: string[] }) {
           >
             {backup.text}
           </a>
-          <button
-            type="button"
-            class="small"
-            disabled={action.busy}
-            onClick={() => void action.run(() => backupNow(store))}
-          >
-            {action.busy ? "Preparing…" : "Back up"}
-          </button>
+          <BackupButton label="Back up" small />
         </>
       )}
     </header>

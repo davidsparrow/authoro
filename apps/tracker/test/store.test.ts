@@ -193,6 +193,18 @@ describe("the store", () => {
     expect(blobsAfter).toEqual(blobsBefore);
   });
 
+  it("counts a backup only once it's saved", async () => {
+    await addSong();
+    const historyBefore = store.data.history.length;
+    const backup = await store.prepareBackup();
+    expect(store.data.profile!.lastBackupAt ?? null).toBeNull();
+    expect(store.data.history).toHaveLength(historyBefore);
+
+    await store.recordBackup(backup.createdAt);
+    expect(store.data.profile!.lastBackupAt).toBe(backup.createdAt);
+    expect(store.data.history.at(-1)!.summary).toBe("Made a backup");
+  });
+
   it("refuses to remove a person who is still on a song", async () => {
     const song = await addSong();
     const jo = store.contributorsOf(song.id)[1]!.personId;
