@@ -850,6 +850,13 @@ export class TrackerStore {
   // ---- backup, import and wipe --------------------------------------------------
 
   async exportBackup(): Promise<{ bytes: Uint8Array; fileName: string }> {
+    const backup = await this.prepareBackup();
+    await this.recordBackup(backup.createdAt);
+    return backup;
+  }
+
+  /** Makes a backup without noting it: it counts once the person has saved it (recordBackup). */
+  async prepareBackup(): Promise<{ bytes: Uint8Array; fileName: string; createdAt: string }> {
     const blobs = new Map<string, Uint8Array>();
     for (const media of this.data.media) {
       const blob = await this.blob(media.id);
@@ -857,8 +864,12 @@ export class TrackerStore {
     }
     const createdAt = now();
     const bytes = await buildBackup(this.data, blobs, createdAt);
+    return { bytes, fileName: backupFileName(new Date(createdAt)), createdAt };
+  }
+
+  /** Notes a saved backup: the date the top bar shows, and an entry in the history. */
+  async recordBackup(createdAt: string): Promise<void> {
     if (this.data.profile) await this.updateProfile({ lastBackupAt: createdAt }, "Made a backup");
-    return { bytes, fileName: backupFileName(new Date(createdAt)) };
   }
 
   /** Replaces everything in this browser with a checked backup. */

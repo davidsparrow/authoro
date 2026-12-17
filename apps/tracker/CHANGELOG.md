@@ -7,7 +7,9 @@ Each release is one file, `authoro-song-tracker.html`, published with its SHA-25
 - **Keep your records apart from Safari.** In a Safari tab, the web version at [authoro.net/app](https://authoro.net/app/) now says how to add it as an app: **Add to Home Screen** on an iPhone or iPad, or File > **Add to Dock** on a Mac with macOS Sonoma or later. An app added from Safari keeps its own records, apart from Safari's, and Apple exempts Home Screen apps from the rule that deletes a website's data after 7 days of using Safari without opening it. The app starts empty, so the note says to back up in Safari and import the backup in the app. A short note above your songs says the same until you hide it.
 - **A name and an icon.** The web version now has a web app manifest and icons, so it lands on a Home Screen or Dock with its name and the Authoro seal. On an iPhone or iPad before iOS 26 it also opens as an app rather than in Safari. The page's security policy allows only those files, from the same address, and it still can't send anything anywhere.
 - **The app knows it's an app.** Opened from a Home Screen or Dock, the tracker says what deletes its records there, instead of naming a browser setting that doesn't apply. On an iPhone it used to name Chrome's setting, because a Home Screen app leaves Safari's name out of what it tells websites.
-- The downloaded file works as before: none of this applies to it.
+- None of the three changes above touch the downloaded file.
+- **Save a backup where you choose.** In Chrome and Edge, **Back up** opens a Save dialog, so you pick the folder and the name; it opens where you saved the last one. On an iPhone or iPad, once the backup is ready, **Save it…** opens the share sheet, where **Save to Files** picks a folder, such as one in iCloud Drive. Safari on a Mac and Firefox still put it in your Downloads folder, and "Your data" says how to make them ask where each time. This works in the downloaded file too.
+- **A backup counts once it's saved.** Closing the Save dialog or the share sheet leaves the last backup date as it was, and adds nothing to the history.
 
 ## 0.3.0
 

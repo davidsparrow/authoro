@@ -5,13 +5,15 @@
  */
 
 import { useEffect, useState } from "preact/hooks";
-import { requestPersistence, type TrackerStore } from "../db/store";
+import { requestPersistence } from "../db/store";
+import { backupFileName } from "../model/backup";
 import { verifyChain, type ChainCheck } from "../model/history";
 import { href, navigate, useAction, useStore } from "./app-state";
 import { Confirm, TextField } from "./components";
 import { daysSince, downloadBytes, formatBytes, formatDateTime } from "./download";
 import { browserFamily, thisSafariApp } from "./browser";
 import { ImportBackup } from "./ImportBackup";
+import { pickBackupFile, shareBackup, thisBackupRoute, writeBackupFile } from "./save-backup";
 
 export const HOSTED_URL = "https://authoro.net/app/";
 
@@ -79,9 +81,116 @@ export function SafariTabHint() {
   );
 }
 
-export async function backupNow(store: TrackerStore): Promise<void> {
-  const { bytes, fileName } = await store.exportBackup();
-  downloadBytes(bytes, fileName, "application/zip");
+type Prepared = { bytes: Uint8Array; fileName: string; createdAt: string };
+
+/**
+ * Backs up everything to wherever the person chooses (see save-backup.ts). On
+ * an iPhone or iPad the backup is made first and a second tap opens the share
+ * sheet, because the sheet only opens in answer to a tap. A backup counts once
+ * it's saved: closing the Save dialog or the share sheet leaves the date alone.
+ */
+export function BackupButton({
+  label,
+  primary = false,
+  small = false,
+  showError = false,
+}: {
+  label: string;
+  primary?: boolean;
+  small?: boolean;
+  showError?: boolean;
+}) {
+  const { store, data } = useStore();
+  const action = useAction();
+  const [ready, setReady] = useState<Prepared | null>(null);
+
+  const start = () =>
+    void action.run(async () => {
+      const route = thisBackupRoute();
+      if (route === "picker") {
+        const handle = await pickBackupFile(backupFileName());
+        if (!handle) return;
+        const backup = await store.prepareBackup();
+        await writeBackupFile(handle, backup.bytes);
+        await store.recordBackup(backup.createdAt);
+      } else if (route === "share") {
+        setReady(await store.prepareBackup());
+      } else {
+        const backup = await store.prepareBackup();
+        downloadBytes(backup.bytes, backup.fileName, "application/zip");
+        await store.recordBackup(backup.createdAt);
+      }
+    });
+
+  const save = (backup: Prepared) =>
+    void action.run(async () => {
+      if ((await shareBackup(backup.bytes, backup.fileName)) === "cancelled") return;
+      await store.recordBackup(backup.createdAt);
+      setReady(null);
+    });
+
+  return (
+    <>
+      <button
+        type="button"
+        class={[primary ? "primary" : "", small ? "small" : ""].join(" ").trim() || undefined}
+        disabled={action.busy || !data.profile}
+        onClick={start}
+      >
+        {action.busy && !ready ? "Preparing…" : label}
+      </button>
+      {showError && action.error && <p class="error-text">{action.error}</p>}
+      <Confirm
+        open={ready !== null}
+        title="Your backup is ready"
+        confirmLabel="Save it…"
+        confirmDisabled={action.busy}
+        onConfirm={() => ready && save(ready)}
+        onCancel={() => setReady(null)}
+      >
+        {ready && (
+          <>
+            <p data-testid="backup-ready">
+              {ready.fileName}, {formatBytes(ready.bytes.length)}.
+            </p>
+            <p class="muted">
+              Choose <strong>Save to Files</strong> to pick a folder, such as one in iCloud Drive, or AirDrop
+              it to another device.
+            </p>
+          </>
+        )}
+      </Confirm>
+    </>
+  );
+}
+
+/** Where this browser puts a backup, and how to choose the folder where it can't ask. */
+function WhereBackupsGo() {
+  const route = thisBackupRoute();
+  const family = browserFamily(navigator.userAgent);
+  return (
+    <p class="muted small" data-testid="where-backups-go">
+      {route === "picker" ? (
+        "You choose the folder each time. The Save dialog opens where you saved the last one."
+      ) : route === "share" ? (
+        <>
+          Choose <strong>Save to Files</strong> to pick a folder, such as one in iCloud Drive.
+        </>
+      ) : family === "safari" ? (
+        <>
+          Safari puts it in your Downloads folder. To choose a folder each time, set Safari's Settings &gt;
+          General &gt; <strong>File download location</strong> to Ask for each download.
+        </>
+      ) : family === "firefox" ? (
+        <>
+          Firefox puts it in your Downloads folder. To choose a folder each time, turn on{" "}
+          <strong>Always ask you where to save files</strong> in Firefox's settings, under Downloads.
+        </>
+      ) : (
+        "Your browser puts it in your Downloads folder."
+      )}
+    </p>
+  );
 }
 
 export function backupLabel(lastBackupAt: string | null): { text: string; stale: boolean } {
@@ -275,20 +384,14 @@ export function DataPanel() {
         </p>
         <p class="muted small">
           A backup is one .zip file with everything here, including your files and a fingerprint of each. Keep
-          it somewhere safe, like a cloud drive or a USB stick.
+          it somewhere safe, like a cloud drive or a USB stick. Importing it brings everything back, checked
+          against those fingerprints.
         </p>
+        <WhereBackupsGo />
         <div class="row">
-          <button
-            type="button"
-            class="primary"
-            disabled={action.busy || !data.profile}
-            onClick={() => void action.run(() => backupNow(store))}
-          >
-            {action.busy ? "Preparing…" : "Back up now"}
-          </button>
+          <BackupButton label="Back up now" primary showError />
           <ImportBackup label="Import a backup" />
         </div>
-        {action.error && <p class="error-text">{action.error}</p>}
       </div>
 
       {data.profile && (
