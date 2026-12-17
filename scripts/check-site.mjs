@@ -12,7 +12,8 @@
 // as the page scrolls, with the name centred on the seal, and nothing is wider
 // than a 320px phone. Login shows its note, Lato loads, and the Authoro-Cloud
 // request form writes its email (to the one address it may open) and nothing else.
-// The Song Tracker's manifest and icons load under its own policy.
+// The Song Tracker's manifest and icons load under its own policy, and its page
+// leads with the web version on a phone.
 //
 // Usage: node scripts/check-site.mjs   (after pnpm build)
 
@@ -76,8 +77,12 @@ const pages = [];
 const problems = [];
 const browser = await chromium.launch();
 
-async function visit(path, { reducedMotion = "no-preference", viewport, check } = {}) {
-  const context = await browser.newContext({ reducedMotion, ...(viewport ? { viewport } : {}) });
+async function visit(path, { reducedMotion = "no-preference", viewport, touch = false, check } = {}) {
+  const context = await browser.newContext({
+    reducedMotion,
+    ...(viewport ? { viewport } : {}),
+    ...(touch ? { hasTouch: true, isMobile: true } : {}),
+  });
   const page = await context.newPage();
   page.on("console", (message) => {
     if (message.type() === "error") problems.push(`${path}: console error: ${message.text()}`);
@@ -321,6 +326,30 @@ await visit("/resources/", {
       problems.push(`/cloud/: the request email is wrong: ${href}`);
   },
 });
+// The Song Tracker page offers the download first on a computer, and the web
+// version first on a phone or tablet, with how to add it to a Home Screen.
+async function trackerPageProblems(page, touch) {
+  const found = [];
+  const hero = page.locator(".hero");
+  const first = hero.locator(".actions .button.primary").filter({ visible: true });
+  const want = touch ? ["Open the Song Tracker", "/app/"] : ["Download the file", "releases/latest/download"];
+  if ((await first.count()) !== 1) found.push(`${(await first.count()) || "no"} visible main buttons`);
+  else {
+    const [text, href] = [(await first.innerText()).trim(), await first.getAttribute("href")];
+    if (text !== want[0] || !href?.includes(want[1])) found.push(`the main button is "${text}" (${href})`);
+  }
+  if ((await page.locator("[data-home-screen-note]").isVisible()) !== touch)
+    found.push(`the Home Screen note is ${touch ? "hidden" : "showing"}`);
+  return found.map((problem) => `/song-tracker/ on a ${touch ? "phone" : "computer"}: ${problem}`);
+}
+for (const touch of [false, true]) {
+  await visit("/song-tracker/", {
+    touch,
+    ...(touch ? { viewport: { width: 390, height: 844 } } : {}),
+    check: async (page) => problems.push(...(await trackerPageProblems(page, touch))),
+  });
+}
+
 // The Song Tracker, built into the site at /app/, under its own stricter policy.
 // Its manifest and icons, which Safari uses to add it to a Home Screen or Dock,
 // load under that policy and are where the manifest says.
