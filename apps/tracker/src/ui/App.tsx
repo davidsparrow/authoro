@@ -22,7 +22,7 @@ function TopBar({ route }: { route: string[] }) {
     <header class="topbar">
       <a class="brand" href={href()}>
         <Seal />
-        <span>Song Tracker</span>
+        <span>Works Tracker</span>
       </a>
       {data.profile && (
         <nav aria-label="Main">

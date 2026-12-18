@@ -174,7 +174,7 @@ export function SplitSheetDocument({ song, date }: { song: Song; date: string })
       </div>
 
       <p class="sheet-footer">
-        Prepared with Authoro Song Tracker. Information supplied by {suppliedBy}. Not a registration, not a
+        Prepared with Authoro Works Tracker. Information supplied by {suppliedBy}. Not a registration, not a
         contract, not legal advice.
       </p>
     </article>

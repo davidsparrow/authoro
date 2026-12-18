@@ -321,7 +321,7 @@ function readmeText(input: KitInput): string {
   const { notes, storage } = input.options;
   return [
     `"${first.title}": Authoro Kit`,
-    `Prepared with the Authoro Song Tracker by ${input.preparedBy} on ${formatDate(input.generatedAt)}.`,
+    `Prepared with the Authoro Works Tracker by ${input.preparedBy} on ${formatDate(input.generatedAt)}.`,
     ...(client ? [`Prepared for ${client}; not confirmed by ${client}.`] : []),
     "",
     "WHAT'S HERE",
@@ -337,7 +337,7 @@ function readmeText(input: KitInput): string {
     "    files/              the files and paperwork attached to that version",
     "",
     "WHO SAID WHAT",
-    `  Everything in this kit was recorded by ${input.preparedBy} in the Authoro Song Tracker,`,
+    `  Everything in this kit was recorded by ${input.preparedBy} in the Authoro Works Tracker,`,
     "  on their own computer, and is labelled Author supplied. Nobody else has checked it,",
     "  and neither has Authoro.",
     "  Dates and times come from the clock of the computer the tracker ran on.",
@@ -393,12 +393,12 @@ function summaryHtml(input: KitInput, folders: string[], entries: KitFile[], mis
   parts.push(`<h1>${e(first.title)}</h1>`);
   if (first.artist) parts.push(`<p class="sub">${e(first.artist)}</p>`);
   parts.push(
-    `<p class="muted">Authoro Kit prepared with the Authoro Song Tracker by ${e(input.preparedBy)} on ${e(formatDateTime(input.generatedAt))}. ` +
+    `<p class="muted">Authoro Kit prepared with the Authoro Works Tracker by ${e(input.preparedBy)} on ${e(formatDateTime(input.generatedAt))}. ` +
       `${input.versions.length} version${input.versions.length === 1 ? "" : "s"}, ` +
       `${plural(workFiles, "file")}.</p>`,
   );
   parts.push(`<div class="box">
-<p><strong>Who said what.</strong> Everything here was recorded by ${e(input.preparedBy)} in the Authoro Song Tracker on their own computer, and is ${e(AUTHOR_SUPPLIED)}. Nobody else has checked it, and neither has Authoro.</p>
+<p><strong>Who said what.</strong> Everything here was recorded by ${e(input.preparedBy)} in the Authoro Works Tracker on their own computer, and is ${e(AUTHOR_SUPPLIED)}. Nobody else has checked it, and neither has Authoro.</p>
 <p><strong>Dates</strong> come from the clock of the computer the tracker ran on.</p>
 <p><strong>The one check</strong> is the fingerprint. Each file's SHA-256 is listed in <code>fingerprints.txt</code>, and where the tracker recorded a fingerprint when the file was added, the file tables say whether the file still matches it.</p>
 <p>This kit isn't a registration, a contract or legal advice.</p>

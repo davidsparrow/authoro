@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// The web version at authoro.net/app/ is the released Song Tracker file with a
+// The web version at authoro.net/app/ is the released Works Tracker file with a
 // few lines added to its head: a web app manifest and icons, so Safari can add
 // it to a Home Screen or Dock as an app with its own name and icon. There it
 // keeps its records apart from Safari's. The policy gains only what those lines
@@ -17,7 +17,7 @@ const HEAD = [
   '<link rel="manifest" href="manifest.webmanifest" />',
   '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />',
   '<link rel="apple-touch-icon" href="apple-touch-icon.png" />',
-  '<meta name="apple-mobile-web-app-title" content="Song Tracker" />',
+  '<meta name="apple-mobile-web-app-title" content="Works Tracker" />',
 ];
 
 function replaceOnce(text, find, replacement, what) {

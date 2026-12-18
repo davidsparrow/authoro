@@ -1,7 +1,7 @@
 {
-  "name": "Authoro Song Tracker",
-  "short_name": "Song Tracker",
-  "description": "A free, offline record of your songs, versions, splits, media and paperwork.",
+  "name": "Authoro Works Tracker",
+  "short_name": "Works Tracker",
+  "description": "A free, offline record of your work, starting with songs: versions, splits, media and paperwork.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

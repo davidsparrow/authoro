@@ -8,6 +8,8 @@ export default defineConfig({
   site: "https://authoro.net",
   output: "static",
   trailingSlash: "always",
+  // The Works Tracker was the Song Tracker until December 2026. Old links keep working.
+  redirects: { "/song-tracker/": "/works-tracker/" },
   build: { format: "directory", inlineStylesheets: "never" },
   devToolbar: { enabled: false },
   security: {

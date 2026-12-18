@@ -4,13 +4,13 @@ The code in this repository is licensed under Apache-2.0. The licence covers the
 
 ## You may
 
-- Say truthfully that your software works with, reads or produces Authoro-compatible data, for example "Exports a backup compatible with Authoro Song Tracker".
+- Say truthfully that your software works with, reads or produces Authoro-compatible data, for example "Exports a backup compatible with Authoro Works Tracker".
 - Refer to Authoro by name in articles, reviews, tutorials and talks.
 - Run, change and redistribute the code under Apache-2.0.
 
 ## Please don't
 
-- Distribute a modified Song Tracker, website or library under the Authoro name or with the seal. Rename your fork and replace the files in `assets/brand/`.
+- Distribute a modified Works Tracker, website or library under the Authoro name or with the seal. Rename your fork and replace the files in `assets/brand/`.
 - Use the seal or the Authoro Mark in a way that suggests Authoro made, checked or endorses your product or a creative work.
 - Display the Authoro Mark or any Authoro record status outside the Authoro registry.
 - Register domains, accounts or app names that could be mistaken for Authoro.

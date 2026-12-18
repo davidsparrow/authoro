@@ -19,7 +19,7 @@ Transcription, instruments, a DAW and clean-up tools are separate and yours to c
 
 ## Related
 
-`skills/authoro` packs a finished song's record into one file the Authoro Song Tracker adds in a single step.
+`skills/authoro` packs a finished song's record into one file the Authoro Works Tracker adds in a single step.
 
 ## Status
 

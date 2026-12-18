@@ -223,7 +223,7 @@ test("versions and the printable split sheet", async ({ page }, testInfo) => {
   await expect(sheet).toContainText("Split sheet: working copy");
   await expect(sheet).toContainText("The people named here say these shares reflect their understanding.");
   await expect(sheet).toContainText(
-    "Prepared with Authoro Song Tracker. Information supplied by Sam Rivera. Not a registration, not a contract, not legal advice.",
+    "Prepared with Authoro Works Tracker. Information supplied by Sam Rivera. Not a registration, not a contract, not legal advice.",
   );
   await expect(sheet).toContainText("00123456789");
   await page.emulateMedia({ media: "print" });
@@ -321,7 +321,7 @@ test("backup, delete everything, import, and get it all back", async ({ page }, 
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.locator('input[name="wipeConfirm"]').fill("delete");
   await page.getByRole("dialog").getByRole("button", { name: "Delete everything" }).click();
-  await expect(page.getByRole("heading", { name: "Authoro Song Tracker" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Authoro Works Tracker" })).toBeVisible();
 
   await page
     .getByTestId("import-input")

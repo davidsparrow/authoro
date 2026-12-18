@@ -48,6 +48,8 @@ export const ALL_STORES = [
   "history",
 ] as const;
 
+// The tracker was the Song Tracker until 0.5.0. The database keeps that name:
+// renaming it would leave every browser's records behind.
 export const DB_NAME = "authoro-song-tracker";
 
 export function openTrackerDb(name: string = DB_NAME): Promise<TrackerDatabase> {

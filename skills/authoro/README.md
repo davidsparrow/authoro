@@ -1,6 +1,6 @@
 # Authoro skill
 
-An agent skill that helps a musician put together the record behind a song (people, shares, lyrics, declarations, tools, files, paperwork) and packs it into one file the free [Authoro Song Tracker](https://authoro.net/song-tracker/) adds in a single step. It follows the Agent Skills layout, so it works with Claude and with other agents that read that format.
+An agent skill that helps a musician put together the record behind a song (people, shares, lyrics, declarations, tools, files, paperwork) and packs it into one file the free [Authoro Works Tracker](https://authoro.net/works-tracker/) adds in a single step. It follows the Agent Skills layout, so it works with Claude and with other agents that read that format.
 
 - **`SKILL.md`**: what the agent does, and how it speaks.
 - **`references/interview.md`**: the questions, and the field each answer fills.
@@ -12,7 +12,7 @@ An agent skill that helps a musician put together the record behind a song (peop
 
 Copy this folder into your agent's skills folder (for Claude Code, `~/.claude/skills/authoro/`). It needs Python 3.9 or later and nothing else.
 
-Adding a song file needs Song Tracker 0.3.0 or later.
+Adding a song file needs Works Tracker 0.5.0 or later.
 
 ## Related
 

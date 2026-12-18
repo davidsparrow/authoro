@@ -163,7 +163,7 @@ describe("song files", () => {
     const newer = zipSync({
       "manifest.json": strToU8(JSON.stringify({ schema: "authoro-song-file/2", kind: "song" })),
     });
-    expect((await problemsOf(newer))[0]).toMatch(/newer Song Tracker/);
+    expect((await problemsOf(newer))[0]).toMatch(/newer Works Tracker/);
     expect(await problemsOf(strToU8("not a zip"))).toEqual(["This isn't a zip file the tracker can read."]);
   });
 });

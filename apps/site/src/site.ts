@@ -6,7 +6,7 @@ export const REPO_URL = "https://github.com/davidsparrow/authoro";
 export const TRACKER_SOURCE_URL = `${REPO_URL}/tree/main/apps/tracker`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
 /** GitHub serves the newest release's file at this address, so the button never goes stale. */
-export const TRACKER_DOWNLOAD_URL = `${REPO_URL}/releases/latest/download/authoro-song-tracker.html`;
+export const TRACKER_DOWNLOAD_URL = `${REPO_URL}/releases/latest/download/authoro-works-tracker.html`;
 export const TRACKER_APP_PATH = "/app/";
 export const CONTACT_EMAIL = "hello@authoro.net";
 export const SECURITY_URL = `${REPO_URL}/security/advisories/new`;

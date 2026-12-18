@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Write a song file the Authoro Song Tracker can add in one step.
+"""Write a song file the Authoro Works Tracker can add in one step.
 
   song_file.py build SONG.json --out "my-song.authoro-song.zip"
   song_file.py check SONG.json

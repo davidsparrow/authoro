@@ -247,7 +247,7 @@ export async function readSongFile(zipBytes: Uint8Array): Promise<ReadSongFile> 
     described.schema !== SONG_FILE_SCHEMA
   ) {
     throw new SongFileError([
-      "This song file was made for a newer Song Tracker. Download the latest tracker from authoro.net to open it.",
+      "This song file was made for a newer Works Tracker. Download the latest tracker from authoro.net to open it.",
     ]);
   }
   const manifestResult = manifestSchema.safeParse(manifestJson);

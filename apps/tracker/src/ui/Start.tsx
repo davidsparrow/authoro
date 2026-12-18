@@ -13,7 +13,7 @@ export function Welcome() {
       <div style={{ color: "var(--text)" }}>
         <Seal size={64} />
       </div>
-      <h1 style={{ marginTop: "1rem" }}>Authoro Song Tracker</h1>
+      <h1 style={{ marginTop: "1rem" }}>Authoro Works Tracker</h1>
       <p class="muted">
         Keep your songs, versions, splits, media and paperwork on your own machine. Nothing you add is sent
         anywhere.

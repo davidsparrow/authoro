@@ -4,7 +4,7 @@ A record only helps if it still exists, unchanged, years later.
 
 ## The tracker's own backup
 
-The Song Tracker keeps its data in the storage of one browser on one computer. Clearing that browser's data, or losing the computer, loses it. So:
+The Works Tracker keeps its data in the storage of one browser on one computer. Clearing that browser's data, or losing the computer, loses it. So:
 
 - After adding songs, press **Back up** in the tracker. It downloads one zip with every song, file and fingerprint.
 - Keep that zip somewhere other than the computer the tracker runs on.

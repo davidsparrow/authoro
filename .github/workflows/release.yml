@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag like tracker-v0.1.0 builds the Song Tracker, checks it, and
+# Pushing a tag like tracker-v0.1.0 builds the Works Tracker, checks it, and
 # publishes it as a GitHub release with its SHA-256 checksum. The site's
 # Download button points at releases/latest, so tracker releases are always
 # marked latest; release anything else in this repository with --latest=false.
@@ -36,7 +36,7 @@ jobs:
       - name: Write the checksum and release notes
         run: |
           cd apps/tracker/dist
-          sha256sum authoro-song-tracker.html > authoro-song-tracker.html.sha256
+          sha256sum authoro-works-tracker.html > authoro-works-tracker.html.sha256
           cd "$GITHUB_WORKSPACE"
           awk -v v="$VERSION" '$0 == "## " v { on = 1; next } /^## / { on = 0 } on' apps/tracker/CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then
@@ -47,17 +47,17 @@ jobs:
             echo
             echo "### Check your download"
             echo
-            echo "The SHA-256 of \`authoro-song-tracker.html\` is \`$(cut -d' ' -f1 apps/tracker/dist/authoro-song-tracker.html.sha256)\`."
-            echo "With both files in one folder, run \`shasum -a 256 -c authoro-song-tracker.html.sha256\` (macOS, Linux) or \`Get-FileHash authoro-song-tracker.html\` (Windows PowerShell)."
+            echo "The SHA-256 of \`authoro-works-tracker.html\` is \`$(cut -d' ' -f1 apps/tracker/dist/authoro-works-tracker.html.sha256)\`."
+            echo "With both files in one folder, run \`shasum -a 256 -c authoro-works-tracker.html.sha256\` (macOS, Linux) or \`Get-FileHash authoro-works-tracker.html\` (Windows PowerShell)."
           } >> notes.md
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            apps/tracker/dist/authoro-song-tracker.html \
-            apps/tracker/dist/authoro-song-tracker.html.sha256 \
-            --title "Song Tracker $VERSION" \
+            apps/tracker/dist/authoro-works-tracker.html \
+            apps/tracker/dist/authoro-works-tracker.html.sha256 \
+            --title "Works Tracker $VERSION" \
             --notes-file notes.md \
             --latest \
             --verify-tag
