@@ -18,13 +18,14 @@ const require = createRequire(join(site, "package.json"));
 const font = (pkg, file) =>
   readFileSync(join(dirname(require.resolve(`${pkg}/package.json`)), "files", file)).toString("base64");
 const seal = readFileSync(join(root, "assets/brand/authoro-seal-green.svg"), "utf8");
+const lato = readFileSync(join(site, "src/fonts/lato/lato-semibold.woff2")).toString("base64");
 const out = join(site, "public/og.png");
 
 const html = `<!doctype html>
 <html><head><meta charset="utf-8"><style>
 @font-face { font-family: Newsreader; font-weight: 500; src: url(data:font/woff2;base64,${font("@fontsource/newsreader", "newsreader-latin-500-normal.woff2")}) format("woff2"); }
 @font-face { font-family: Newsreader; font-weight: 500; font-style: italic; src: url(data:font/woff2;base64,${font("@fontsource/newsreader", "newsreader-latin-500-italic.woff2")}) format("woff2"); }
-@font-face { font-family: Geist; font-weight: 600; src: url(data:font/woff2;base64,${font("@fontsource/geist-sans", "geist-sans-latin-600-normal.woff2")}) format("woff2"); }
+@font-face { font-family: Lato; font-weight: 600; src: url(data:font/woff2;base64,${lato}) format("woff2"); }
 html, body { margin: 0; width: 1200px; height: 630px; }
 body {
   background: radial-gradient(ellipse 70% 90% at 18% 50%, #142415 0%, #0a0c0b 62%) #0a0c0b;
@@ -35,7 +36,7 @@ body {
 .seal { position: absolute; left: 152px; top: 235px; width: 160px; height: 160px; filter: drop-shadow(0 0 30px rgba(57,181,74,.35)); }
 .seal svg { width: 100%; height: 100%; }
 .text { position: absolute; left: 420px; right: 80px; top: 50%; translate: 0 -50%; }
-.brand { font-family: Geist, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: #5fd16f; margin: 0 0 22px; }
+.brand { font-family: Lato, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: .14em; text-transform: uppercase; color: #5fd16f; margin: 0 0 22px; }
 h1 { font-weight: 500; font-size: 62px; line-height: 1.08; letter-spacing: -0.012em; margin: 0 0 22px; }
 p { font-style: italic; font-size: 30px; line-height: 1.3; color: #a3aea8; margin: 0; }
 </style></head><body>

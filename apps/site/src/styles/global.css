@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Self-hosted fonts: the build copies the font files into the site, so no page asks another server for anything. */
+/* Two typefaces, both self-hosted: the build copies the font files into the site, so no page asks another
+   server for anything. Newsreader sets the headings and Lato everything else. */
 @import "@fontsource/newsreader/500.css";
 @import "@fontsource/newsreader/500-italic.css";
-@import "@fontsource/geist-sans/400.css";
-@import "@fontsource/geist-sans/600.css";
 
 /* Lato 2.015, which has a true semibold (Google's Lato stops at 400 and 700).
    The files are its authors' own web fonts, unmodified: see src/fonts/lato/OFL.txt. */
@@ -37,8 +36,7 @@
   --accent-bright: #5fd16f;
   --accent-ink: #04170a;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --sans: "Geist Sans", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --lato: "Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* The sticky header's height: one row on wide screens, two below 52rem. */
   --header-h: 4.5rem;
   --page: min(72rem, 100% - 2.5rem);

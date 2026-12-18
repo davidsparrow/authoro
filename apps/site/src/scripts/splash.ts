@@ -20,6 +20,8 @@ interface Mote {
 const RING_PERIOD_MS = 14000;
 const RING_COUNT = 5;
 const MOTE_COUNT = 42;
+/** The picture runs at 40% of real time, so a ring takes 35 seconds to spread. */
+const PACE = 0.4;
 
 function startCanvas(canvas: HTMLCanvasElement, anchor: HTMLElement): void {
   const context = canvas.getContext("2d");
@@ -93,7 +95,7 @@ function startCanvas(canvas: HTMLCanvasElement, anchor: HTMLElement): void {
   function tick(now: number): void {
     const step = Math.min(now - last, 64);
     last = now;
-    draw(now, step);
+    draw(now * PACE, step * PACE);
     frame = requestAnimationFrame(tick);
   }
 

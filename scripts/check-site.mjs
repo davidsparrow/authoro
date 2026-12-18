@@ -9,8 +9,9 @@
 // The logo strip under it drifts with every logo loaded, and stays still for
 // reduced motion. The Resources wall keeps its cards apart, uses one to five
 // columns, and filters by category. On every page the header stays at the top
-// as the page scrolls, with the name centred on the seal, and nothing is wider
-// than a 320px phone. Login shows its note, Lato loads, and the Authoro-Cloud
+// as the page scrolls, with the name centred on the seal, nothing is wider
+// than a 320px phone, and text is set only in Newsreader and Lato (code in the
+// system's monospace). Login shows its note, Lato loads, and the Authoro-Cloud
 // request form writes its email (to the one address it may open) and nothing else.
 // The Song Tracker's manifest and icons load under its own policy, and its page
 // leads with the web version on a phone.
@@ -142,9 +143,34 @@ async function headerProblems(page) {
   return found;
 }
 
+// Two typefaces: Newsreader for headings and Lato for everything else. Only
+// code is set in the system's monospace font, which downloads nothing.
+async function typefaceProblems(page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    const allowed = new Set(["Newsreader", "Lato"]);
+    const found = new Set();
+    for (const font of document.fonts) {
+      const family = font.family.replace(/["']/g, "");
+      if (!allowed.has(family)) found.add(`declares the typeface ${family}`);
+    }
+    for (const element of document.querySelectorAll("body *")) {
+      const text = [...element.childNodes].some(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim(),
+      );
+      if (!text) continue;
+      const first = getComputedStyle(element).fontFamily.split(",")[0].trim().replace(/["']/g, "");
+      if (!allowed.has(first) && first !== "ui-monospace")
+        found.add(`sets <${element.localName}> in ${first}`);
+    }
+    return [...found];
+  });
+}
+
 for (const path of pages) {
   await visit(path, {
     check: async (page) => {
+      for (const problem of await typefaceProblems(page)) problems.push(`${path}: ${problem}`);
       for (const problem of await headerProblems(page)) problems.push(`${path}: ${problem}`);
     },
   });
