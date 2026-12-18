@@ -13,12 +13,12 @@
 // than a 320px phone, and text is set only in Newsreader and Lato (code in the
 // system's monospace). Login shows its note, Lato loads, and the Authoro-Cloud
 // request form writes its email (to the one address it may open) and nothing else.
-// The Song Tracker's manifest and icons load under its own policy, and its page
+// The Works Tracker's manifest and icons load under its own policy, and its page
 // leads with the web version on a phone.
 //
 // Usage: node scripts/check-site.mjs   (after pnpm build)
 
-import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,12 +65,17 @@ await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 const pages = [];
+// Old addresses, which Astro writes as a page that refreshes to the new one.
+const redirects = [];
 (function walk(folder) {
   for (const entry of readdirSync(folder)) {
     const path = join(folder, entry);
     if (statSync(path).isDirectory()) walk(path);
     else if (entry === "index.html" && !path.includes("/app/")) {
-      pages.push(`/${relative(dist, dirname(path))}/`.replace("//", "/"));
+      const route = `/${relative(dist, dirname(path))}/`.replace("//", "/");
+      const target = /http-equiv="refresh" content="0;url=([^"]+)"/.exec(readFileSync(path, "utf8"))?.[1];
+      if (target) redirects.push([route, target]);
+      else pages.push(route);
     }
   }
 })(dist);
@@ -352,13 +357,15 @@ await visit("/resources/", {
       problems.push(`/cloud/: the request email is wrong: ${href}`);
   },
 });
-// The Song Tracker page offers the download first on a computer, and the web
+// The Works Tracker page offers the download first on a computer, and the web
 // version first on a phone or tablet, with how to add it to a Home Screen.
 async function trackerPageProblems(page, touch) {
   const found = [];
   const hero = page.locator(".hero");
   const first = hero.locator(".actions .button.primary").filter({ visible: true });
-  const want = touch ? ["Open the Song Tracker", "/app/"] : ["Download the file", "releases/latest/download"];
+  const want = touch
+    ? ["Open the Works Tracker", "/app/"]
+    : ["Download the file", "releases/latest/download"];
   if ((await first.count()) !== 1) found.push(`${(await first.count()) || "no"} visible main buttons`);
   else {
     const [text, href] = [(await first.innerText()).trim(), await first.getAttribute("href")];
@@ -366,17 +373,32 @@ async function trackerPageProblems(page, touch) {
   }
   if ((await page.locator("[data-home-screen-note]").isVisible()) !== touch)
     found.push(`the Home Screen note is ${touch ? "hidden" : "showing"}`);
-  return found.map((problem) => `/song-tracker/ on a ${touch ? "phone" : "computer"}: ${problem}`);
+  return found.map((problem) => `/works-tracker/ on a ${touch ? "phone" : "computer"}: ${problem}`);
 }
 for (const touch of [false, true]) {
-  await visit("/song-tracker/", {
+  await visit("/works-tracker/", {
     touch,
     ...(touch ? { viewport: { width: 390, height: 844 } } : {}),
     check: async (page) => problems.push(...(await trackerPageProblems(page, touch))),
   });
 }
 
-// The Song Tracker, built into the site at /app/, under its own stricter policy.
+// Old addresses lead on to their page. The tracker's page moved from
+// /song-tracker/ when it became the Works Tracker, and links to it are out there.
+if (!redirects.some(([from, to]) => from === "/song-tracker/" && to === "/works-tracker/"))
+  problems.push("/song-tracker/ no longer leads to /works-tracker/");
+for (const [from, to] of redirects) {
+  if (!pages.includes(to)) problems.push(`${from}: leads to ${to}, which isn't a page`);
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(origin + from);
+  await page.waitForURL(origin + to, { timeout: 5_000 }).catch(() => {
+    problems.push(`${from}: doesn't lead to ${to} (it ended at ${page.url()})`);
+  });
+  await context.close();
+}
+
+// The Works Tracker, built into the site at /app/, under its own stricter policy.
 // Its manifest and icons, which Safari uses to add it to a Home Screen or Dock,
 // load under that policy and are where the manifest says.
 await visit("/app/", {
@@ -417,5 +439,5 @@ if (unexpected.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-site: ${pages.length} page(s) and the Song Tracker load cleanly, with no outside requests.`,
+  `check-site: ${pages.length} page(s), ${redirects.length} old address(es) and the Works Tracker load cleanly, with no outside requests.`,
 );

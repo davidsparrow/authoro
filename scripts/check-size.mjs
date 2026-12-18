@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 //
-// Fails when the single-file Song Tracker grows past 1 MB, and warns past the
+// Fails when the single-file Works Tracker grows past 1 MB, and warns past the
 // 600 KB budget. Usage: node scripts/check-size.mjs <file>
 
 import { statSync } from "node:fs";

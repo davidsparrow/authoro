@@ -13,7 +13,7 @@ createServer((request, response) => {
   const path = normalize(
     decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname),
   ).replace(/^(\.\.[/\\])+/, "");
-  const file = join(root, path === "/" ? "authoro-song-tracker.html" : path);
+  const file = join(root, path === "/" ? "authoro-works-tracker.html" : path);
   if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
     response.writeHead(404).end("Not found");
     return;

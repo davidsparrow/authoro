@@ -23,7 +23,7 @@ export default defineConfig({
   use: { acceptDownloads: true, trace: "retain-on-failure" },
   webServer: {
     command: `node e2e/serve.mjs`,
-    url: `http://127.0.0.1:${PORT}/authoro-song-tracker.html`,
+    url: `http://127.0.0.1:${PORT}/authoro-works-tracker.html`,
     reuseExistingServer: !process.env.CI,
     env: { PORT: String(PORT) },
   },

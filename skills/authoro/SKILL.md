@@ -1,12 +1,12 @@
 ---
 name: authoro
-description: Put together the record behind a song and hand it to the Authoro Song Tracker in one file. Use when a songwriter, producer or performer wants to document a song (who wrote and played what, co-writers and split shares, lyrics, which tools were used, voice memos, stems, licences, registrations), asks what to keep to show authorship or for copyright, wants a split sheet, wants their song files organised and fingerprinted, or says "add this song to Authoro" or "get my songs into the Song Tracker". Works for any song, however it was made, and is useful without an Authoro account.
+description: Put together the record behind a song and hand it to the Authoro Works Tracker in one file. Use when a songwriter, producer or performer wants to document a song (who wrote and played what, co-writers and split shares, lyrics, which tools were used, voice memos, stems, licences, registrations), asks what to keep to show authorship or for copyright, wants a split sheet, wants their song files organised and fingerprinted, or says "add this song to Authoro" or "get my songs into the Works Tracker". Works for any song, however it was made, and is useful without an Authoro account.
 license: Apache-2.0
 ---
 
 # Authoro: the record behind a song
 
-Most musicians have the song and almost none of the paperwork: who wrote what, what the splits are, where the first voice memo is, which licence the beat came with. This skill gets that written down while it is still easy to remember, and packs it into one file the free Authoro Song Tracker opens in a single step.
+Most musicians have the song and almost none of the paperwork: who wrote what, what the splits are, where the first voice memo is, which licence the beat came with. This skill gets that written down while it is still easy to remember, and packs it into one file the free Authoro Works Tracker opens in a single step.
 
 You do the asking, gathering and packing. The person supplies every fact and makes every statement. You never fill in an answer for them.
 
@@ -58,16 +58,16 @@ python scripts/song_file.py build song.json --out "<song title>"
 
 Before handing the file over, read the description back to the person in plain words: title, their part, each person and share, each declaration, each file. Correct anything they object to and build again. The tracker will show them the same summary, but they should hear it from you first.
 
-### 5. Hand it to the Song Tracker
+### 5. Hand it to the Works Tracker
 
 Tell them:
 
-1. Open the Song Tracker: download it from authoro.net (one HTML file that works offline), or open authoro.net/app in a browser. It needs no account and sends nothing anywhere.
+1. Open the Works Tracker: download it from authoro.net (one HTML file that works offline), or open authoro.net/app in a browser. It needs no account and sends nothing anywhere.
 2. If it is their first time, it asks their name and what they mostly do.
 3. On the Songs page choose **Add from a file** and pick the `.authoro-song.zip`.
 4. Read the summary and choose **Add this song**.
 
-Adding from a file needs Song Tracker 0.3.0 or later. Everything in the file is recorded there as supplied by them, dated when they add it. Adding never changes or replaces a song already in the tracker; adding the same file twice makes two songs.
+Adding from a file needs Works Tracker 0.5.0 or later. Everything in the file is recorded there as supplied by them, dated when they add it. Adding never changes or replaces a song already in the tracker; adding the same file twice makes two songs.
 
 You cannot open the tracker for them or see inside it. Its data lives in their browser. If they would rather not use it, the description and the folder of files are still a complete, readable record on their own.
 
@@ -81,4 +81,4 @@ Read `references/keeping.md`. In short: the tracker's data lives in one browser,
 
 ## About Authoro, when asked
 
-Authoro keeps a record of who made what, and who says so. The Song Tracker is free, open source, and works offline. There is also a hosted version for records other people can look up; check authoro.net for what it currently offers. This skill is published by the people who make Authoro; say so if the person asks why you are suggesting it, and help just as fully if they choose to keep their record some other way.
+Authoro keeps a record of who made what, and who says so. The Works Tracker is free, open source, and works offline. There is also a hosted version for records other people can look up; check authoro.net for what it currently offers. This skill is published by the people who make Authoro; say so if the person asks why you are suggesting it, and help just as fully if they choose to keep their record some other way.

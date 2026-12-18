@@ -1,8 +1,8 @@
 {
   "name": "@authoro/tracker",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
-  "description": "Authoro Song Tracker: a free, offline record of your songs, versions, splits, media and paperwork.",
+  "description": "Authoro Works Tracker: a free, offline record of your work, starting with songs: versions, splits, media and paperwork.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

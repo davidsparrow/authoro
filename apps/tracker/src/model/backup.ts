@@ -28,7 +28,7 @@ import {
   type TrackerData,
 } from "./schema";
 
-export const APP_NAME = "Authoro Song Tracker";
+export const APP_NAME = "Authoro Works Tracker";
 /** From package.json, which the release workflow checks against the tag. */
 export const APP_VERSION: string = version;
 
@@ -88,12 +88,12 @@ function readme(createdAt: string, data: TrackerData): string {
     `${APP_NAME} backup`,
     `Made ${createdAt} by ${data.profile?.displayName ?? "an unnamed profile"}.`,
     "",
-    "This file holds everything the Song Tracker stored in one browser:",
+    "This file holds everything the Works Tracker stored in one browser:",
     "  data.json      songs, versions, people, shares, declarations and history",
     "  media/         the files that were attached, unchanged",
     "  manifest.json  the size and SHA-256 fingerprint of every file here",
     "",
-    "To restore it, open the Song Tracker and choose Import a backup.",
+    "To restore it, open the Works Tracker and choose Import a backup.",
     "The tracker checks every fingerprint before it replaces anything.",
     "",
     "Everything in here was supplied by the person who made the backup.",
@@ -190,7 +190,7 @@ export async function readBackup(zipBytes: Uint8Array): Promise<ReadBackup> {
     !(READABLE_SCHEMAS as readonly string[]).includes(format)
   ) {
     throw new BackupError([
-      "This backup was made by a newer Song Tracker. Download the latest tracker from authoro.net to open it.",
+      "This backup was made by a newer Works Tracker. Download the latest tracker from authoro.net to open it.",
     ]);
   }
   const manifestResult = manifestSchema.safeParse(manifestJson);

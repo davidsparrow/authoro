@@ -6,8 +6,8 @@ import { expect, type Page, type TestInfo } from "@playwright/test";
 export function trackerUrl(testInfo: TestInfo): string {
   const { target, port } = testInfo.project.metadata as { target: "file" | "http"; port: number };
   return target === "file"
-    ? pathToFileURL(resolve(import.meta.dirname, "../dist/authoro-song-tracker.html")).href
-    : `http://127.0.0.1:${port}/authoro-song-tracker.html`;
+    ? pathToFileURL(resolve(import.meta.dirname, "../dist/authoro-works-tracker.html")).href
+    : `http://127.0.0.1:${port}/authoro-works-tracker.html`;
 }
 
 type SaveStandIn = {
@@ -57,7 +57,7 @@ export async function openTracker(page: Page, testInfo: TestInfo): Promise<strin
     outside.push(target);
   });
   await page.goto(url);
-  await expect(page.getByRole("heading", { name: "Authoro Song Tracker" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Authoro Works Tracker" })).toBeVisible();
   return outside;
 }
 

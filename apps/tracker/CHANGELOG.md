@@ -1,9 +1,11 @@
-# Song Tracker changelog
+# Works Tracker changelog
 
-Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
+The Works Tracker was the Song Tracker until 0.5.0. Each release is one file, `authoro-works-tracker.html` (`authoro-song-tracker.html` before 0.5.0), published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
-## Unreleased
+## 0.5.0
 
+- **The Song Tracker is now the Works Tracker.** Authoro is for every kind of creative work, and the tracker's name now says so. Songs are still the first kind of work it keeps; other kinds follow. Your records stay where they are: the tracker uses the same storage in your browser as before.
+- **A new file name.** The download is now `authoro-works-tracker.html`. The web version at [authoro.net/app](https://authoro.net/app/) carries on as before. If you use a downloaded copy, press **Back up** in it before you switch, then open the new file; if your songs aren't there, import the backup.
 - **Add a song from a file.** The Songs page has a new **Add from a file** button. It opens a song file (`.authoro-song.zip`): one song with its people, shares, lyrics, declarations, links, materials and paperwork, prepared outside the tracker, for example by the Authoro agent skill. The tracker checks every file against its fingerprint, shows you what the song file says, and adds the song only when you agree. Everything in it is then recorded as supplied by you, and nothing already in your tracker is changed. This is for your own songs; a representative adds a client's song with New song.
 - **More audio files are recognised.** M4A, AAC, FLAC, AIFF, Ogg, Opus and MIDI files that arrive without a type are now treated as audio.
 

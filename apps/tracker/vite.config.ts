@@ -54,7 +54,7 @@ export default defineConfig({
   plugins: [
     preact({ devToolsEnabled: false, prefreshEnabled: false }),
     viteSingleFile({ removeViteModuleLoader: true }),
-    finalizeHtml("authoro-song-tracker.html"),
+    finalizeHtml("authoro-works-tracker.html"),
   ],
   build: {
     target: "es2022",

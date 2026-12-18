@@ -124,7 +124,7 @@ describe("backups", () => {
     const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
     manifest.schema = "authoro-tracker/3";
     files["manifest.json"] = strToU8(JSON.stringify(manifest));
-    await expect(readBackup(zipSync(files))).rejects.toThrow(/newer Song Tracker/);
+    await expect(readBackup(zipSync(files))).rejects.toThrow(/newer Works Tracker/);
   });
 
   it("refuse a backup whose manifest and data disagree about the format", async () => {

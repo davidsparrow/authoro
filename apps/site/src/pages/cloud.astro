@@ -1,6 +1,6 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Authoro-Cloud, the premium service and the Art Tracker: every kind of work,
+// Authoro-Cloud, the premium service: the Works Tracker kept for you, for every kind of work,
 // from songs to paintings, photographs, books and films, with its files and
 // paperwork kept together, on every device, and a weekly email of what's
 // pending. Its copy and examples mix kinds of work: it is never a song tool.
@@ -45,13 +45,13 @@ const pending = [
   "Dates coming up: a licence about to end, or work due back from a show.",
 ];
 
-// What Authoro-Cloud adds to the free Song Tracker.
+// What Authoro-Cloud adds to the free Works Tracker.
 const adds = [
   "It takes every kind of work, not only songs.",
   "It keeps your files for you, not in one browser's storage that can be cleared or lost with a laptop.",
   "It shows the same catalogue on every device you sign in on, with no backup files to carry between them.",
   "It emails you each week with what's pending, which a file that never goes online can't do.",
-  "It takes a Song Tracker backup, so nothing you've already recorded is left behind.",
+  "It takes a backup from the free Works Tracker, so nothing you've already recorded is left behind.",
 ];
 
 // An example of the weekly email, with a mix of kinds of work. They're made up.
@@ -79,16 +79,16 @@ const mailFallback = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Auth
 ---
 
 <Base
-  title="Authoro-Cloud: the Art Tracker for everything you make"
-  description="Authoro-Cloud is the Art Tracker: songs, art, photographs, writing and films, with their files and paperwork kept together on every device, and a weekly email of what's still pending. Ask for early access."
+  title="Authoro-Cloud: the Works Tracker, kept for you"
+  description="Authoro-Cloud is the Works Tracker, kept for you: songs, art, photographs, writing and films, with their files and paperwork kept together on every device, and a weekly email of what's still pending. Ask for early access."
 >
   <section class="cloud-head" aria-labelledby="cloud-title">
     <div class="wrap head-grid">
       <div class="head-text">
-        <p class="eyebrow">Authoro-Cloud · The Art Tracker · Early access</p>
+        <p class="eyebrow">Authoro-Cloud · The Works Tracker, kept for you · Early access</p>
         <h1 id="cloud-title">Everything you make, kept safe and kept moving.</h1>
         <p class="lede">
-          Authoro-Cloud is the Art Tracker: one private home for everything you make, from songs and paintings to
+          Authoro-Cloud is the Works Tracker, kept for you: one private home for everything you make, from songs and paintings to
           photographs, books and films. Your files and all the paperwork around them are kept together, on every
           device, with a weekly email that tells you what's still waiting on you.
         </p>
@@ -151,9 +151,9 @@ const mailFallback = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Auth
       </ul>
       <h2>Where it fits</h2>
       <p class="muted">
-        <a href="/song-tracker/">The Song Tracker</a> stays free and offline, keeping your songs in one file on
+        <a href="/works-tracker/">The Works Tracker</a> stays free and offline, keeping your songs in one file on
         your own computer. Authoro-Cloud is for when you'd rather we kept it for you, files and all. Compared with
-        the Song Tracker:
+        the free Works Tracker:
       </p>
       <ul class="pending">
         {adds.map((item) => <li>{item}</li>)}

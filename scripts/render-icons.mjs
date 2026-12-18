@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 //
-// Renders the Song Tracker's app icons (apps/tracker/hosted/*.png) with
+// Renders the Works Tracker's app icons (apps/tracker/hosted/*.png) with
 // Playwright, from the green seal on the tracker's own background. Safari
 // shows them when someone adds the web version to their Home Screen or Dock.
 // The seal stays inside the middle 80%, so a launcher may crop the square

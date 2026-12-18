@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 //
-// Builds everything in order: the Song Tracker, then the site with the tracker
+// Builds everything in order: the Works Tracker, then the site with the tracker
 // copied in at /app/ (with its manifest and icons, see host-tracker.mjs), then the
 // size, link and wording checks. The site's dist folder is what GitHub Pages serves.
 
@@ -14,7 +14,7 @@ import { copyHostedFiles, hostTracker } from "./host-tracker.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const run = (command, args) => execFileSync(command, args, { cwd: root, stdio: "inherit" });
 
-const trackerHtml = join(root, "apps/tracker/dist/authoro-song-tracker.html");
+const trackerHtml = join(root, "apps/tracker/dist/authoro-works-tracker.html");
 
 if (existsSync(join(root, "apps/tracker/package.json"))) {
   run("pnpm", ["--filter", "@authoro/tracker", "build"]);

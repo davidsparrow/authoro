@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 //
-// Records the Song Tracker demo with made-up people and songs: the interview,
+// Records the Works Tracker demo with made-up people and songs: the interview,
 // a song with a voice memo, then the split sheet. Chromium's screencast gives
 // sharp frames at twice the pixel density; ffmpeg and gifsicle turn them into
 //
 //   apps/site/public/media/tracker-demo.mp4   the site's video (1280×800)
 //   apps/site/public/media/tracker-demo.jpg   its poster
-//   assets/demo/song-tracker-demo.gif         the README's GIF (800 px wide)
+//   assets/demo/works-tracker-demo.gif         the README's GIF (800 px wide)
 //
 // Needs the built tracker (pnpm --filter @authoro/tracker build), Chromium for
 // Playwright (pnpm exec playwright install chromium), ffmpeg and gifsicle.
@@ -21,14 +21,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const trackerFile = join(root, "apps/tracker/dist/authoro-song-tracker.html");
+const trackerFile = join(root, "apps/tracker/dist/authoro-works-tracker.html");
 const work = join(root, "scripts/.demo");
 const framesDir = join(work, "frames");
 const mediaDir = join(root, "apps/site/public/media");
 const gifDir = join(root, "assets/demo");
 const mp4Out = join(mediaDir, "tracker-demo.mp4");
 const posterOut = join(mediaDir, "tracker-demo.jpg");
-const gifOut = join(gifDir, "song-tracker-demo.gif");
+const gifOut = join(gifDir, "works-tracker-demo.gif");
 
 /** The browser window, captured at twice the pixel density, then scaled to OUT_WIDTH. */
 const WIDTH = 960;
@@ -148,7 +148,7 @@ const heading = async (text) => {
 };
 
 await page.goto(pathToFileURL(trackerFile).href);
-await page.getByRole("heading", { name: "Authoro Song Tracker" }).waitFor();
+await page.getByRole("heading", { name: "Authoro Works Tracker" }).waitFor();
 await page.evaluate(() => document.fonts.ready);
 
 // Record from here on.

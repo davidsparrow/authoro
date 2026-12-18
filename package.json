@@ -1,7 +1,7 @@
 {
   "name": "authoro",
   "private": true,
-  "description": "Authoro: the open provenance protocol, the free Song Tracker and the authoro.net website.",
+  "description": "Authoro: the open provenance protocol, the free Works Tracker and the authoro.net website.",
   "license": "Apache-2.0",
   "packageManager": "pnpm@10.33.0",
   "engines": {
