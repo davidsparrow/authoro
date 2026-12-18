@@ -2,7 +2,7 @@
 
 Each release is one file, `authoro-song-tracker.html`, published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
-## Unreleased
+## 0.4.0
 
 - **Keep your records apart from Safari.** In a Safari tab, the web version at [authoro.net/app](https://authoro.net/app/) now says how to add it as an app: **Add to Home Screen** on an iPhone or iPad, or File > **Add to Dock** on a Mac with macOS Sonoma or later. An app added from Safari keeps its own records, apart from Safari's, and Apple exempts Home Screen apps from the rule that deletes a website's data after 7 days of using Safari without opening it. The app starts empty, so the note says to back up in Safari and import the backup in the app. A short note above your songs says the same until you hide it.
 - **A name and an icon.** The web version now has a web app manifest and icons, so it lands on a Home Screen or Dock with its name and the Authoro seal. On an iPhone or iPad before iOS 26 it also opens as an app rather than in Safari. The page's security policy allows only those files, from the same address, and it still can't send anything anywhere.
