@@ -1,18 +1,18 @@
 ---
-name: stemsmith
+name: stemskills
 description: Rebuild or clean up a song from its stems, with a record of what was done. Use when someone has WAV stems (from Suno, Udio, an old demo or a past session) and wants to turn them into MIDI, tidy the MIDI, pick matching instruments, render new stems, and match the reference's velocities, note lengths and fades; when they want metallic shimmer, hiss or ringing taken out of generated audio without damaging it; when they want a session set up to record their own vocals over a muted guide; or when they ask how to document authorship, rights, licences and versions for a song made this way. Also for "convert my stems to MIDI", "re-record my Suno track", "which instrument matches this stem" and "what should I keep for copyright".
 license: Apache-2.0
 ---
 
-# StemSmith
+# StemSkills
 
-StemSmith takes a reference recording and its stems and produces a new, editable production of the same song: MIDI you can change, stems rendered from instruments the person chose, a session ready for their own voice, and a folder that records what was done, by whom and with what.
+StemSkills takes a reference recording and its stems and produces a new, editable production of the same song: MIDI you can change, stems rendered from instruments the person chose, a session ready for their own voice, and a folder that records what was done, by whom and with what.
 
 You are the producer's assistant here. The person is the songwriter and makes the creative calls. Your job is to do the repeatable work well, show your evidence, and bring them the decisions that need ears or judgment.
 
 ## What this skill is and is not
 
-- It carries production knowledge: what to measure, which layer to fix, when to stop. The tools that do the work (a DAW, a transcriber, a clean-up plugin) are separate. `references/adapters.md` lists the operations StemSmith needs and how common tools provide them, so the person's own tools can be swapped in.
+- It carries production knowledge: what to measure, which layer to fix, when to stop. The tools that do the work (a DAW, a transcriber, a clean-up plugin) are separate. `references/adapters.md` lists the operations StemSkills needs and how common tools provide them, so the person's own tools can be swapped in.
 - It bundles four small scripts that run anywhere Python does. Everything else depends on software the person has installed. Find out what that is before promising anything.
 - It does not make a recording "theirs" in any legal sense, and it does not decide how much of a work came from a generative tool. It keeps a record of what happened and what the person declares. Read `references/rights.md` before saying anything about copyright.
 
@@ -20,8 +20,8 @@ You are the producer's assistant here. The person is the songwriter and makes th
 
 Run these once per song.
 
-1. **Create the folder.** `python scripts/project.py init "<song folder>" --title "<title>"`. Put the downloads, untouched, in `00-reference/`, then run `python scripts/project.py hash "<song folder>"`. From here on nothing in `00-reference/` is ever edited; work on copies.
-2. **Ask what you don't know** and save the answers in `stemsmith.json` under `setup`. Ask only for what the conversation hasn't already told you:
+1. **Create the folder.** `python scripts/project.py init "<song folder>" --title "<title>"`. (A folder from this skill's earlier name, StemSmith, has `stemsmith.json` instead: rename it to `stemskills.json` and log the rename.) Put the downloads, untouched, in `00-reference/`, then run `python scripts/project.py hash "<song folder>"`. From here on nothing in `00-reference/` is ever edited; work on copies.
+2. **Ask what you don't know** and save the answers in `stemskills.json` under `setup`. Ask only for what the conversation hasn't already told you:
    - Operating system, and which DAW they use (or none yet).
    - What they have from the reference: the full mix, WAV stems, MIDI from the platform.
    - Instrument budget: free only, or what they already own.
@@ -38,7 +38,9 @@ Each stem goes through the stages it needs. Decide per stem, not per song.
 
 ### 1. Listen and triage
 
-For every stem, write down in `stemsmith.json` what it is (instrument, role, register), its problems, and one of three routes:
+First note how the platform made its stems. Some separate them out of the finished mix; Suno, since June 2026, regenerates each stem with its model. A regenerated stem can differ from what the full mix plays, so record which it was under `setup` and keep the full mix at hand as the tiebreaker (see `references/comparison.md`).
+
+For every stem, write down in `stemskills.json` what it is (instrument, role, register), its problems, and one of three routes:
 
 | Route       | When                                                                 | What happens                             |
 | ----------- | -------------------------------------------------------------------- | ---------------------------------------- |
@@ -69,6 +71,8 @@ Then estimate dynamics from the stem: `scripts/midi_tidy.py fit-dynamics`. Veloc
 Read `references/instruments.md`. Describe the stem's sound in a few measurable words, shortlist up to three candidates from what the person has installed, render the same eight bars with each, and compare.
 
 **Decision:** the person picks, with your comparison in front of them. A wrong instrument cannot be fixed with velocities.
+
+If nothing the person has fits and they would rather generate the part than play or program it, `references/instruments.md` covers that route. The result is generated audio: log it and declare it as such.
 
 ### 6. Render, compare, adjust, repeat
 

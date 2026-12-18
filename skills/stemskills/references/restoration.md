@@ -1,6 +1,6 @@
 # Cleaning generated-audio artifacts
 
-Stems from music generators often carry a metallic shimmer, hiss or ringing. Removing it without dulling the performance is hard, and the best tools for it are outside this skill. What StemSmith adds is the method: name the problem, try the least that works, check what was taken out, and stop early.
+Stems from music generators often carry a metallic shimmer, hiss or ringing. Removing it without dulling the performance is hard, and the best tools for it are outside this skill. What StemSkills adds is the method: name the problem, try the least that works, check what was taken out, and stop early.
 
 **Remove the artifact, keep the performance.** The aim is never the most removal. It is the point just before more removal starts to cost the music.
 

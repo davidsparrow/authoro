@@ -4,7 +4,7 @@
 
 ## Profile the stem
 
-Write this into the stem's entry in `stemsmith.json`:
+Write this into the stem's entry in `stemskills.json`:
 
 - **Family and type:** for instance electric guitar, single-coil, lightly overdriven.
 - **Brightness:** low, medium or high. The `brightness_hz` figure from `compare_stems.py` puts a number on it.
@@ -31,3 +31,13 @@ If a listener is available (the person, or a model that accepts audio), ask them
 - Redo `fit-dynamics` thinking only if the instrument responds to velocity very differently from what the estimate assumed; usually a velocity curve or a range change is enough.
 - Record the instrument, preset, version and every non-default setting in the log. Someone must be able to rebuild this render from the record.
 - Check the instrument's licence allows commercial release if that is the plan. Most do; some free and sampled ones do not. File the licence text in `06-rights/`.
+
+## When no instrument fits: a generated part
+
+Some people would rather generate a part than play or program it. ACE-Step 1.5, an open model that runs on the person's own computer, can do this with its base model's Lego task, which generates one instrument track in the context of existing audio.
+
+Offer it only after the instruments the person owns have been tried, and be plain about what it is: it swaps one generated part for another. That can help the sound; it changes nothing about authorship. If they choose it:
+
+- Log the model, version, task, prompt and settings, and keep the output untouched in `03-renders/` beside the reference it was made against.
+- Route that stem as generated in `stemskills.json`, and make sure the declarations say that part of the recording is generated (`rights.md`).
+- Check the model's licence and the person's distributor's rules on generated audio before release.

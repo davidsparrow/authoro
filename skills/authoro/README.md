@@ -16,4 +16,4 @@ Adding a song file needs Works Tracker 0.5.0 or later.
 
 ## Related
 
-`skills/stemsmith` rebuilds or cleans up a song from its stems. When it finishes, this skill turns its song folder into a song file.
+`skills/stemskills` rebuilds or cleans up a song from its stems. When it finishes, this skill turns its song folder into a song file.
