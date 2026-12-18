@@ -34,7 +34,7 @@ Ask conversationally, skipping what you already know:
 4. Has the song been released, registered or licensed anywhere already?
 5. Are there agreements that bind it: a distributor, a publisher, a beat or sample licence?
 
-Save the answers under `declarations` in `stemsmith.json`, each with who said it and when. For how the work was made, use these labels, which are the ones Authoro's records use, and let the person choose:
+Save the answers under `declarations` in `stemskills.json`, each with who said it and when. For how the work was made, use these labels, which are the ones Authoro's records use, and let the person choose:
 
 - Fully manually composed
 - AI-assisted
@@ -54,7 +54,7 @@ Be straight with the person about this, because it is easy to hope for more.
 
 ## Release checklist
 
-Keep this under `checklist` in `stemsmith.json`. Each item is one of: `missing`, `pending`, `documented`, `not-applicable`, `needs-review`. Finishing it is not legal clearance, and registration is not required for every work.
+Keep this under `checklist` in `stemskills.json`. Each item is one of: `missing`, `pending`, `documented`, `not-applicable`, `needs-review`. Finishing it is not legal clearance, and registration is not required for every work.
 
 **Authorship records**
 

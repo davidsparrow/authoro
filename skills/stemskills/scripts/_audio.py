@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Shared audio helpers for the StemSmith scripts. Needs numpy and soundfile."""
+"""Shared audio helpers for the StemSkills scripts. Needs numpy and soundfile."""
 from __future__ import annotations
 
 import numpy as np

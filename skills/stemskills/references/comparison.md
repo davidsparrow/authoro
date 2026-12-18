@@ -17,6 +17,10 @@
 
 Onset counts are unreliable on sustained parts (pads, bowed strings, legato vocals) and on very noisy stems. For those, trust `envelope_match` and ears.
 
+## Which reference
+
+Compare a render with the stem it replaces. If the platform regenerated its stems instead of separating them from the mix (Suno has done so since June 2026), a stem can play something slightly different from the full mix: a note, a fill, a length. When the report sends you to a passage where the stem and the mix disagree, listen to the mix. It is the version the person heard and chose, so follow it, and note the choice in the log.
+
 ## Which layer holds the fix
 
 Fix at the earliest layer that can hold it. Editing rendered audio is the last resort, because the edit is lost on the next render.

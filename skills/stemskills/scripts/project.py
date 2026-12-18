@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Keep a StemSmith song folder: its layout, its record, its log and its file fingerprints.
+"""Keep a StemSkills song folder: its layout, its record, its log and its file fingerprints.
 
 Standard library only.
 
@@ -32,7 +32,7 @@ FOLDERS = {
     "07-registrations": "Applications, deposit copies, receipts and replies from registries.",
     "08-release": "Masters, instrumentals, distributor paperwork, detector reports.",
 }
-RECORD = "stemsmith.json"
+RECORD = "stemskills.json"
 LOG = "events.jsonl"
 MANIFEST = "manifest-sha256.txt"
 SKIP = {MANIFEST, LOG}
@@ -99,7 +99,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     for sub in ("raw", "edited"):
         (song / "02-midi" / sub).mkdir(exist_ok=True)
     record = {
-        "schema": "stemsmith-project/1",
+        "schema": "stemskills-project/1",
         "title": args.title,
         "created": now(),
         "setup": {
@@ -117,7 +117,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         "checklist": {},
     }
     (song / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    append_event(song, {"stage": "00-setup", "by": "stemsmith", "what": f"Created the folder for '{args.title}'"})
+    append_event(song, {"stage": "00-setup", "by": "stemskills", "what": f"Created the folder for '{args.title}'"})
     print(f"Created {song}")
     return 0
 
@@ -151,7 +151,7 @@ def cmd_hash(args: argparse.Namespace) -> int:
     changes = diff(old, new)
     reference_touched = [rel for rel in changes["changed"] + changes["removed"] if rel.startswith("00-reference/")]
     (song / MANIFEST).write_text("".join(f"{digest}  {rel}\n" for rel, digest in new.items()), encoding="utf-8")
-    append_event(song, {"stage": "manifest", "by": "stemsmith", "what": "Rewrote the manifest", "changes": changes})
+    append_event(song, {"stage": "manifest", "by": "stemskills", "what": "Rewrote the manifest", "changes": changes})
     print(json.dumps({"files": len(new), **{key: len(value) for key, value in changes.items()}}))
     if reference_touched:
         print("WARNING: files in 00-reference changed or went missing: " + ", ".join(reference_touched), file=sys.stderr)

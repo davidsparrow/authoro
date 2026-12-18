@@ -1,6 +1,6 @@
 # Vocals
 
-Ask which applies and save it as `vocal_mode` in `stemsmith.json`.
+Ask which applies and save it as `vocal_mode` in `stemskills.json`.
 
 | Mode           | When                                                                 | What you do                                                       |
 | -------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- |

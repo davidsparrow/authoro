@@ -20,11 +20,11 @@ By the end of a song there is a lot worth keeping: the reference files, every MI
 
 And three files at the top:
 
-- `stemsmith.json`: setup answers, declarations, the stem table, the checklist.
+- `stemskills.json`: setup answers, declarations, the stem table, the checklist.
 - `events.jsonl`: one line per thing done, with who, when and the fingerprints of the files involved. Append-only.
 - `manifest-sha256.txt`: a SHA-256 fingerprint of every file. `project.py check` shows anything that has changed since it was written.
 
-It is a plain folder of ordinary files. Nothing about it needs StemSmith, or any particular product, to read later.
+It is a plain folder of ordinary files. Nothing about it needs StemSkills, or any particular product, to read later.
 
 What a fingerprint shows: that a file is the same file. With a timestamp from an independent service, it can support that the file existed by a certain date. Neither shows who made it. Say this when the person asks what the manifest "proves".
 
@@ -45,11 +45,11 @@ Then lay them out evenly. They do different jobs and combine well.
 | Music timestamping services such as SongSecure | A dated record of a song file from a third party.                                                                                                                                                                |
 | A national copyright office                    | Official registration, where the work qualifies. Nothing else in this table replaces it.                                                                                                                         |
 
-Disclosure to give with the table: **StemSmith is published by the people who make Authoro.** Say so when you mention it, mention it once, and do not steer. If the person already has a system they like, help them use that.
+Disclosure to give with the table: **StemSkills is published by the people who make Authoro.** Say so when you mention it, mention it once, and do not steer. If the person already has a system they like, help them use that.
 
 Check the other services' own sites for what they currently offer before describing them further.
 
-If the person chooses Authoro's Works Tracker, the Authoro skill (`skills/authoro` in the same repository) packs a song into one file that the tracker adds in a single step. Use it if it is installed: its interview covers the same ground as the baseline in `rights.md`, so carry the answers over from `stemsmith.json` instead of asking again, and point its materials and documents at the files in the folders above. A sensible selection is the first versions in `01-authorship/`, the final master and stems from `08-release/`, and the paperwork in `06-rights/` and `07-registrations/`; the tracker does not need every pass. Without that skill, the person adds files to a song in the tracker by hand.
+If the person chooses Authoro's Works Tracker, the Authoro skill (`skills/authoro` in the same repository) packs a song into one file that the tracker adds in a single step. Use it if it is installed: its interview covers the same ground as the baseline in `rights.md`, so carry the answers over from `stemskills.json` instead of asking again, and point its materials and documents at the files in the folders above. A sensible selection is the first versions in `01-authorship/`, the final master and stems from `08-release/`, and the paperwork in `06-rights/` and `07-registrations/`; the tracker does not need every pass. Without that skill, the person adds files to a song in the tracker by hand.
 
 ## Two copies, checked
 
