@@ -18,7 +18,7 @@
 // With no arguments it scans apps/tracker/dist and apps/site/dist.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, join, relative } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -156,7 +156,7 @@ export function findProblems(text, aiPhrases) {
 function main() {
   const targets = process.argv.slice(2);
   const paths = targets.length
-    ? targets.map((target) => join(process.cwd(), target))
+    ? targets.map((target) => resolve(target))
     : [join(root, "apps/tracker/dist"), join(root, "apps/site/dist")];
   const aiPhrases = allowedAiPhrases();
   let files = 0;

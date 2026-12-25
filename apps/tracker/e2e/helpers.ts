@@ -122,6 +122,26 @@ export function wav(): Buffer {
   return buffer;
 }
 
+/**
+ * Not playable audio, but an M4A's boxes as a phone writes them: a movie
+ * header whose creation time is `iso`, in seconds since 1904.
+ */
+export function m4a(iso: string): Buffer {
+  const box = (type: string, body: Buffer) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(8 + body.length, 0);
+    head.write(type, 4);
+    return Buffer.concat([head, body]);
+  };
+  const mvhd = Buffer.alloc(100);
+  mvhd.writeUInt32BE(Date.parse(iso) / 1000 + 2_082_844_800, 4);
+  return Buffer.concat([
+    box("ftyp", Buffer.from("M4A \0\0\0\0M4A mp42isom", "latin1")),
+    box("mdat", Buffer.alloc(256, 7)),
+    box("moov", box("mvhd", mvhd)),
+  ]);
+}
+
 /** A 1×1 PNG. */
 export function png(): Buffer {
   return Buffer.from(

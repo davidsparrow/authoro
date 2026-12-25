@@ -4,6 +4,11 @@
  * Dropbox", each with an optional link back. Shown on a song's Links tab and
  * under each material and document. The tracker keeps the words and the
  * link; it never opens or checks the link.
+ *
+ * Under a material whose file carries its own recording date (an M4A's movie
+ * header, a broadcast WAV's bext chunk), the list offers to note it as
+ * "Recorded with …" on that date. The person names the device or app and
+ * presses Add; nothing is added for them.
  */
 
 import {
@@ -19,8 +24,10 @@ import {
   type Source,
   type SourceAction,
 } from "@authoro/core";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { SourceTarget } from "../db/store";
+import { readFileDate, type FileDate } from "../model/file-dates";
+import type { Media } from "../model/schema";
 import { useAction, useStore } from "./app-state";
 import { SelectField, Supplied, TextField } from "./components";
 import { formatDate } from "./download";
@@ -44,7 +51,46 @@ const TOOL_EXAMPLES: Record<SourceAction, string> = {
   other: "e.g. a playlist, a press article",
 };
 
+/** What to put in the note, and why, for the actions where it matters most. */
+const ACTION_HINTS: Partial<Record<SourceAction, { note: string; hint: string }>> = {
+  registered: {
+    note: "e.g. the song and the recording, and the registration number",
+    hint: "Say what it covers: the song, the recording, or both. They're separate works, and often registered separately.",
+  },
+  published: {
+    note: "e.g. stream only, no downloads, remixes off",
+    hint: "Say what listeners could do there: stream it, download it, or remix it. That can decide whether a version counts as published.",
+  },
+};
+
+const DEFAULT_NOTE_EXAMPLE = "e.g. which folder it's in, or which account";
+
+/** The note on a source the person started from the file's own date. */
+export const FILE_DATE_NOTE = "Date from the file's own details";
+
 const blank = () => ({ action: "made" as SourceAction, tool: "", url: "", date: "", note: "" });
+
+/** The recording date inside an audio or video file kept in this browser, once it has been read. */
+function useFileDate(media: Media | undefined): FileDate | null {
+  const { store } = useStore();
+  const [found, setFound] = useState<FileDate | null>(null);
+  const id = media && /^(audio|video)\//.test(media.mediaType) ? media.id : null;
+  useEffect(() => {
+    setFound(null);
+    if (!id) return;
+    let active = true;
+    void store
+      .blob(id)
+      .then((blob) => (blob ? readFileDate(blob) : null))
+      .then((date) => {
+        if (active) setFound(date);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  return found;
+}
 
 /** "dropbox.com/s/abc" → "https://dropbox.com/s/abc". A link with its own scheme is left alone. */
 function withScheme(url: string): string {
@@ -73,13 +119,28 @@ export function SourceList(props: {
   about: string;
   /** Under a material or document: no heading, a smaller add button. */
   compact?: boolean;
+  /** The material's file, to offer the recording date it carries. */
+  media?: Media;
 }) {
   const { store } = useStore();
   const action = useAction();
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState(blank);
   const [invalid, setInvalid] = useState<string | null>(null);
+  const [fromFile, setFromFile] = useState(false);
+  const [dateDismissed, setDateDismissed] = useState(false);
   const full = props.sources.length >= MAX_SOURCES;
+  const fileDate = useFileDate(props.media);
+  const dateNoted =
+    fileDate !== null &&
+    props.sources.some((source) => source.action === "recorded" && source.date === fileDate.date);
+  const offerDate = fileDate !== null && !dateNoted && !dateDismissed && !adding && !full;
+  const hint = ACTION_HINTS[form.action];
+  const close = () => {
+    setForm(blank());
+    setAdding(false);
+    setFromFile(false);
+  };
 
   const save = (next: Source[], summary: string) =>
     action.run(() => store.setSources(props.target, next, summary));
@@ -151,9 +212,7 @@ export function SourceList(props: {
               [...props.sources, parsed.source],
               `Added "${describeSource(parsed.source)}" to ${props.about}`,
             ).then((saved) => {
-              if (!saved) return;
-              setForm(blank());
-              setAdding(false);
+              if (saved) close();
             });
           }}
         >
@@ -166,11 +225,11 @@ export function SourceList(props: {
               options={ACTION_OPTIONS}
             />
             <TextField
-              label="Tool, platform or company"
+              label={fromFile ? "Recorded on or with" : "Tool, platform or company"}
               name="sourceTool"
               value={form.tool}
               onInput={(tool) => setForm({ ...form, tool })}
-              placeholder={TOOL_EXAMPLES[form.action]}
+              placeholder={fromFile ? "e.g. a phone's recorder app" : TOOL_EXAMPLES[form.action]}
               maxLength={MAX_SOURCE_TOOL_LENGTH}
               required
             />
@@ -196,9 +255,10 @@ export function SourceList(props: {
             name="sourceNote"
             value={form.note}
             onInput={(note) => setForm({ ...form, note })}
-            placeholder="e.g. which folder it's in, or which account"
+            placeholder={hint?.note ?? DEFAULT_NOTE_EXAMPLE}
             maxLength={MAX_SOURCE_NOTE_LENGTH}
           />
+          {hint && <p class="small muted">{hint.hint}</p>}
           {isOwnerOnly({ action: form.action }) && (
             <p class="small muted">
               Storage links stay with you. Share links often open a folder for anyone who has them, so if this
@@ -212,9 +272,8 @@ export function SourceList(props: {
             <button
               type="button"
               onClick={() => {
-                setAdding(false);
+                close();
                 setInvalid(null);
-                setForm(blank());
               }}
             >
               Cancel
@@ -222,7 +281,32 @@ export function SourceList(props: {
           </div>
           {(invalid ?? action.error) && <p class="error-text">{invalid ?? action.error}</p>}
         </form>
-      ) : full ? (
+      ) : null}
+      {offerDate && (
+        <div class="file-date no-print" data-testid="file-date">
+          <p class="small">
+            This file's own details give <strong>{formatDate(fileDate.date)}</strong> as its recording date.
+            Check it against the device it was made on: it can be a day out.
+          </p>
+          <div class="row">
+            <button
+              type="button"
+              class="small"
+              onClick={() => {
+                setForm({ action: "recorded", tool: "", url: "", date: fileDate.date, note: FILE_DATE_NOTE });
+                setFromFile(true);
+                setAdding(true);
+              }}
+            >
+              Note this date
+            </button>
+            <button type="button" class="small" onClick={() => setDateDismissed(true)}>
+              Not now
+            </button>
+          </div>
+        </div>
+      )}
+      {adding ? null : full ? (
         <p class="small muted">That's the most one item can hold ({MAX_SOURCES}).</p>
       ) : (
         <div class="row no-print">

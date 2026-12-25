@@ -23,6 +23,25 @@ const lenses = [
   },
 ];
 
+const paperwork = [
+  [
+    "Dates from your files",
+    "Add an old voice memo and the tracker reads the recording date an M4A or WAV file carries inside it, then offers to note it. You name the device or app; nothing is added for you.",
+  ],
+  [
+    "Registrations, and what they cover",
+    "Each registration with its number, and whether it covers the song, the recording or both: they're separate works.",
+  ],
+  [
+    "Where each version went",
+    "Where a version was published, and what listeners could do there: stream, download or remix.",
+  ],
+  [
+    "Splits, and questions before you sign",
+    "Shares checked against 100%, a split sheet to sign, and ten questions to ask before a distribution, sync or publishing deal.",
+  ],
+];
+
 const keeps = [
   ["Songs and every version", "First version, demos, remixes, radio edits, live takes and translations, linked together."],
   [
@@ -135,6 +154,28 @@ const keeps = [
       <dl class="keeps">
         {
           keeps.map(([term, detail]) => (
+            <div>
+              <dt>{term}</dt>
+              <dd class="muted">{detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="paperwork">
+    <div class="wrap">
+      <p class="eyebrow">For copyright and sync</p>
+      <h2>The paperwork a deal asks for, kept as you go.</h2>
+      <p class="lede">
+        Registering a song, licensing it to a film or signing with a distributor all ask the same things: when you
+        made it, who shares it, what's registered and where it's been released. The tracker keeps the answers
+        beside each version.
+      </p>
+      <dl class="keeps">
+        {
+          paperwork.map(([term, detail]) => (
             <div>
               <dt>{term}</dt>
               <dd class="muted">{detail}</dd>
