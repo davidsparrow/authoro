@@ -1,0 +1,15 @@
+{
+  "posts": [
+    {
+      "slug": "stem-mastery",
+      "title": "Stem Mastery",
+      "dek": "The generator handed you a sketch. Here’s how to play it into a record you can change, part by part.",
+      "kind": "Music",
+      "published": "2026-12-25",
+      "minutes": 14,
+      "hero": "b0-hero_jeremy-liem.webp",
+      "heroAlt": "A digital mixing desk glowing in a dark room",
+      "heroPosition": "50% 50%"
+    }
+  ]
+}

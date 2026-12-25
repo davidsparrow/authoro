@@ -1,0 +1,114 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Base from "../../layouts/Base.astro";
+import blog from "../../data/blog.json";
+
+const posts = [...blog.posts].sort((a, b) => b.published.localeCompare(a.published));
+const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const formatDate = (day: string) => dateFormat.format(new Date(`${day}T00:00:00Z`));
+---
+
+<Base
+  title="Field guides · Authoro"
+  description="Long reads from Authoro for people who make things: how to make, keep and release your work, with every claim sourced."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Blog</p>
+      <h1>Field guides</h1>
+      <p class="lede">
+        Long reads for people who make things: how to make, keep and release your work, and the paperwork that
+        goes with it. Every claim links to its source. Music comes first; other kinds of work follow.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap posts" aria-label="Posts">
+    {
+      posts.map((post) => (
+        <article class="post-card">
+          <a class="cover" href={`/blog/${post.slug}/`} tabindex="-1" aria-hidden="true">
+            <img
+              src={`/blog/${post.slug}/${post.hero}`}
+              alt=""
+              width="2400"
+              height="1350"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <div class="text">
+            <p class="eyebrow">Field guide · {post.kind}</p>
+            <h2>
+              <a href={`/blog/${post.slug}/`}>{post.title}</a>
+            </h2>
+            <p class="dek">{post.dek}</p>
+            <p class="meta">
+              <time datetime={post.published}>{formatDate(post.published)}</time> · {post.minutes}-minute read
+            </p>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .posts {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    padding-block: 1.5rem clamp(4rem, 9vw, 6rem);
+  }
+
+  .post-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3.5vw, 2.75rem);
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .cover img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .text h2 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1;
+    margin-bottom: 0.4em;
+  }
+
+  .text h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .text h2 a:hover {
+    color: var(--accent-bright);
+  }
+
+  .dek {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    line-height: 1.38;
+    color: var(--muted);
+  }
+
+  .meta {
+    font-size: 0.9rem;
+    color: var(--faint);
+    margin: 0;
+  }
+
+  @media (max-width: 52rem) {
+    .post-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

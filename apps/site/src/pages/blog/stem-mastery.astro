@@ -1,0 +1,786 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+import Base from "../../layouts/Base.astro";
+import { CONTACT_EMAIL } from "../../site";
+import "../../styles/blog.css";
+---
+
+<Base
+  title="Stem Mastery: rebuild a generated song part by part, with its stems as your guide · Authoro"
+  description="Stems split from AI music smear and ghost, because the song was never made as separate tracks. How to re-record it in your DAW part by part, and StemSkills, a free skill for the quicker road."
+  descriptionQuoted
+  image="/blog/stem-mastery/og.jpg"
+  overlayHeader
+>
+  <article class="post">
+<header class="band hero" id="top" data-slot="b0-hero">
+  <div class="bg"><img src="/blog/stem-mastery/b0-hero_jeremy-liem.webp" alt="A digital mixing desk glowing in a dark room" width="2400" height="1350" fetchpriority="high" decoding="async"></div>
+  <div class="pg"><div class="cap">
+    <p class="kicker">Field guide · December 2026</p>
+    <h1>Stem Mastery</h1>
+    <p class="dek">The generator handed you a sketch. Here’s how to play it into a record you can change, part by part.</p>
+    <p class="by">By Authoro · 25 Dec 2026 · 14-minute read · Tools as of 17 Dec 2026, Ultimate Vocal Remover as of 25 Dec</p>
+  </div></div>
+  <p class="credit">Photo: <a href="https://unsplash.com/photos/black-and-blue-audio-mixer-w28oPFsLJD4">Jeremy Liem</a> / Unsplash</p>
+</header>
+
+<div class="pg">
+  <nav class="toc" aria-label="Sections">
+    <a href="#smear"><span>0</span><div>Why stems smear<small>And the two roads out</small></div></a>
+    <a href="#prevent"><span>1</span><div>Prevent<small>Pick a sketch that will survive</small></div></a>
+    <a href="#separate"><span>2</span><div>Separate<small>Compare more than one</small></div></a>
+    <a href="#diagnose"><span>3</span><div>Diagnose<small>Give every stem a route</small></div></a>
+    <a href="#rebuild"><span>4</span><div>Rebuild<small>Mute the guide, part by part</small></div></a>
+    <a href="#stemskills"><span>»</span><div>The shortcut<small>StemSkills, free</small></div></a>
+    <a href="#paperwork"><span>✎</span><div>The paperwork<small>What to keep as you go</small></div></a>
+    <a href="#notes"><span>¶</span><div>Notes and sources<small>Credits and every link</small></div></a>
+  </nav>
+  <p class="hint">Numbers in brackets, like <a class="ref" href="#n0-1">0.1</a>, open the note and sources behind a line.</p>
+</div>
+
+
+<section class="sec" id="smear" data-side="left">
+  <div class="pg head">
+    <div class="t">
+      <p class="kicker">The problem</p>
+      <h2>There were never any tracks to pull apart</h2>
+      <p class="pl">The smear in a generated song’s stems isn’t the separator failing. It’s the separator being asked for something that was never recorded.</p>
+    </div>
+  </div>
+  <div class="pg body">
+    <div class="col-t">
+      <div class="blk o1">
+        <p class="drop">Solo the bass from a generated song and listen closely. The notes are there, but each one drags a wash behind it: a ghost of the kick drum, a shimmer where the cymbals were, a hollow, underwater edge.</p>
+        <p>A band’s recording starts life as separate tracks: a microphone on the kick, a cable from the bass, a singer in a booth. The mix blends them, but the tracks are still on the drive afterwards.</p>
+      </div>
+      <div class="blk o3">
+        <p>Most generators work the other way round. They produce the finished blend in one go, and their stems come afterwards: separated out of that blend or, in Suno’s newer approach, generated again one part at a time to match it. <a class="ref" href="#n0-1">0.1</a> Either way, there’s no bass track inside the song waiting to be found.</p>
+        <p>So a separator can’t unpick the mix. It estimates, from the blend, what a bass on its own might have sounded like. Where two instruments share the same frequencies, the estimate smears. Cleaning that up afterwards treats the symptom, not the cause.</p>
+        <p>That leaves two ways to get a song you can actually work on.</p>
+      </div>
+    </div>
+    <div class="col-a">
+      <div class="pull in w80 o2"><p>A separator doesn’t unmix a song. It makes an educated guess at what each part would have sounded like alone.</p></div>
+      <figure class="photo in w60 end o4" data-slot="i1-bass">
+        <img src="/blog/stem-mastery/i1-bass_jason-d.webp" alt="Bass guitar strings running up the neck, in low light" width="960" height="1200" loading="lazy" decoding="async">
+        <figcaption class="cap">Photo: <a href="https://unsplash.com/photos/IBvJJ8lcpD4">Jason D</a> / Unsplash</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="roads" data-side="left">
+  <div class="pg head">
+    <div class="t">
+      <p class="kicker">Two roads</p>
+      <h2>Convert it, or play it again</h2>
+      <p class="pl">Both end with parts you can edit. Only one ends with a performance.</p>
+    </div>
+  </div>
+  <div class="pg">
+    <div class="roads">
+      <div class="road">
+        <svg viewBox="0 0 340 46" aria-hidden="true"><line x1="6" y1="23" x2="318" y2="23" stroke="#5fd16f" stroke-width="2.5" stroke-linecap="round"/><path d="M308 13 L322 23 L308 33" fill="none" stroke="#5fd16f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="23" r="5" fill="#5fd16f"/></svg>
+        <p class="kicker">The quick road</p>
+        <h3>Convert the stems</h3>
+        <p class="what">Turn each stem into MIDI, then play the MIDI through instruments you choose.</p>
+        <dl>
+          <dt>You do</dt><dd>Transcribe each stem, fix the wrong notes, pick an instrument, render, compare with the stem, repeat.</dd>
+          <dt>It costs</dt><dd>An evening or two per song once you’re set up. Free tools are enough to start.</dd>
+          <dt>You keep</dt><dd>The notes, the timing, and roughly how hard each note was hit.</dd>
+          <dt>You lose</dt><dd><b>Everything that isn’t a note.</b> The scrape of a strum, a voice’s grain, the push and pull of a drummer, the character of a sound. MIDI flattens all of it. <a class="ref" href="#n0-2">0.2</a></dd>
+          <dt>Best for</dt><dd>Drums, bass and simple keyboard parts, or a fast first pass.</dd>
+        </dl>
+        <p class="go">StemSkills, our free skill, helps with this road. <a href="#stemskills">See the shortcut ↓</a></p>
+      </div>
+      <div class="road">
+        <svg viewBox="0 0 340 46" aria-hidden="true"><path d="M6 23 C46 -4 70 50 110 23 S170 -4 210 23 S270 50 318 23" fill="none" stroke="#5fd16f" stroke-width="2.5" stroke-linecap="round"/><path d="M308 13 L322 23 L308 33" fill="none" stroke="#5fd16f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="23" r="5" fill="#5fd16f"/></svg>
+        <p class="kicker">The long road</p>
+        <h3>Play it again</h3>
+        <p class="what">Re-record the song part by part, with the generated stems as your guide.</p>
+        <dl>
+          <dt>You do</dt><dd>Line the stems up in your DAW, then play or sing each part yourself and mute the stem it replaces.</dd>
+          <dt>It costs</dt><dd>Time, an instrument or a MIDI keyboard, and the skill to play the part, or a friend who has it.</dd>
+          <dt>You keep</dt><dd>The song as a starting point: its shape, its melody, its arrangement.</dd>
+          <dt>You lose</dt><dd>The generator’s sounds, unless you decide to keep one.</dd>
+          <dt>Best for</dt><dd><b>The parts that carry feel:</b> vocals, guitars, anything with breath or touch in it.</dd>
+        </dl>
+        <p class="go">The rest of this guide takes the long road.</p>
+      </div>
+    </div>
+    <p class="credit-line">The four steps that follow, Prevent, Separate, Diagnose and Rebuild, are the method of Jim Walker, set out on the YouTube channel <a href="https://www.youtube.com/@proaudio4musicians">@proaudio4musicians</a> in <a href="https://www.youtube.com/watch?v=eapLmVW_xvQ">a video</a> and <a href="https://drive.google.com/file/d/1LOlZLXc-6alvnZt7cgFyfbSIKzJnPmJj/view">a free guide to the separators</a>. <a class="ref" href="#n0-3">0.3</a> The account below is our own, with notes on every tool we name.</p>
+  </div>
+</section>
+
+
+<section class="step" id="prevent">
+  <header class="band" data-slot="b1-prevent">
+    <div class="bg pos1"><img src="/blog/stem-mastery/b1-prevent_anderson-schmig.webp" alt="An acoustic guitar leaning on a stage riser beside microphone stands, in a dark room" width="2400" height="1350" loading="lazy" decoding="async"></div>
+    <div class="pg"><div class="cap">
+      <span class="no" aria-hidden="true">01</span>
+      <p class="kicker">Step one · Prevent</p>
+      <h2>Choose a sketch that will survive</h2>
+      <p class="pl">Most stem trouble starts before any separator runs: in the prompt, and in which generation you decide to keep.</p>
+    </div></div>
+    <p class="credit">Photo: <a href="https://unsplash.com/photos/a-guitar-and-a-microphone-in-a-dark-room-HJ3gJdxyiYo">Anderson Schmig</a> / Unsplash</p>
+  </header>
+  <div class="sec pg body" data-side="right">
+    <div class="col-t">
+      <div class="blk o1">
+        <h3>Ask for less</h3>
+        <p>A vast arrangement, drenched in reverb and stacked with synths, can sound thrilling. It also separates terribly: every layer overlaps every other, and the separator has to guess where each one stops.</p>
+        <p>A dry, sparse arrangement is duller on first listen and far easier to take apart. Name a handful of instruments. Ask for a close, dry sound. Leave out the words that mean <em>more</em>: epic, lush, huge, wall of sound.</p>
+        <p>You lose nothing by it. Space and shine are easy to add in your own mix. Once they’re baked into the audio, you can’t get them out.</p>
+      </div>
+      <div class="blk o3">
+        <h3>The one-guitar test</h3>
+        <p>Before you spend an evening on stems, apply the channel’s test: imagine the song with one acoustic guitar and a voice. <a class="ref" href="#n1-1">1.1</a> Does the melody still carry it? Does the chorus still land?</p>
+        <p>If it does, there’s a song worth rebuilding. If it only works because of the production, the production is the thing you liked, and the long road replaces it anyway.</p>
+      </div>
+      <div class="blk o5">
+        <h3>Judge the writing, not the sheen</h3>
+        <p>Generators drift toward the familiar: safe chords, expected turns. Every so often there’s a melody or a lyric that’s worth the work. Listen for the shape of the tune, how the sections hand over to each other, and what the chords do. That’s what you’ll carry forward. Everything else you’re going to play again.</p>
+      </div>
+    </div>
+    <div class="col-a">
+      <div class="pull in w80 o2"><p>Pick the plain take. Reverb is easy to add in your own mix, and impossible to take out of someone else’s.</p></div>
+      <div class="panel in w70 end o4">
+        <p class="kicker">Before you generate</p>
+        <h3>A prompt that separates well</h3>
+        <ul>
+          <li><b>Few instruments,</b> named: voice, acoustic guitar, bass, a simple kit.</li>
+          <li><b>Dry and close,</b> with little reverb or delay.</li>
+          <li><b>Space between parts:</b> no doubled guitars, no pads under everything.</li>
+          <li><b>A clear lead</b> that you could sing or play yourself.</li>
+        </ul>
+        <p class="foot">Then keep the download you choose exactly as it came. The paperwork section says why.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="step" id="separate">
+  <header class="band" data-slot="b2-separate">
+    <div class="bg pos2"><img src="/blog/stem-mastery/b2-separate_veli-batuhan-aytac.webp" alt="Light split into colours inside a glass cube" width="2400" height="1350" loading="lazy" decoding="async"></div>
+    <div class="pg"><div class="cap">
+      <span class="no" aria-hidden="true">02</span>
+      <p class="kicker">Step two · Separate</p>
+      <h2>Try more than one separator</h2>
+      <p class="pl">No separator wins on every song, more stems aren’t better stems, and many of the brands share an engine.</p>
+    </div></div>
+    <p class="credit">Photo: <a href="https://unsplash.com/photos/glass-cube-with-blue-light-refraction-xYzaDa9vq_g">Veli Batuhan Aytaç</a> / Unsplash</p>
+  </header>
+  <div class="sec pg body" data-side="left">
+    <div class="col-t">
+      <div class="blk o1">
+        <h3>Start from an untouched copy</h3>
+        <p>Save what the generator gave you exactly as it came: the full mix, any stems it offers, and a note of the generator, your plan, the model version and the date. Then work on copies. Suno, for one, has begun adding Content Credentials to new downloads, and its terms forbid stripping its marks to hide where a song came from. <a class="ref" href="#n2-1">2.1</a> An untouched copy keeps all of that.</p>
+      </div>
+      <div class="blk o3">
+        <h3>More stems isn’t better</h3>
+        <p>Ask for twelve stems instead of four and you get twelve estimates, each with its own leaks. The harder you split, the more ways it can fail: a bass note’s attack turns up in the drum stem, the stereo picture smears, and parts that summed neatly stop lining up. <a class="ref" href="#n0-3">0.3</a></p>
+        <p>Ask for the fewest stems that cover what you plan to rebuild.</p>
+      </div>
+      <div class="blk o5">
+        <h3>Compare, then choose per part</h3>
+        <p>Run the same file through two or three separators and listen to the stem you care about most in each. Keep the best one for each part, even if that means mixing tools.</p>
+        <p>Ultimate Vocal Remover is free, open source and runs on your own computer, and it lets you switch between many separation models. Version 6 came out in December, for Windows first and a week later for Mac. <a class="ref" href="#n2-2">2.2</a> Several DAWs now have a separator built in that runs on your machine, among them Logic Pro, Ableton Live Suite and Fender Studio Pro. <a class="ref" href="#n2-3">2.3</a></p>
+      </div>
+      <div class="blk o7">
+        <h3>Many brands, a few engines</h3>
+        <p>The market is smaller than it looks. Demucs, the separator Meta released as open source, sits underneath a long list of free tools, StemRoller and Ultimate Vocal Remover among them. <a class="ref" href="#n2-4">2.4</a> Ableton’s separator runs on algorithms from <span data-quoted>Music AI</span>, the company behind the Moises app, and Moises also plugs into Fender Studio Pro. <a class="ref" href="#n2-5">2.5</a> Two subscriptions can buy you the same company’s separation twice.</p>
+        <p>The channel’s free guide maps which products share which engines, and it’s worth reading before you pay for another. <a class="ref" href="#n0-3">0.3</a></p>
+      </div>
+    </div>
+    <div class="col-a">
+      <div class="panel in w70 o2">
+        <p class="kicker">Before you pay for a separator</p>
+        <h3>Four questions</h3>
+        <ol>
+          <li><b>Which engine does it run?</b> Some makers say. If one doesn’t, ask before you pay.</li>
+          <li><b>Does it run on your computer, or upload your song?</b> An unreleased song on someone else’s server is a copy you don’t control.</li>
+          <li><b>Can you ask for fewer stems?</b> Four clean ones beat twelve smeared ones.</li>
+          <li><b>Can you try it on your own song first?</b> Demos are chosen to flatter.</li>
+        </ol>
+      </div>
+      <div class="pull in w80 end o4"><p>Twelve stems are twelve guesses. Ask for only the parts you mean to rebuild.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="step" id="diagnose">
+  <header class="band" data-slot="b3-diagnose">
+    <div class="bg pos3"><img src="/blog/stem-mastery/b3-diagnose_jason-leung.webp" alt="Black headphones on black cloth" width="2400" height="1601" loading="lazy" decoding="async"></div>
+    <div class="pg"><div class="cap">
+      <span class="no" aria-hidden="true">03</span>
+      <p class="kicker">Step three · Diagnose</p>
+      <h2>Ask how you’ll make each part again</h2>
+      <p class="pl">Solo each stem, and stop asking whether it sounds clean. Ask how you’re going to replace it.</p>
+    </div></div>
+    <p class="credit">Photo: <a href="https://unsplash.com/photos/black-headphones-on-black-textile-lGax_T-o4Sw">Jason Leung</a> / Unsplash</p>
+  </header>
+  <div class="sec pg body" data-side="right">
+    <div class="col-t">
+      <div class="blk o1">
+        <p>This is the step that decides how long the song will take. You’re not mixing yet, and you’re not judging the stems as audio. You’re planning a recording session, one part at a time.</p>
+        <p>Go through the stems one by one and give each a route. Write it down: the sheet becomes your plan for the rebuild, and later part of your record of it.</p>
+      </div>
+      <div class="blk o3">
+        <h3>Audio to MIDI, briefly</h3>
+        <p>Conversion tools find where notes start and what pitch they are. They’re reliable on note starts, decent on a single line, and weak on chords, note lengths and how hard each note was played. <a class="ref" href="#n3-1">3.1</a></p>
+        <p>Ableton Live converts drums, melodies and chords to MIDI. Logic Pro turns a single line into MIDI through Flex Pitch and a single drum into trigger notes with Drum Replacer, and Logic Pro 13 can first split a drum stem into kick, snare, hi-hat, toms and cymbals. Melodyne exports the notes it detects, in every edition but the cheapest. Spotify’s free Basic Pitch does it from the command line. <a class="ref" href="#n3-1">3.1</a></p>
+        <p>Treat the result as a draft to correct by ear, never as the part.</p>
+      </div>
+      <div class="blk o5">
+        <h3>Delete without guilt</h3>
+        <p>More stems means more rubbish to sort: files that are nearly silent, harmonics with no instrument behind them, two parts welded into one. Keep what the song needs and bin the rest.</p>
+        <p>One exception. If the generator stumbled on a sound you couldn’t have made, save a copy and label it. You may want it later, and you’ll want to remember where it came from.</p>
+      </div>
+    </div>
+    <div class="col-a">
+      <div class="paper in w90 o2">
+        <p class="kick">Triage sheet</p>
+        <h3>Every stem gets a route</h3>
+        <table class="sheet">
+          <thead><tr><th>Part</th><th>Usual route</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Vocal</td><td>A guide track</td><td>Separators handle voices fairly well, but you’ll sing it yourself or bring in a singer. Keep it muted as a map of melody and phrasing.</td></tr>
+            <tr><td>Drums</td><td>Convert to MIDI, then your own kit</td><td>Hits are short and distinct, so conversion gets most of the way. Fix fills and ghost notes by hand.</td></tr>
+            <tr><td>Bass</td><td>Convert or replay</td><td>One note at a time is the easy case for conversion. Check every octave.</td></tr>
+            <tr><td>Guitars, keys, synths</td><td>Play by ear</td><td>Rich, overlapping sound separates worst, and conversion stumbles on chords. Find the part on your instrument.</td></tr>
+            <tr><td>Pads, layers, leftovers</td><td>Usually delete</td><td>Often half-empty or two parts fused. If the song misses them, play something simpler.</td></tr>
+            <tr><td>A sound you love</td><td>Keep, and note it</td><td>Fine to keep. It stays generated, and your records should say so.<small>See Rebuild, and the paperwork.</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="photo in w60 o4" data-slot="i2-mic">
+        <img src="/blog/stem-mastery/i2-mic_leo-wieling.webp" alt="A condenser microphone and pop filter, in black and white" width="960" height="1200" loading="lazy" decoding="async">
+        <figcaption class="cap">Photo: <a href="https://unsplash.com/photos/grayscale-photo-of-condenser-microphone-beside-pop-filter-bG8U3kaZltE">Leo Wieling</a> / Unsplash</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+
+<section class="step" id="rebuild">
+  <header class="band" data-slot="b4-rebuild">
+    <div class="bg pos4"><img src="/blog/stem-mastery/b4-rebuild_laura-rivera.webp" alt="A drummer’s stick over a set of toms, in black and white" width="2400" height="1600" loading="lazy" decoding="async"></div>
+    <div class="pg"><div class="cap">
+      <span class="no" aria-hidden="true">04</span>
+      <p class="kicker">Step four · Rebuild</p>
+      <h2>Mute the guide, one part at a time</h2>
+      <p class="pl">Each time one of your parts is good enough, the generated stem it replaces goes quiet.</p>
+    </div></div>
+    <p class="credit">Photo: <a href="https://unsplash.com/photos/a-person-is-playing-drums-in-a-black-and-white-photo-YtZCf35EcZQ">Laura Rivera</a> / Unsplash</p>
+  </header>
+  <div class="sec pg body" data-side="left">
+    <div class="col-t">
+      <div class="blk o1">
+        <p>Put the generated stems on their own tracks, grouped and coloured so you can always tell them from yours. Record or program each new part on a track beside the stem it replaces. When yours works, mute the stem and hide it.</p>
+        <p>Don’t delete it. You’ll go back to it for timing, for a phrase you can’t quite hear, and for a last check before the mix. <a class="ref" href="#n4-3">4.3</a></p>
+        <p>Work in the order that makes the next part easier: drums and bass first, so everything else has a groove to sit in; then guitars and keys; the vocal last, sung over your own band.</p>
+      </div>
+      <div class="blk o3">
+        <h3>If you keep a generated sound</h3>
+        <p>Sometimes one generated element is the hook. Keeping it is a choice you’re allowed to make, as long as you make it knowingly. The channel’s tip for helping it sit with your recordings: fold it to mono, trim the harsh frequencies, and give it fresh space with your own delay, chorus or reverb. <a class="ref" href="#n4-3">4.3</a></p>
+        <p>Then write it down. That part of the recording is still generated, and your declarations should say so.</p>
+      </div>
+      <div class="blk o5">
+        <h3>Before you mix, check what’s left</h3>
+        <p>Mute every track you made and play the master. Whatever you still hear is generated audio in your song. Know what each piece is, and that you meant to keep it. <a class="ref" href="#n4-3">4.3</a></p>
+      </div>
+    </div>
+    <div class="col-a">
+      <div class="panel in w90 o2">
+        <p class="kicker">Ways in</p>
+        <h3>For the parts you can’t play yet</h3>
+        <ol class="ways">
+          <li><b>The instrument you have</b><span>A guitar, a bass, your voice. Simplify the part until you can play it. A simpler part you can play is better than a clever one you can’t.</span></li>
+          <li><b>A MIDI keyboard</b><span>Play the part in slowly, then speed up the tempo or fix the timing afterwards. A small controller covers bass lines and most melodies.</span></li>
+          <li><b>Converted MIDI, then your edits</b><span>For drums and bass, convert the stem, correct it by ear, and play it through your own sounds.</span></li>
+          <li><b>A local model, for one part</b><span>Open music models run on your own computer, and ACE-Step’s base model can generate a single instrument track to fit the rest of a song. <a class="ref" href="#n4-1">4.1</a> What it makes is generated too: log it and declare it like any other generated part.</span></li>
+          <li><b>An assistant inside your DAW</b><span>Community-built MCP servers let an assistant such as Claude create tracks, enter MIDI and run the transport in Ableton Live, REAPER or Logic Pro. None comes from the DAW’s maker, so read what each one can reach before you connect it. <a class="ref" href="#n4-2">4.2</a> Let it do the setup and the drudgery. You still play, and you still decide.</span></li>
+          <li><b>Another musician</b><span>Ask a friend or hire a session player for the part you can’t reach, and agree in writing who did what and what they’re owed.</span></li>
+        </ol>
+      </div>
+      <figure class="photo in w60 end o4" data-slot="i3-keys">
+        <img src="/blog/stem-mastery/i3-keys_coppa-cover.webp" alt="A keyboard lit blue in front of a synthesiser" width="960" height="1200" loading="lazy" decoding="async">
+        <figcaption class="cap">Photo: <a href="https://unsplash.com/photos/a-close-up-of-a-keyboard-and-a-sound-board-40Di2tjGmsU">Coppa Cover</a> / Unsplash</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="pg u-mtsec">
+    <figure class="diagram u-wide">
+      <p class="kicker u-mb14">How the session changes</p>
+<svg class="diagram-svg dg-wide" viewBox="-2 -2 1204 458" role="img" aria-labelledby="dg-t dg-d">
+<title id="dg-t">How the session changes as you rebuild</title>
+<desc id="dg-d">Three snapshots of the same session. Day one: seven generated stems playing. Halfway: your drums and bass recorded and the generated drums and bass muted; the pad stem deleted. Ready to mix: every part replaced by your own, the generated vocal kept muted as a guide, and one generated texture kept on purpose and declared.</desc>
+<defs><pattern id="dg-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#1b2320"/><rect width="3" height="8" fill="#34403a"/></pattern></defs>
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="380" height="452" rx="12" fill="#111513" stroke="#222a26"/>
+<text x="20" y="36" class="dg-h">Day one</text>
+<text x="20" y="60" class="dg-s">All generated stems, playing</text>
+<text x="20" y="118" class="dg-l">Vocal</text>
+<rect x="86" y="98" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="168" class="dg-l">Drums</text>
+<rect x="86" y="148" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="218" class="dg-l">Bass</text>
+<rect x="86" y="198" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="268" class="dg-l">Guitar</text>
+<rect x="86" y="248" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="318" class="dg-l">Keys</text>
+<rect x="86" y="298" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="368" class="dg-l">Pad</text>
+<rect x="86" y="348" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="418" class="dg-l">Texture</text>
+<rect x="86" y="398" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+</g>
+<g transform="translate(410,0)">
+<rect x="0" y="0" width="380" height="452" rx="12" fill="#111513" stroke="#222a26"/>
+<text x="20" y="36" class="dg-h">Halfway</text>
+<text x="20" y="60" class="dg-s">Drums and bass replaced</text>
+<text x="20" y="118" class="dg-l">Vocal</text>
+<rect x="86" y="98" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="168" class="dg-l">Drums</text>
+<rect x="86" y="148" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="166" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="218" class="dg-l">Bass</text>
+<rect x="86" y="198" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="216" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="268" class="dg-l">Guitar</text>
+<rect x="86" y="248" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="318" class="dg-l">Keys</text>
+<rect x="86" y="298" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="20" y="368" class="dg-l dg-gone">Pad</text>
+<line x1="18" y1="363" x2="44.599999999999994" y2="363" stroke="#6f7b75" stroke-width="1.5"/>
+<text x="86" y="368" class="dg-n">deleted</text>
+<text x="20" y="418" class="dg-l">Texture</text>
+<rect x="86" y="398" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+</g>
+<g transform="translate(820,0)">
+<rect x="0" y="0" width="380" height="452" rx="12" fill="#111513" stroke="#222a26"/>
+<text x="20" y="36" class="dg-h">Ready to mix</text>
+<text x="20" y="60" class="dg-s">One generated sound kept, and declared</text>
+<text x="20" y="118" class="dg-l">Vocal</text>
+<rect x="86" y="98" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<text x="360" y="109" class="dg-tag" text-anchor="end">guide · muted</text>
+<rect x="86" y="116" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="168" class="dg-l">Drums</text>
+<rect x="86" y="148" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="166" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="218" class="dg-l">Bass</text>
+<rect x="86" y="198" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="216" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="268" class="dg-l">Guitar</text>
+<rect x="86" y="248" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="266" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="318" class="dg-l">Keys</text>
+<rect x="86" y="298" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="316" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="368" class="dg-l dg-gone">Pad</text>
+<line x1="18" y1="363" x2="44.599999999999994" y2="363" stroke="#6f7b75" stroke-width="1.5"/>
+<text x="86" y="368" class="dg-n">deleted</text>
+<text x="20" y="418" class="dg-l">Texture</text>
+<rect x="86" y="398" width="280" height="14" rx="3" fill="url(#dg-hatch)" stroke="#4b5751"/>
+<text x="360" y="409" class="dg-tag dg-keep" text-anchor="end">kept · declared</text>
+</g>
+</svg>
+<svg class="diagram-svg dg-tall" viewBox="-2 -2 384 1408" role="img" aria-labelledby="dg-t2 dg-d2">
+<title id="dg-t2">How the session changes as you rebuild</title>
+<desc id="dg-d2">Three snapshots of the same session. Day one: seven generated stems playing. Halfway: your drums and bass recorded and the generated drums and bass muted; the pad stem deleted. Ready to mix: every part replaced by your own, the generated vocal kept muted as a guide, and one generated texture kept on purpose and declared.</desc>
+<defs><pattern id="dg-hatch2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#1b2320"/><rect width="3" height="8" fill="#34403a"/></pattern></defs>
+<g transform="translate(0,0)">
+<rect x="0" y="0" width="380" height="452" rx="12" fill="#111513" stroke="#222a26"/>
+<text x="20" y="36" class="dg-h">Day one</text>
+<text x="20" y="60" class="dg-s">All generated stems, playing</text>
+<text x="20" y="118" class="dg-l">Vocal</text>
+<rect x="86" y="98" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="168" class="dg-l">Drums</text>
+<rect x="86" y="148" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="218" class="dg-l">Bass</text>
+<rect x="86" y="198" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="268" class="dg-l">Guitar</text>
+<rect x="86" y="248" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="318" class="dg-l">Keys</text>
+<rect x="86" y="298" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="368" class="dg-l">Pad</text>
+<rect x="86" y="348" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="418" class="dg-l">Texture</text>
+<rect x="86" y="398" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+</g>
+<g transform="translate(0,476)">
+<rect x="0" y="0" width="380" height="452" rx="12" fill="#111513" stroke="#222a26"/>
+<text x="20" y="36" class="dg-h">Halfway</text>
+<text x="20" y="60" class="dg-s">Drums and bass replaced</text>
+<text x="20" y="118" class="dg-l">Vocal</text>
+<rect x="86" y="98" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="168" class="dg-l">Drums</text>
+<rect x="86" y="148" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="166" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="218" class="dg-l">Bass</text>
+<rect x="86" y="198" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="216" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="268" class="dg-l">Guitar</text>
+<rect x="86" y="248" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="318" class="dg-l">Keys</text>
+<rect x="86" y="298" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="20" y="368" class="dg-l dg-gone">Pad</text>
+<line x1="18" y1="363" x2="44.599999999999994" y2="363" stroke="#6f7b75" stroke-width="1.5"/>
+<text x="86" y="368" class="dg-n">deleted</text>
+<text x="20" y="418" class="dg-l">Texture</text>
+<rect x="86" y="398" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+</g>
+<g transform="translate(0,952)">
+<rect x="0" y="0" width="380" height="452" rx="12" fill="#111513" stroke="#222a26"/>
+<text x="20" y="36" class="dg-h">Ready to mix</text>
+<text x="20" y="60" class="dg-s">One generated sound kept, and declared</text>
+<text x="20" y="118" class="dg-l">Vocal</text>
+<rect x="86" y="98" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<text x="360" y="109" class="dg-tag" text-anchor="end">guide · muted</text>
+<rect x="86" y="116" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="168" class="dg-l">Drums</text>
+<rect x="86" y="148" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="166" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="218" class="dg-l">Bass</text>
+<rect x="86" y="198" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="216" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="268" class="dg-l">Guitar</text>
+<rect x="86" y="248" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="266" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="318" class="dg-l">Keys</text>
+<rect x="86" y="298" width="280" height="14" rx="3" fill="none" stroke="#4b5751" stroke-dasharray="4 4" opacity=".75"/>
+<rect x="86" y="316" width="280" height="14" rx="3" fill="#39b54a" stroke="#5fd16f"/>
+<text x="20" y="368" class="dg-l dg-gone">Pad</text>
+<line x1="18" y1="363" x2="44.599999999999994" y2="363" stroke="#6f7b75" stroke-width="1.5"/>
+<text x="86" y="368" class="dg-n">deleted</text>
+<text x="20" y="418" class="dg-l">Texture</text>
+<rect x="86" y="398" width="280" height="14" rx="3" fill="url(#dg-hatch2)" stroke="#4b5751"/>
+<text x="360" y="409" class="dg-tag dg-keep" text-anchor="end">kept · declared</text>
+</g>
+</svg>
+      <div class="legend" aria-hidden="true"><span><i class="lg-gen"></i>Generated stem, playing</span><span><i class="lg-mute"></i>Generated stem, muted (kept for reference)</span><span><i class="lg-you"></i>Your part</span></div>
+      <figcaption class="cap u-mw60">Three snapshots of one session. Nothing generated is deleted except what the song didn’t need. One generated texture stays on purpose, and is declared.</figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section class="step" id="stemskills">
+  <header class="band" data-slot="b5-stemskills">
+    <div class="bg pos5"><img src="/blog/stem-mastery/b5-stemskills_barbara-horn.webp" alt="Coals glowing in a forge, with sparks rising" width="2400" height="1973" loading="lazy" decoding="async"></div>
+    <div class="pg"><div class="cap">
+      <span class="no" aria-hidden="true">»</span>
+      <p class="kicker">The shortcut</p>
+      <h2>StemSkills, for the quick road</h2>
+      <p class="pl">A free skill that does the repeatable parts of converting stems, and keeps a log as it goes.</p>
+    </div></div>
+    <p class="credit">Photo: <a href="https://unsplash.com/photos/glowing-hot-coals-with-sparks-flying-upwards-wbdf6jb2dbI">Barbara Horn</a> / Unsplash</p>
+  </header>
+  <div class="sec pg body" data-side="left">
+    <div class="col-t">
+      <div class="blk o1">
+        <p>Not every part deserves the long road. For a drum pattern or a bass line, converting the stem and rendering it through a better instrument can be the right call, and it’s the kind of patient, repetitive work an assistant is good at.</p>
+        <p>StemSkills is an agent skill: a folder of instructions, reference notes and four small Python scripts that Claude Code, or another agent that reads the open Agent Skills format, follows when you ask it to work on stems. <a class="ref" href="#n5-1">5.1</a> It does the repeatable work, shows its measurements, and stops at the decisions that need your ears.</p>
+      </div>
+      <div class="blk o3">
+        <h3>It mixes with the long road</h3>
+        <p>StemSkills sorts every stem into keep, clean or rebuild, and expects a mix of all three. Convert the drums with it, play the guitar yourself, and sing over a guide it has muted for you. The log records which was which.</p>
+      </div>
+    </div>
+    <div class="col-a">
+      <div class="tool in w90 o2">
+        <div class="top">
+          <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 13v6M11 8v16M16 11v10M21 5v22M26 12v8" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></span>
+          <div><h3>StemSkills</h3><p>An agent skill · Apache-2.0 · First version</p></div>
+        </div>
+        <div class="cols">
+          <div>
+            <h4>What it does</h4>
+            <ul>
+              <li>Sets up a song folder, keeps the downloads untouched, and takes a fingerprint of every file.</li>
+              <li>Helps you give each stem a route: keep, clean or rebuild.</li>
+              <li>Turns stems into MIDI and tidies it, without snapping the performance to a grid.</li>
+              <li>Shortlists instruments you already own, renders each, and measures them against the stem.</li>
+              <li>Sets up a session for your own vocal over a muted guide that never reaches an export.</li>
+              <li>Logs who did what, with which tool, and walks you through a release checklist.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>What it doesn’t</h4>
+            <ul>
+              <li>Play for you. MIDI loses the feel that the long road keeps.</li>
+              <li>Decide how much of a song came from a generator, or make a converted recording yours in any legal sense. <a class="ref" href="#n5-2">5.2</a></li>
+              <li>Help disguise generated audio. Its own rights notes refuse that, and point to honest declarations instead. <a class="ref" href="#n5-2">5.2</a></li>
+              <li>Come with instruments, a DAW or a transcriber. It works with the ones you have, and lists free ones to start with.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="status"><b>First version.</b> Its scripts have been run on test audio. It hasn’t yet been run end to end on a real song, and the outside tools it names haven’t been tested with it. Treat your first song as the test, and tell us what breaks. <a class="ref" href="#n5-1">5.1</a></p>
+        <div class="get">
+          <a class="btn" href="/downloads/stemskills.zip" download>Download StemSkills (zip)</a>
+          <small>Free · Apache-2.0 · <a href="https://github.com/davidsparrow/authoro/tree/main/skills/stemskills">Source on GitHub</a></small>
+        </div>
+      </div>
+      <div class="in w70 o4">
+        <p class="kicker u-mb10">Install, for Claude Code</p>
+        <pre class="install">unzip stemskills.zip -d ~/.claude/skills/
+pip install numpy soundfile mido</pre>
+        <p class="ps u-mt10">Then ask: “Convert my stems to MIDI.” Other agents that read the Agent Skills format take the same folder in their own skills directory. <a class="ref" href="#n5-1">5.1</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="step" id="paperwork">
+  <header class="band" data-slot="b6-close">
+    <div class="bg"><img src="/blog/stem-mastery/b6-close_rohit-choudhari.webp" alt="An X-ray image of a cassette tape, glowing blue" width="2400" height="1350" loading="lazy" decoding="async"></div>
+    <div class="pg"><div class="cap">
+      <span class="no" aria-hidden="true">✎</span>
+      <p class="kicker">Keep the paperwork</p>
+      <h2>Write it down while you still remember</h2>
+      <p class="pl">A rebuild changes what’s in the audio. It doesn’t change where the song came from.</p>
+    </div></div>
+    <p class="credit">Photo: <a href="https://unsplash.com/photos/x-ray-of-a-vintage-cassette-tape-on-black-background-3DgGu77GwEs">Rohit Choudhari</a> / Unsplash</p>
+  </header>
+  <div class="sec pg body" data-side="right">
+    <div class="col-t">
+      <div class="blk o1">
+        <p>By the time you mix, the session tells a story: what came from the generator, what you replaced, who played what, and when. In six months you won’t remember it. Distributors, stores and collecting societies increasingly ask, and they ask about the song and the recording separately. <a class="ref" href="#n6-1">6.1</a></p>
+      </div>
+      <div class="blk o3">
+        <h3>What a rebuild changes, and what it doesn’t</h3>
+        <p>Re-recording replaces generated audio with your own performances, and that’s worth recording in detail. It doesn’t change where the melody, the lyrics or the arrangement came from. If a generator wrote them, it still did, however the new recording sounds.</p>
+        <p>So declare each part from what happened, not from what the final audio sounds like. In the US, the Copyright Office’s position is that generated material isn’t protected on its own and should be disclosed in an application. <a class="ref" href="#n6-2">6.2</a> Our next field guide, <em>Return to Sender</em>, covers how distributors ask.</p>
+      </div>
+      <div class="blk o5">
+        <div class="cta">
+          <h3>Where Authoro fits</h3>
+          <p>Our free Works Tracker keeps this in one file on your own computer: each version of the song, fingerprints of your files, the people and their splits, where each version was made or sent, and what you said about how each part was made, marked <q>Author supplied</q>. An Authoro Kit downloads a song’s whole record as one zip. Nothing leaves your machine. <a class="ref" href="#n6-3">6.3</a></p>
+          <a class="btn" href="/works-tracker/">Get the Works Tracker</a>
+          <p class="ps u-mt14">A public Authoro record, now in development, will show your files’ fingerprints and who said what about them, never the files themselves.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-a">
+      <div class="paper checklist in w80 o2">
+        <p class="kick">Session log</p>
+        <h3>What to keep as you go</h3>
+        <ol>
+          <li><span>The download, untouched: the full mix and any stems, exactly as they came.</span></li>
+          <li><span>The generator, your plan, the model version and the date.<small>And the receipt for the plan.</small></span></li>
+          <li><span>Your prompt, and anything you wrote before generating: lyrics, a melody, a voice memo.</span></li>
+          <li><span>The triage sheet: each stem, its route, and why.</span></li>
+          <li><span>The session file at each milestone, not only the last.</span></li>
+          <li><span>A track sheet: each part, who played or programmed it, on what, and when.</span></li>
+          <li><span>Which generated sounds are still in the mix, and why you kept them.</span></li>
+          <li><span>Agreements and splits with anyone who played or sang.</span></li>
+          <li><span>The final master, with its fingerprint.</span></li>
+        </ol>
+        <p class="foot">StemSkills keeps most of this in its song folder. The Works Tracker keeps it with the rest of your work.</p>
+      </div>
+      <div class="pull in w70 end o4"><p>Sounding played and being declared are different things. Distributors ask about the second.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sec" id="notes" data-side="left">
+  <div class="pg head">
+    <div class="t">
+      <p class="kicker">Notes and sources</p>
+      <h2>Credits, notes and every link</h2>
+    </div>
+  </div>
+  <div class="pg">
+    <p class="notes-intro">Each section has a group of notes here, in the same order. Tools change often, so every note says what we read and when. Notes marked <span class="flag">secondary</span> rest on a source other than the maker.</p>
+    <p class="notes-aside ps">Nothing here is legal advice. Spotted something out of date? Write to <a href="mailto:hello@authoro.net">hello@authoro.net</a>.</p>
+    <div class="credits">
+      <span class="k">The method</span>
+      <p><b>Prevent, Separate, Diagnose, Rebuild</b> is the four-step method of Jim Walker, from the YouTube channel <a href="https://www.youtube.com/@proaudio4musicians">@proaudio4musicians</a>: the video <a href="https://www.youtube.com/watch?v=eapLmVW_xvQ"><q>The Real Way to "Fix" AI Audio Stems</q></a> (18 June 2026) and its free companion guide, <a href="https://drive.google.com/file/d/1LOlZLXc-6alvnZt7cgFyfbSIKzJnPmJj/view"><q>AI Stem Splitting: The Engine Guide</q></a> (June 2026). The one-guitar test and the tip for keeping a generated sound are Jim Walker’s too. We wrote this post ourselves, and any mistakes in it are ours.</p>
+      <span class="k">Photos</span>
+      <p>From Unsplash, credited below and under each picture.</p>
+    </div>
+  </div>
+
+  
+  <div class="pg ap" id="ap-0">
+    <div class="ap-h"><h3>0 · Why stems smear, and two roads</h3><a href="#smear">Back to the start ↑</a></div>
+    <div class="ap-notes">
+      <div class="note" id="n0-1">
+        <h4><span>0.1</span>How generators make stems</h4>
+        <p>Suno’s first stems feature, in July 2024, worked <q>by separating a finished song rather than separating during the creation phase</q>. Udio’s, that same week, split <q>fully-mixed Udio tracks into four separate stems</q>. In June 2026 Suno changed approach: <q>Instead of cutting your song apart, Suno listens to it and regenerates each stem from scratch using our latest model.</q> Its Auto Split now gives up to 12 stems.</p>
+        <p>None of these companies says outright how its model builds a song. A 2025 research paper puts the general case: <q>most music generation models generate a mixture of stems</q>.</p>
+        <p class="src">Sources: <a href="http://web.archive.org/web/20250208191256/https://help.suno.com/en/articles/2425985">Suno Help, 2024</a> (archived copy; the page has since been removed) · <a href="https://www.udio.com/blog/introducing-v1-5">Udio blog</a> · <a href="https://suno.com/blog/stem-separation-updates">Suno blog, June 2026</a> · <a href="https://help.suno.com/en/articles/13925185">Suno Help, splitting stems</a> · <a href="https://arxiv.org/abs/2501.01757">MusicGen-Stem, arXiv</a></p>
+      </div>
+      <div class="note" id="n0-2">
+        <h4><span>0.2</span>What converting to MIDI keeps</h4>
+        <p>From a stem, a transcriber reliably finds where notes start, and pitch is usually good on a single line. Note lengths are approximate, and how hard each note was played can only be estimated relative to the others. Tone, breath and the instrument’s character aren’t in MIDI at all. That’s from StemSkills’s own transcription notes. Basic Pitch, a common free transcriber, adds pitch bends and <q>works best on one instrument at a time</q>.</p>
+        <p class="src">Sources: <a href="https://github.com/davidsparrow/authoro/blob/main/skills/stemskills/references/transcription.md">StemSkills, transcription notes</a> · <a href="https://github.com/spotify/basic-pitch">Basic Pitch</a></p>
+      </div>
+      <div class="note" id="n0-3">
+        <h4><span>0.3</span>The method, the video and the guide</h4>
+        <p>Jim Walker’s channel @proaudio4musicians published <q>The Real Way to "Fix" AI Audio Stems</q> on 18 June 2026. It runs eight minutes, with a chapter for each step: Prevent at 1:08, Separate at 3:10, Diagnose at 5:00 and Rebuild at 6:45. The description links the free guide, a 10-page PDF on Google Drive that asks for no sign-up. The channel’s About page links to jimwalkermusic.com, the site of Jim Walker, a producer and audio engineer; the video and the guide themselves give only the channel name.</p>
+        <p>The points in Separate about stem counts and comparing separators, and the routes in Diagnose, follow those chapters. The panels, the triage sheet and the prompt list are ours. The guide sorts separation products by the engine underneath; we give its point in our own words and checked the engine claims we repeat (2.4, 2.5) with the makers.</p>
+        <p class="src">Sources: <a href="https://www.youtube.com/watch?v=eapLmVW_xvQ">the video</a> · <a href="https://www.youtube.com/@proaudio4musicians">the channel</a> · <a href="https://drive.google.com/file/d/1LOlZLXc-6alvnZt7cgFyfbSIKzJnPmJj/view">the guide</a> · <a href="https://jimwalkermusic.com/">jimwalkermusic.com</a></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="pg ap" id="ap-1">
+    <div class="ap-h"><h3>1 · Prevent</h3><a href="#prevent">Back to step 1 ↑</a></div>
+    <div class="ap-notes">
+      <div class="note" id="n1-1">
+        <h4><span>1.1</span>Where this step comes from</h4>
+        <p>Asking for a dry, sparse arrangement, and testing the song against one guitar and a voice, come from the video’s Prevent chapter. The prompt list is ours. No generator publishes how prompt wording affects separation, so treat it as practical advice, not a measured result.</p>
+        <p class="src">Source: <a href="https://www.youtube.com/watch?v=eapLmVW_xvQ&amp;t=68s">the video, from 1:08</a></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="pg ap" id="ap-2">
+    <div class="ap-h"><h3>2 · Separate</h3><a href="#separate">Back to step 2 ↑</a></div>
+    <div class="ap-notes">
+      <div class="note" id="n2-1">
+        <h4><span>2.1</span>Suno’s marks and Content Credentials</h4>
+        <p>Suno says it is <q>starting to roll out</q> metadata on new downloads <q>identifying it as AI-generated content made with Suno</q>, using C2PA, an open standard for Content Credentials. Its terms (effective 3 September 2026) say you may not <q>remove, alter, obscure or circumvent any fingerprint, watermark or metadata Suno appends to an Output</q> to conceal or misrepresent where it came from. A copy you never touched keeps all of that intact.</p>
+        <p class="src">Sources: <a href="https://suno.com/suno-credentials">Suno, content credentials</a> · <a href="https://suno.com/terms">Suno Terms</a></p>
+      </div>
+      <div class="note" id="n2-2">
+        <h4><span>2.2</span>Ultimate Vocal Remover</h4>
+        <p>UVR is MIT-licensed, free, and <q>runs entirely on your own computer</q>. Version 6, <q>a complete rewrite of UVR5</q>, came out for Windows on 11 December 2026, and for Mac with 6.0.3 on 18 December: Apple Silicon Macs need macOS Ventura 13.4 or newer, Intel Macs Monterey 12 or newer. 5.6 is still available. Version 6 runs <q>BS-Roformer, Mel-Band Roformer, SCNet, Bandit, Apollo and more, next to MDX-Net, VR and Demucs</q>. The MIT licence covers UVR’s own code; each model keeps its own licence.</p>
+        <p class="src">Sources: <a href="https://github.com/Anjok07/ultimatevocalremovergui">UVR on GitHub</a> · <a href="https://github.com/Anjok07/ultimatevocalremovergui/releases">releases</a></p>
+      </div>
+      <div class="note" id="n2-3">
+        <h4><span>2.3</span>Separators inside DAWs</h4>
+        <p><b>Logic Pro.</b> Stem Splitter arrived in Logic Pro 11 (May 2024) and works on the device. Version 11.2 added guitar and piano, and Logic Pro 13 (release notes of 8 December 2026) can split drums into <q>Kick, Snare, Hi-Hat, Toms, Cymbals, and Other stems</q>. It needs an M1 or later Mac.</p>
+        <p><b>Ableton Live.</b> Live Suite 12.3 (25 November 2025) added Stem Separation that <q>runs locally</q>, in four stems: vocals, drums, bass and others. Ableton says Live 13 is due in early 2027.</p>
+        <p><b>Fender Studio Pro.</b> Version 8.1 improved its built-in separation, <q>keeping all processing local</q>, and 8.2 added guitar and piano. <span class="flag">secondary</span> Fender’s own pages refused automated reading, so this comes from Sound On Sound.</p>
+        <p class="src">Sources: <a href="https://www.apple.com/newsroom/2024/05/logic-pro-takes-music-making-to-the-next-level-with-new-ai-features/">Apple Newsroom</a> · Apple Support, <a href="https://support.apple.com/en-us/126835">Logic Pro 11.2</a> and <a href="https://support.apple.com/en-us/109503">Logic Pro 13</a> · <a href="https://support.apple.com/guide/logicpro/extract-vocal-instrumental-stems-stem-lgcp61bae908/mac">Logic Pro User Guide</a> · <a href="https://www.ableton.com/en/release-notes/live-12/">Ableton release notes</a> · <a href="https://www.ableton.com/en/live/">Ableton Live</a> · Sound On Sound, <a href="https://www.soundonsound.com/news/fender-studio-pro-81-arrives">8.1</a> and <a href="https://www.soundonsound.com/news/fender-studio-pro-82-now-available">8.2</a></p>
+      </div>
+      <div class="note" id="n2-4">
+        <h4><span>2.4</span>Demucs, and the tools built on it</h4>
+        <p>Demucs came out of Meta (its licence reads <q>Copyright (c) Meta Platforms, Inc. and affiliates</q>) under the MIT licence, and its hybrid model works on both the waveform and the spectrogram. Meta’s repository was archived on 1 January 2025 and says it <q>is not maintained anymore</q>. The version now kept up is its author’s own fork, which calls itself <q>the officially maintained Demucs</q> and notes that the licence of the trained weights <q>is not clear</q>.</p>
+        <p>StemRoller, a free, open-source desktop app, says it <q>uses Facebook’s state-of-the-art Demucs algorithm</q>. UVR includes Demucs among its models (2.2), and the web service MVSEP lists Demucs models on its free tier.</p>
+        <p class="src">Sources: <a href="https://github.com/facebookresearch/demucs">Demucs (Meta)</a> · <a href="https://github.com/adefossez/demucs">the maintained fork</a> · <a href="https://github.com/stemrollerapp/stemroller">StemRoller</a> · <a href="https://mvsep.com/en">MVSEP</a></p>
+      </div>
+      <div class="note" id="n2-5">
+        <h4><span>2.5</span>Ableton, <span data-quoted>Music AI</span> and Moises</h4>
+        <p>Ableton: <q>Stem Separation is powered by algorithms from Music AI, the creators of Moises.</q> Moises’ newsroom: <q>Ableton Live 12.3 now powers its stem separation with Moises technology.</q> Since Fender Studio Pro 8.1, Moises also plugs into that DAW as a cloud feature, with <q>10 audio separations per month</q> free.</p>
+        <p>Other separators name only their own engines, or none: <span data-quoted>LALAL.AI</span> describes its own, and iZotope RX, Steinberg SpectraLayers and Hit’n’Mix RipX don’t name an outside one.</p>
+        <p class="src">Sources: <a href="https://www.ableton.com/en/stem-separation-in-ableton-live/">Ableton</a> · <a href="https://moises.ai/newsroom/company-milestones/2025-year-in-review/">Moises newsroom</a> · <a href="https://www.moises.ai/products/integrations/fender-studio-pro/">Moises and Fender Studio Pro</a> · <a data-quoted href="https://www.lalal.ai/">LALAL.AI</a> · <a href="https://www.izotope.com/en/products/rx.html">iZotope RX</a> · <a href="https://download.steinberg.net/downloads_software/SpectraLayers_13/help/Pro/_unmix_song.html">SpectraLayers 13 help</a> · <a href="https://hitnmix.com/ripx-daw/">RipX DAW</a></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="pg ap" id="ap-3">
+    <div class="ap-h"><h3>3 · Diagnose</h3><a href="#diagnose">Back to step 3 ↑</a></div>
+    <div class="ap-notes">
+      <div class="note" id="n3-1">
+        <h4><span>3.1</span>Audio to MIDI</h4>
+        <p><b>Ableton Live.</b> Convert Harmony handles <q>polyphonic audio</q> such as guitar or piano, Convert Melody <q>monophonic audio</q>, and Convert Drums tries to <q>identify kick, snare and hihat sounds</q>. The manual advises working with isolated instruments, since other instruments’ notes get detected too.</p>
+        <p><b>Logic Pro.</b> <q>Create MIDI Track from Flex Pitch Data</q> works best on single lines. Drum Replacer needs a track with <q>a recording of a single drum</q> and makes MIDI trigger notes from its hits. Splitting a kit first (2.3) and then replacing each drum is our suggestion, not Apple’s.</p>
+        <p><b>Melodyne 5.</b> MIDI export is in the assistant, editor and studio editions, not essential (except inside Pro Tools, where every algorithm is available). Detecting chords needs editor or studio.</p>
+        <p><b>Basic Pitch.</b> Apache-2.0, polyphonic, with pitch bends: <code>basic-pitch &lt;output folder&gt; &lt;audio file&gt;</code>. It lists Python 3.7 to 3.11, and only 3.10 on M1 Macs.</p>
+        <p class="src">Sources: <a href="https://www.ableton.com/en/manual/converting-audio-to-midi/">Ableton manual</a> · Logic Pro User Guide, <a href="https://support.apple.com/guide/logicpro/create-midi-from-audio-recordings-lgcpe2fd1b83/mac">MIDI from audio</a> and <a href="https://support.apple.com/guide/logicpro/replace-or-double-drum-sounds-lgcpc6df7141/mac">Drum Replacer</a> · <a href="https://www.celemony.com/en/melodyne/melodyne-5-editions">Melodyne editions</a> · <a href="https://helpcenter.celemony.com/M5/doc/melodyneEssential5/en/M5tour_ExportMIDI_ProTools?env=proTools">Melodyne in Pro Tools</a> · <a href="https://github.com/spotify/basic-pitch">Basic Pitch</a></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="pg ap" id="ap-4">
+    <div class="ap-h"><h3>4 · Rebuild</h3><a href="#rebuild">Back to step 4 ↑</a></div>
+    <div class="ap-notes">
+      <div class="note" id="n4-1">
+        <h4><span>4.1</span>ACE-Step</h4>
+        <p>ACE-Step 1.5 is <q>co-led by ACE Studio and StepFun</q> and licensed under MIT. It <q>runs locally with less than 4GB of VRAM</q>, and on Apple silicon through MLX. Its base model has a task called Lego: <q>Generate a specific instrument track in context of existing audio.</q> The faster tuned models leave it out. Another task, Repaint, regenerates a stretch of time rather than one part.</p>
+        <p class="src">Sources: <a href="https://github.com/ace-step/ACE-Step-1.5">ACE-Step 1.5</a> · <a href="https://github.com/ace-step/ACE-Step-1.5/blob/main/docs/en/INFERENCE.md">its task reference</a></p>
+      </div>
+      <div class="note" id="n4-2">
+        <h4><span>4.2</span>DAWs and MCP</h4>
+        <p><b>Ableton Live:</b> ableton-mcp creates tracks, loads instruments and can <q>create and edit MIDI clips with notes</q>. It says <q>This is a third-party integration and not made by Ableton</q>, and its anonymous telemetry is on by default. <b>REAPER:</b> reaper-mcp covers tracks, MIDI, effects, mixing and rendering through REAPER’s scripting interface. <b>Logic Pro:</b> logic-pro-mcp works through five macOS control channels, AppleScript and Accessibility among them, and says some region MIDI data isn’t exposed.</p>
+        <p>None of these comes from the DAW’s maker. Apple has added MCP to Keynote, Pages, Numbers and Xcode, not to Logic Pro, and Logic Pro 13 has its own assistant instead, in beta, with an Apple Creator Studio subscription. In REAPER’s own changelog, “MCP” means its Mixer Control Panel.</p>
+        <p class="src">Sources: <a href="https://github.com/ahujasid/ableton-mcp">ableton-mcp</a> · <a href="https://github.com/bonfire-systems/reaper-mcp">reaper-mcp</a> · <a href="https://github.com/koltyj/logic-pro-mcp">logic-pro-mcp</a> · <a href="https://www.apple.com/newsroom/2026/10/apple-creator-studio-adds-powerful-new-ai-features-and-even-more-creative-tools/">Apple Newsroom, October 2026</a> · <a href="https://support.apple.com/guide/logicpro/use-the-intelligent-assistant-lgcpd2878f53/mac">Logic Pro User Guide</a> · <a href="https://www.reaper.fm/whatsnew.txt">REAPER changelog</a></p>
+      </div>
+      <div class="note" id="n4-3">
+        <h4><span>4.3</span>Where the Rebuild advice comes from</h4>
+        <p>Muting the generated stems one by one as your parts replace them, and the tip for helping a kept generated sound sit in the mix, come from the video’s Rebuild chapter. The order of work and the final check are ours; the check is the one StemSkills runs before an export.</p>
+        <p class="src">Sources: <a href="https://www.youtube.com/watch?v=eapLmVW_xvQ&amp;t=405s">the video, from 6:45</a> · <a href="https://github.com/davidsparrow/authoro/blob/main/skills/stemskills/SKILL.md">StemSkills, SKILL.md</a></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="pg ap" id="ap-5">
+    <div class="ap-h"><h3>5 · The shortcut</h3><a href="#stemskills">Back to StemSkills ↑</a></div>
+    <div class="ap-notes">
+      <div class="note" id="n5-1">
+        <h4><span>5.1</span>StemSkills, and where skills live</h4>
+        <p>StemSkills is in Authoro’s public repository under the Apache-2.0 licence: a SKILL.md, eight reference files, four Python scripts and a list of clean-up tools. Its README says: <q>First version. The bundled scripts have been run on test audio. The facts about outside tools were checked against their makers’ pages on 17 December 2026. The outside tools the skill refers to have not been tested with it yet, and the skill has not been run end to end on a real song.</q> It was called StemSmith until 17 December 2026; another music tool uses that name.</p>
+        <p>Claude Code reads personal skills from <code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md</code>. The open Agent Skills format, which Anthropic started, lists dozens of other agents that read the same folders, each from its own skills directory.</p>
+        <p class="src">Sources: <a href="https://github.com/davidsparrow/authoro/tree/main/skills/stemskills">StemSkills</a> · <a href="https://code.claude.com/docs/en/skills">Claude Code docs</a> · <a href="https://agentskills.io/">Agent Skills</a></p>
+      </div>
+      <div class="note" id="n5-2">
+        <h4><span>5.2</span>Its rights notes</h4>
+        <p>From StemSkills’s rights reference: <q>Transcribing a generated stem and re-rendering it through a different instrument produces a new recording. It does not make the person the author of notes, melody or arrangement that a generative tool produced.</q> And: <q>If the person’s aim is to make generated audio pass as something else, that is not something to help with; the honest route is the declarations above.</q></p>
+        <p class="src">Source: <a href="https://github.com/davidsparrow/authoro/blob/main/skills/stemskills/references/rights.md">StemSkills, rights.md</a></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="pg ap" id="ap-6">
+    <div class="ap-h"><h3>6 · The paperwork</h3><a href="#paperwork">Back to the paperwork ↑</a></div>
+    <div class="ap-notes">
+      <div class="note" id="n6-1">
+        <h4><span>6.1</span>How distributors ask</h4>
+        <p>DistroKid’s upload form asks whether any of a track was generated, with separate options for the lyrics, the music, all of the audio and part of the audio. <span class="flag">secondary</span> DistroKid’s help pages refuse automated reading, so this comes from a guide that links them. Our field guide Return to Sender covers the other distributors and stores, with its own sources.</p>
+        <p class="src">Sources: <a href="https://jackrighteous.com/en-us/blogs/ai-music-distribution-guide/distrokid-upload-form-ai-music-paper-trail">Jack Righteous</a> · <a data-quoted href="https://support.distrokid.com/hc/en-us/articles/50784709021971-How-to-Fill-Out-AI-Credits">DistroKid Help</a> (not readable by us)</p>
+      </div>
+      <div class="note" id="n6-2">
+        <h4><span>6.2</span>The US Copyright Office</h4>
+        <p>The Office’s registration guidance of March 2023: <q>copyright can protect only material that is the product of human creativity</q>, and generated material <q>is not protected by copyright and must be disclaimed in a registration application</q>. Applicants <q>have a duty to disclose the inclusion of AI-generated content</q>, and content <q>more than de minimis should be explicitly excluded from the application</q>. Its January 2025 report on copyrightability sits on the same page. Other countries differ.</p>
+        <p class="src">Sources: <a href="https://www.copyright.gov/ai/ai_policy_guidance.pdf">registration guidance, 2023</a> · <a href="https://www.copyright.gov/ai/">copyright.gov/ai</a></p>
+      </div>
+      <div class="note" id="n6-3">
+        <h4><span>6.3</span>The Works Tracker</h4>
+        <p>From its page: <q>One file that keeps a record of your work: the versions, the people, the splits, the files and the paperwork. Songs are the first kind of work it keeps, and other kinds follow. No account, no upload, and nothing sent anywhere.</q> It keeps <q>Stamps that show, part by part, what you said about how the song was made. Marked Author supplied.</q> An Authoro Kit <q>downloads everything about a song and its versions as one zip</q>. The public record is, in the About page’s words, <q>in development</q>.</p>
+        <p class="src">Sources: <a href="/works-tracker/">Works Tracker</a> · <a href="/about/">About Authoro</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg ap" id="ap-photos">
+    <div class="ap-h"><h3>Photo credits</h3><a href="#top">Back to the top ↑</a></div>
+    <ul class="photo-credits">
+      <li>Opening: <a href="https://unsplash.com/photos/black-and-blue-audio-mixer-w28oPFsLJD4">Jeremy Liem</a> / Unsplash</li>
+      <li>Bass strings, opening: <a href="https://unsplash.com/photos/IBvJJ8lcpD4">Jason D</a> / Unsplash</li>
+      <li>Step 1, Prevent: <a href="https://unsplash.com/photos/a-guitar-and-a-microphone-in-a-dark-room-HJ3gJdxyiYo">Anderson Schmig</a> / Unsplash</li>
+      <li>Step 2, Separate: <a href="https://unsplash.com/photos/glass-cube-with-blue-light-refraction-xYzaDa9vq_g">Veli Batuhan Aytaç</a> / Unsplash</li>
+      <li>Step 3, Diagnose: <a href="https://unsplash.com/photos/black-headphones-on-black-textile-lGax_T-o4Sw">Jason Leung</a> / Unsplash</li>
+      <li>Microphone, step 3: <a href="https://unsplash.com/photos/grayscale-photo-of-condenser-microphone-beside-pop-filter-bG8U3kaZltE">Leo Wieling</a> / Unsplash</li>
+      <li>Step 4, Rebuild: <a href="https://unsplash.com/photos/a-person-is-playing-drums-in-a-black-and-white-photo-YtZCf35EcZQ">Laura Rivera</a> / Unsplash</li>
+      <li>Keyboard, step 4: <a href="https://unsplash.com/photos/a-close-up-of-a-keyboard-and-a-sound-board-40Di2tjGmsU">Coppa Cover</a> / Unsplash</li>
+      <li>The shortcut: <a href="https://unsplash.com/photos/glowing-hot-coals-with-sparks-flying-upwards-wbdf6jb2dbI">Barbara Horn</a> / Unsplash</li>
+      <li>The paperwork: <a href="https://unsplash.com/photos/x-ray-of-a-vintage-cassette-tape-on-black-background-3DgGu77GwEs">Rohit Choudhari</a> / Unsplash</li>
+    </ul>
+  </div>
+
+  <div class="pg ap" id="ap-method">
+    <div class="ap-h"><h3>How we put this together</h3></div>
+    <p class="method">The method is Jim Walker’s, from @proaudio4musicians, credited above. We wrote our own account of it and checked every tool we name on its maker’s own pages on 17 December 2026. On 25 December we rechecked every link, Ultimate Vocal Remover (now on Mac), Ableton Live 13 (still due in early 2027) and Fender Studio Pro. Where a maker says nothing and we relied on someone else, the note says so.</p>
+    <p class="method">We describe what each tool does and what each company says, and who said it. We don’t judge how any song was made. A rebuilt recording and its records support what you declare; they don’t decide it.</p>
+  </div>
+</section>
+  </article>
+
+  <Fragment slot="footer-note">
+    <p>Not legal advice. Spotted something out of date? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+  </Fragment>
+</Base>

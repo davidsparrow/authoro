@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Renders the site's link-preview image (apps/site/public/og.png, 1200×630)
-// with Playwright, from the seal and the site's own fonts.
+// with Playwright, from the seal and the site's own fonts, and one for each
+// field guide (apps/site/public/blog/<slug>/og.jpg) from its opening photo,
+// title and dek in apps/site/src/data/blog.json.
 //
-// Usage: node scripts/render-og.mjs
+// Usage: node scripts/render-og.mjs          (the site's image and every post's)
+//        node scripts/render-og.mjs posts    (the posts' only)
 
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -51,8 +54,45 @@ p { font-style: italic; font-size: 30px; line-height: 1.3; color: #a3aea8; margi
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-await page.setContent(html);
-await page.evaluate(() => document.fonts.ready);
-await page.screenshot({ path: out, type: "png" });
+if (process.argv[2] !== "posts") {
+  await page.setContent(html);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: out, type: "png" });
+  console.log(`render-og: wrote ${out.slice(root.length + 1)}`);
+}
+
+const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const { posts } = JSON.parse(readFileSync(join(site, "src/data/blog.json"), "utf8"));
+for (const post of posts) {
+  const folder = join(site, "public/blog", post.slug);
+  const photo = readFileSync(join(folder, post.hero)).toString("base64");
+  await page.setContent(`<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: Newsreader; font-weight: 500; src: url(data:font/woff2;base64,${font("@fontsource/newsreader", "newsreader-latin-500-normal.woff2")}) format("woff2"); }
+@font-face { font-family: Newsreader; font-weight: 500; font-style: italic; src: url(data:font/woff2;base64,${font("@fontsource/newsreader", "newsreader-latin-500-italic.woff2")}) format("woff2"); }
+@font-face { font-family: Lato; font-weight: 600; src: url(data:font/woff2;base64,${lato}) format("woff2"); }
+html, body { margin: 0; width: 1200px; height: 630px; }
+body { position: relative; overflow: hidden; background: #0a0c0b; color: #eef2ef; font-family: Newsreader, serif; }
+img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: ${post.heroPosition}; }
+.shade { position: absolute; inset: 0; background:
+  linear-gradient(180deg, rgba(10,12,11,0) 30%, rgba(10,12,11,.88) 100%),
+  linear-gradient(90deg, rgba(10,12,11,.8) 0%, rgba(10,12,11,.3) 55%, rgba(10,12,11,0) 80%); }
+.text { position: absolute; left: 72px; right: 300px; bottom: 64px; }
+.brand { font-family: Lato, sans-serif; font-weight: 600; font-size: 20px; letter-spacing: .16em; text-transform: uppercase; color: #5fd16f; margin: 0 0 14px; }
+h1 { font-weight: 500; font-size: 104px; line-height: .9; letter-spacing: -0.035em; margin: 0 0 22px; }
+p { font-style: italic; font-size: 31px; line-height: 1.3; margin: 0; max-width: 760px; }
+</style></head><body>
+<img src="data:image/webp;base64,${photo}" alt="">
+<div class="shade"></div>
+<div class="text">
+  <div class="brand">Authoro · Field guide</div>
+  <h1>${escape(post.title)}</h1>
+  <p>${escape(post.dek)}</p>
+</div>
+</body></html>`);
+  await page.evaluate(() => document.fonts.ready);
+  const target = join(folder, "og.jpg");
+  await page.screenshot({ path: target, type: "jpeg", quality: 82 });
+  console.log(`render-og: wrote ${target.slice(root.length + 1)}`);
+}
 await browser.close();
-console.log(`render-og: wrote ${out.slice(root.length + 1)}`);
