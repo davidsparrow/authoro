@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import {
   addPerson,
   choose,
+  m4a,
   mp4,
   next,
   openTracker,
@@ -299,6 +300,62 @@ test("links: where a song and its files came from, with a way back", async ({ pa
     'Added "Published on Bandcamp" to "Paper Lanterns"',
   );
   await expect(page.getByTestId("history")).toContainText('Added "Recorded with Voice Memos"');
+  expect(outside).toEqual([]);
+});
+
+test("a recording's own date, offered and never added for you; the two guides", async ({
+  page,
+}, testInfo) => {
+  const outside = await openTracker(page, testInfo);
+  await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
+  await songwriterSong(page);
+  const tabs = page.getByRole("navigation", { name: "Song sections" });
+
+  await tabs.getByRole("link", { name: "Materials" }).click();
+  // The interview's voice memo is a plain WAV with no date inside: nothing is offered.
+  await expect(page.getByTestId("material")).toHaveCount(1);
+  await expect(page.getByTestId("file-date")).toHaveCount(0);
+  const guide = page.getByTestId("keep-guide");
+  await expect(guide.getByText("The first recordings, as files.", { exact: false })).toBeHidden();
+  await guide.getByText("What to keep for each song").click();
+  await expect(guide.getByText("The first recordings, as files.", { exact: false })).toBeVisible();
+
+  await page.locator('input[name="attributeLabel"]').fill("First take");
+  await page.locator('select[name="attributeType"]').selectOption("audio");
+  await page
+    .locator('input[name="attributeFile"]')
+    .setInputFiles({ name: "first take.m4a", mimeType: "audio/mp4", buffer: m4a("2023-07-18T09:30:00Z") });
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const material = page.getByTestId("material").filter({ hasText: "First take" });
+  const offer = material.getByTestId("file-date");
+  await expect(offer).toContainText("as its recording date");
+  await expect(offer).toContainText("2023");
+  await expect(material.getByTestId("source")).toHaveCount(0);
+
+  await offer.getByRole("button", { name: "Note this date" }).click();
+  await expect(material.locator('select[name="sourceAction"]')).toHaveValue("recorded");
+  await expect(material.locator('input[name="sourceDate"]')).toHaveValue("2023-07-18");
+  await expect(material.locator('input[name="sourceNote"]')).toHaveValue("Date from the file's own details");
+  await material.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(material.locator(".source-form .error-text")).toBeVisible();
+  await material.getByLabel("Recorded on or with").fill("Phone recorder app");
+  await material.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(material.getByTestId("source")).toContainText("Recorded with Phone recorder app");
+  await expect(material.getByTestId("source")).toContainText("Date from the file's own details");
+  await expect(material.getByText("Author supplied")).toBeVisible();
+  await expect(offer).toHaveCount(0);
+
+  await material.getByRole("button", { name: "+ Where it came from" }).click();
+  await material.locator('select[name="sourceAction"]').selectOption("registered");
+  await expect(material.getByText("They're separate works")).toBeVisible();
+  await material.locator('select[name="sourceAction"]').selectOption("published");
+  await expect(material.getByText("stream it, download it, or remix it")).toBeVisible();
+  await material.getByRole("button", { name: "Cancel" }).click();
+
+  await tabs.getByRole("link", { name: "Outside documents" }).click();
+  const sign = page.getByTestId("sign-guide");
+  await sign.getByText("Before you sign").click();
+  await expect(sign.getByText("Is it exclusive?", { exact: false })).toBeVisible();
   expect(outside).toEqual([]);
 });
 

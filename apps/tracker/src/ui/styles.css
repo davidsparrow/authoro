@@ -713,6 +713,41 @@ dialog::backdrop {
   background: var(--surface-2);
 }
 
+/* The recording date a file carries, offered as a source. */
+.file-date {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+}
+
+.file-date p {
+  margin: 0 0 8px;
+}
+
+/* Short guides, folded away until opened. */
+.guide {
+  margin: 12px 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.guide summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.guide ul,
+.guide ol {
+  margin: 10px 0;
+  padding-left: 1.3em;
+}
+
+.guide li + li {
+  margin-top: 4px;
+}
+
 @media print {
   @page {
     margin: 14mm;

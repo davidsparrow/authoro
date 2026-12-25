@@ -1032,6 +1032,63 @@ const ACCEPT: Record<AttributeType, string | undefined> = {
   file: undefined,
 };
 
+/** A short list of what's worth keeping for each song, folded away until opened. */
+function KeepGuide() {
+  return (
+    <details class="guide" data-testid="keep-guide">
+      <summary>What to keep for each song</summary>
+      <ul>
+        <li>
+          The first recordings, as files. Screenshot their dates on the device, then copy them without
+          re-exporting.
+        </li>
+        <li>Lyric drafts and notes, with their dates.</li>
+        <li>If you used a generator: your plan and its receipts, and the date of each download.</li>
+        <li>The downloads as they came, and the stems you used.</li>
+        <li>Your session file at each milestone, not only the last.</li>
+        <li>Registrations: the number, the date, and whether each covers the song, the recording or both.</li>
+        <li>
+          Where each version was published, and what listeners could do there: stream, download or remix.
+        </li>
+        <li>Agreements and split sheets, signed.</li>
+      </ul>
+      <p class="small muted">
+        Every file you add here is fingerprinted on this device. Registrations and agreements go under Outside
+        documents, and where a version was published under Links.
+      </p>
+    </details>
+  );
+}
+
+/** Questions worth answering before an agreement is signed, folded away until opened. */
+function SignGuide() {
+  return (
+    <details class="guide" data-testid="sign-guide">
+      <summary>Before you sign</summary>
+      <p class="small muted">
+        For a distributor, a sync agency, a publisher or an administrator. Get the answers in writing.
+      </p>
+      <ol>
+        <li>Is it exclusive? For which uses, which territories and how long?</li>
+        <li>Does it cover the song, the recording, or both? Does it take publishing administration?</li>
+        <li>Do you keep ownership, or does it take your masters or your copyright?</li>
+        <li>What's the fee or commission, and does it continue after you leave?</li>
+        <li>Does it accept music made with a generator? What must you declare, and how?</li>
+        <li>What do you promise about ownership, and who pays if a claim comes in?</li>
+        <li>
+          Who registers the recording with Content ID or similar systems, and how are false matches handled?
+        </li>
+        <li>How do you leave, and what happens to releases and placements already out?</li>
+        <li>Which records does it need from you?</li>
+        <li>Has everyone on the song agreed, in writing?</li>
+      </ol>
+      <p class="small muted">
+        Keep the answers with the agreement. This isn't legal advice: for a large deal, ask a lawyer.
+      </p>
+    </details>
+  );
+}
+
 function Materials({ song }: { song: Song }) {
   const { store } = useStore();
   const action = useAction();
@@ -1048,6 +1105,7 @@ function Materials({ song }: { song: Song }) {
         Anything else you want to keep with this song: notes, voice memos, artwork, video. Files stay in this
         browser.
       </p>
+      <KeepGuide />
       {attributes.length === 0 && <p class="muted">Nothing here yet.</p>}
       {attributes.map((attribute) => {
         const media = store.media(attribute.mediaId);
@@ -1073,6 +1131,7 @@ function Materials({ song }: { song: Song }) {
               target={{ store: "attributes", id: attribute.id }}
               sources={attribute.sources}
               about={attribute.label}
+              media={media}
             />
           </div>
         );
@@ -1162,6 +1221,7 @@ function Documents({ song }: { song: Song }) {
         publishing and label agreements. Each one is labelled <Supplied />: the tracker keeps your copy, it
         doesn't confirm it with the company.
       </p>
+      <SignGuide />
       {documents.length === 0 && <p class="muted">No documents yet.</p>}
       {documents.map((document) => {
         const media = store.media(document.mediaId);
