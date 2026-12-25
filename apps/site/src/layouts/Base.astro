@@ -8,12 +8,20 @@ import { SITE_URL } from "../site";
 interface Props {
   title: string;
   description: string;
-  /** The header floats over the first frame (the home page). */
+  /** The header floats over the first frame (the home page, the field guides). */
   overlayHeader?: boolean;
+  /** The link-preview picture, 1200 × 630, as a path on the site. */
+  image?: string;
+  /**
+   * The description quotes a platform's term, such as "AI music", which Authoro's own sentences don't use.
+   * Marks both description tags `data-quoted`, so the wording check reads the term as a quotation.
+   */
+  descriptionQuoted?: boolean;
 }
-const { title, description, overlayHeader = false } = Astro.props;
+const { title, description, overlayHeader = false, image: imagePath = "/og.png", descriptionQuoted = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
-const image = new URL("/og.png", SITE_URL).href;
+const image = new URL(imagePath, SITE_URL).href;
+const quoted = descriptionQuoted ? { "data-quoted": "" } : {};
 ---
 
 <!doctype html>
@@ -22,7 +30,7 @@ const image = new URL("/og.png", SITE_URL).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={description} {...quoted} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0a0c0b" />
@@ -30,7 +38,7 @@ const image = new URL("/og.png", SITE_URL).href;
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Authoro" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={description} {...quoted} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />

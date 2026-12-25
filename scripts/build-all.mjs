@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Builds everything in order: the Works Tracker, then the site with the tracker
-// copied in at /app/ (with its manifest and icons, see host-tracker.mjs), then the
-// size, link and wording checks. The site's dist folder is what GitHub Pages serves.
+// copied in at /app/ (with its manifest and icons, see host-tracker.mjs) and the
+// skills zipped into /downloads/ (see zip-skill.mjs), then the size, link and
+// wording checks. The site's dist folder is what GitHub Pages serves.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,6 +24,9 @@ if (existsSync(join(root, "apps/tracker/package.json"))) {
   copyHostedFiles(join(root, "apps/tracker/hosted"), appDir);
   writeFileSync(join(appDir, "index.html"), hostTracker(readFileSync(trackerHtml, "utf8")));
 }
+
+// The skills the site offers as downloads, rebuilt every time so each matches the repository.
+for (const skill of ["stemskills"]) run("node", ["scripts/zip-skill.mjs", skill]);
 
 run("pnpm", ["--filter", "@authoro/site", "build"]);
 run("node", ["scripts/check-links.mjs"]);

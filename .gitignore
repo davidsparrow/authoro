@@ -23,6 +23,7 @@ scripts/.demo/
 npm-debug.log*
 .pnpm-debug.log*
 apps/site/public/app/
+apps/site/public/downloads/
 
 # python
 __pycache__/

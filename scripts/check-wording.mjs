@@ -9,7 +9,10 @@
 // Allowed AI phrases come from two places: every string literal in
 // packages/core/src/evidence.ts that mentions AI, and the phrases listed in
 // scripts/wording-allowlist.json. A match is allowed only when it sits inside
-// one of those phrases.
+// one of those phrases, or inside a quotation: a <q> element, or an element
+// marked data-quoted (a platform's own term, a product name or a title). A
+// quotation is exempt from the AI rule only: verdict words are still caught
+// inside it, so a quote can't carry "certified" or "human-written" past the check.
 //
 // Usage: node scripts/check-wording.mjs [file-or-folder ...]
 // With no arguments it scans apps/tracker/dist and apps/site/dist.
@@ -65,6 +68,60 @@ function excerpt(text, index, length) {
   return text.slice(start, end).replace(/\s+/g, " ");
 }
 
+const VOID_ELEMENTS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
+
+/**
+ * The parts of an HTML text that quote someone else: each <q>…</q>, and each
+ * element with a data-quoted attribute, from its start tag to its matching end
+ * tag (just the tag, for an element that has no end tag, such as <meta>).
+ */
+export function quotedRegions(text) {
+  const regions = [];
+  const starts = /<([a-zA-Z][\w-]*)\b([^>]*)>/g;
+  for (const match of text.matchAll(starts)) {
+    const name = match[1].toLowerCase();
+    const attributes = match[2];
+    const isQ = name === "q";
+    const isMarked = /\sdata-quoted(?=[\s=/>]|$)/.test(attributes);
+    if (!isQ && !isMarked) continue;
+    const start = match.index;
+    const tagEnd = start + match[0].length;
+    if (VOID_ELEMENTS.has(name) || attributes.trimEnd().endsWith("/")) {
+      regions.push([start, tagEnd]);
+      continue;
+    }
+    // Walk forward to the matching end tag, counting nested elements of the same name.
+    const tags = new RegExp(`<(/?)${name}\\b[^>]*>`, "gi");
+    tags.lastIndex = tagEnd;
+    let depth = 1;
+    // An element that is never closed exempts only its start tag: a broken page fails the check, not passes it.
+    let end = tagEnd;
+    for (let tag = tags.exec(text); tag; tag = tags.exec(text)) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) {
+        end = tag.index + tag[0].length;
+        break;
+      }
+    }
+    regions.push([start, end]);
+  }
+  return regions;
+}
+
 export function findProblems(text, aiPhrases) {
   const problems = [];
   for (const { pattern, why } of BANNED) {
@@ -72,7 +129,7 @@ export function findProblems(text, aiPhrases) {
       problems.push({ index: match.index, word: match[0], why, length: match[0].length });
     }
   }
-  const covered = [];
+  const covered = quotedRegions(text);
   for (const phrase of aiPhrases) {
     let from = 0;
     for (;;) {

@@ -15,6 +15,7 @@ const here = Astro.url.pathname;
 const links = [
   { href: "/works-tracker/", label: "Works Tracker" },
   { href: "/resources/", label: "Resources" },
+  { href: "/blog/", label: "Blog" },
   { href: "/cloud/", label: "Authoro-Cloud" },
   { href: "/contact/", label: "Contact" },
 ];
@@ -56,6 +57,14 @@ const links = [
 </header>
 
 <script>
+  // On phones the links scroll sideways: start with the current page's link in view.
+  const links = document.querySelector<HTMLElement>("[data-site-header] .links");
+  const current = links?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (links && current && links.scrollWidth > links.clientWidth) {
+    const offset = current.getBoundingClientRect().left - links.getBoundingClientRect().left;
+    links.scrollLeft += offset - (links.clientWidth - current.offsetWidth) / 2;
+  }
+
   // The home page's header is clear over the first frame and takes its
   // background once the page scrolls. Without JavaScript it keeps one.
   const header = document.querySelector<HTMLElement>("[data-site-header].overlay");
@@ -278,23 +287,30 @@ const links = [
     }
   }
 
+  /* Phones: the links scroll sideways in their row instead of squeezing, with a
+     fade at the right edge to show there's more. Tab and a swipe reach them all. */
   @media (max-width: 30rem) {
+    .links {
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent);
+      mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent);
+    }
+
+    .links::-webkit-scrollbar {
+      display: none;
+    }
+
     .links ul {
       gap: 0;
-      justify-content: space-between;
+      justify-content: flex-start;
+      padding-inline-end: 1.75rem;
     }
 
     .links a {
-      padding-inline: 0.5rem;
+      padding-inline: 0.55rem;
       font-size: 0.9rem;
-    }
-  }
-
-  @media (max-width: 23rem) {
-    .links a {
-      padding-inline: 0.3rem;
-      font-size: 0.78rem;
-      letter-spacing: 0;
     }
   }
 
