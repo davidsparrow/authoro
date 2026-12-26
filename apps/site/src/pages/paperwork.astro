@@ -314,7 +314,7 @@ for (const step of steps) counts[step.area] += 1;
     margin: 1.75rem auto;
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
   }
   .work {
     border: 1px solid var(--line);
@@ -412,7 +412,7 @@ for (const step of steps) counts[step.area] += 1;
   .steps {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
     margin-top: 1.5rem;
   }
   .step {
