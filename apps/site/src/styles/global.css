@@ -35,18 +35,22 @@
   --accent: #39b54a;
   --accent-bright: #5fd16f;
   --accent-ink: #04170a;
+  /* Add Work and the web version's button: the one thing to press. */
+  --orange: #f28c28;
+  --orange-hover: #d9731a;
+  --orange-ink: #1f0e00;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans: "Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* The sticky header's height: one row on wide screens, two below 52rem. */
+  /* The sticky header's height: one row, with the page links in its menu. */
   --header-h: 4.5rem;
   --page: min(72rem, 100% - 2.5rem);
   --prose: min(40rem, 100% - 2.5rem);
   --radius: 12px;
 }
 
-@media (max-width: 52rem) {
+@media (max-width: 30rem) {
   :root {
-    --header-h: 6.25rem;
+    --header-h: 4rem;
   }
 }
 
@@ -261,6 +265,17 @@ code {
 .button.primary:hover {
   background: var(--accent-bright);
   border-color: var(--accent-bright);
+}
+
+.button.orange {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--orange-ink);
+}
+
+.button.orange:hover {
+  background: var(--orange-hover);
+  border-color: var(--orange-hover);
 }
 
 .button svg {

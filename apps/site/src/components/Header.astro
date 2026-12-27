@@ -1,9 +1,11 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// The site header stays at the top of the window on every page. Wide screens
-// get one row: the name, the page links, then GitHub and Login at the far
-// right. Below 52rem the page links drop to a second row of their own.
-import { REPO_URL } from "../site";
+// The site header stays at the top of the window on every page: the name on
+// the left, then Add Work, GitHub, Login and the menu button on the right. The
+// page links live in the menu, a panel that slides in from the right. It's a
+// popover, so it opens without JavaScript, and Escape or a click outside closes
+// it. Browsers without popovers still have every link in the footer.
+import { REPO_URL, TRACKER_APP_PATH } from "../site";
 import Seal from "./Seal.astro";
 
 interface Props {
@@ -28,21 +30,9 @@ const links = [
       <Seal size={28} />
       <span class="brand-name">Authoro</span>
     </a>
-    <nav class="links" aria-label="Main">
-      <ul>
-        {
-          links.map((link) => (
-            <li>
-              <a href={link.href} aria-current={here.startsWith(link.href) ? "page" : undefined}>
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
     <div class="ends">
-      <a class="github" href={REPO_URL} aria-label="Authoro on GitHub" title="Authoro on GitHub">
+      <a class="add-work" href={`${TRACKER_APP_PATH}#/new`} data-add-work>Add Work</a>
+      <a class="round github" href={REPO_URL} aria-label="Authoro on GitHub" title="Authoro on GitHub">
         <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
           <path
             d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
@@ -53,19 +43,43 @@ const links = [
         <a href="/cloud/#early-access" aria-describedby="login-tip">Login</a>
         <span class="login-tip" id="login-tip" role="tooltip">Early Access Request</span>
       </span>
+      <button class="round menu-button" type="button" popovertarget="site-menu" aria-label="Menu" data-menu-button>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          ></path>
+        </svg>
+      </button>
     </div>
   </div>
+  <nav class="menu" id="site-menu" popover aria-label="Main" data-menu>
+    <button
+      class="round menu-close"
+      type="button"
+      popovertarget="site-menu"
+      popovertargetaction="hide"
+      aria-label="Close the menu"
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+        ></path>
+      </svg>
+    </button>
+    <ul>
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} aria-current={here.startsWith(link.href) ? "page" : undefined}>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+      <li class="narrow-only"><a href={REPO_URL}>GitHub</a></li>
+    </ul>
+  </nav>
 </header>
 
 <script>
-  // On phones the links scroll sideways: start with the current page's link in view.
-  const links = document.querySelector<HTMLElement>("[data-site-header] .links");
-  const current = links?.querySelector<HTMLElement>('[aria-current="page"]');
-  if (links && current && links.scrollWidth > links.clientWidth) {
-    const offset = current.getBoundingClientRect().left - links.getBoundingClientRect().left;
-    links.scrollLeft += offset - (links.clientWidth - current.offsetWidth) / 2;
-  }
-
   // The home page's header is clear over the first frame and takes its
   // background once the page scrolls. Without JavaScript it keeps one.
   const header = document.querySelector<HTMLElement>("[data-site-header].overlay");
@@ -109,13 +123,15 @@ const links = [
   }
 
   .bar {
+    /* Every control on the right is this tall, so their shapes line up. */
+    --control: 2.3rem;
     display: flex;
     align-items: center;
     gap: 1rem;
     height: var(--header-h);
   }
 
-  /* The name, 30% larger than before, its letters centred on the seal. */
+  /* The name, its letters centred on the seal. */
   .brand {
     display: inline-flex;
     align-items: center;
@@ -135,57 +151,55 @@ const links = [
     translate: 0 0.13em;
   }
 
-  .links {
-    margin-left: auto;
-  }
-
-  .links ul {
-    display: flex;
-    gap: 0.2rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .links a {
-    display: block;
-    padding: 0.45rem 0.8rem;
-    border-radius: 999px;
-    color: var(--muted);
-    text-decoration: none;
-    font-family: var(--sans);
-    font-size: 0.98rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
-
-  .links a:hover {
-    color: var(--text);
-    background: rgb(255 255 255 / 0.06);
-  }
-
-  .links a[aria-current="page"] {
-    color: var(--accent-bright);
-    background: rgb(95 209 111 / 0.1);
-  }
-
   .ends {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    margin-left: auto;
   }
 
-  .github {
+  /* Add Work and Login share a shape: a pill as tall as the round buttons,
+     with the word in the middle. */
+  .add-work,
+  .login a {
+    display: inline-flex;
+    align-items: center;
+    height: var(--control);
+    padding: 0 1rem;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .add-work {
+    background: var(--orange);
+    color: var(--orange-ink);
+    transition: background-color 0.15s;
+  }
+
+  .add-work:hover {
+    background: var(--orange-hover);
+  }
+
+  .round {
     display: grid;
     place-items: center;
-    width: 2.3rem;
-    height: 2.3rem;
+    width: var(--control);
+    height: var(--control);
+    padding: 0;
+    border: 0;
     border-radius: 50%;
+    background: none;
     color: var(--muted);
+    cursor: pointer;
   }
 
-  .github:hover {
+  .round:hover {
     color: var(--text);
     background: rgb(255 255 255 / 0.06);
   }
@@ -195,17 +209,8 @@ const links = [
   }
 
   .login a {
-    display: block;
-    padding: 0.4rem 1rem;
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
     color: var(--text);
-    text-decoration: none;
-    font-family: var(--sans);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
     transition:
       border-color 0.15s,
       color 0.15s;
@@ -257,68 +262,140 @@ const links = [
     translate: 0 0;
   }
 
-  /* Two rows: the name with GitHub and Login, then the page links. */
-  @media (max-width: 52rem) {
-    .bar {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      grid-template-rows: 3.6rem 1fr;
-      grid-template-areas:
-        "brand . ends"
-        "links links links";
-      gap: 0;
-    }
+  /* The menu: a dark panel from the right, with the page links down its left. */
+  .menu {
+    --control: 2.3rem;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(20rem, 86vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 1rem 1.25rem 2rem;
+    overflow-y: auto;
+    border: 0;
+    border-left: 1px solid var(--line);
+    background: #0d100e;
+    color: var(--text);
+    box-shadow: -24px 0 48px rgb(0 0 0 / 0.45);
+    translate: 100% 0;
+    transition:
+      translate 0.25s ease,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
 
-    .brand {
-      grid-area: brand;
-    }
+  .menu:popover-open {
+    translate: 0 0;
+  }
 
-    .ends {
-      grid-area: ends;
-    }
-
-    .links {
-      grid-area: links;
-      margin: 0;
-      align-self: center;
-    }
-
-    .links ul {
-      justify-content: center;
+  @starting-style {
+    .menu:popover-open {
+      translate: 100% 0;
     }
   }
 
-  /* Phones: the links scroll sideways in their row instead of squeezing, with a
-     fade at the right edge to show there's more. Tab and a swipe reach them all. */
+  .menu::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color 0.25s,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+  }
+
+  .menu:popover-open::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  @starting-style {
+    .menu:popover-open::backdrop {
+      background: rgb(0 0 0 / 0);
+    }
+  }
+
+  .menu-close {
+    margin: 0 0 1.25rem auto;
+  }
+
+  .menu ul {
+    display: grid;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .menu a {
+    display: inline-block;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .menu a:hover {
+    color: var(--text);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .menu a[aria-current="page"] {
+    color: var(--accent-bright);
+    background: rgb(95 209 111 / 0.1);
+  }
+
+  .narrow-only {
+    display: none;
+  }
+
+  /* Browsers without popovers keep the panel hidden: the footer has every link. */
+  @supports not selector(:popover-open) {
+    .menu,
+    .menu-button {
+      display: none;
+    }
+  }
+
+  /* Phones: a smaller name, and GitHub moves into the menu to make room. */
   @media (max-width: 30rem) {
-    .links {
-      min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent);
-      mask-image: linear-gradient(90deg, #000 calc(100% - 1.75rem), transparent);
+    .bar {
+      gap: 0.5rem;
     }
 
-    .links::-webkit-scrollbar {
+    .brand {
+      gap: 0.45rem;
+      font-size: 1.45rem;
+    }
+
+    .ends {
+      gap: 0.3rem;
+    }
+
+    .add-work,
+    .login a {
+      padding: 0 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .ends .github {
       display: none;
     }
 
-    .links ul {
-      gap: 0;
-      justify-content: flex-start;
-      padding-inline-end: 1.75rem;
-    }
-
-    .links a {
-      padding-inline: 0.55rem;
-      font-size: 0.9rem;
+    .narrow-only {
+      display: list-item;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .site-header,
+    .add-work,
     .login a,
-    .login-tip {
+    .login-tip,
+    .menu,
+    .menu::backdrop {
       transition: none;
     }
   }
