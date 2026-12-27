@@ -30,7 +30,9 @@ import {
 } from "../model/schema";
 import { columnStatus, describeColumn, formatShare, parseShare, splitEqually } from "../model/shares";
 import { navigate, useAction, useStore } from "./app-state";
+import { CoffeeStrip } from "./CoffeeStrip";
 import { Checks, Choices, FilePicker, Fingerprint, PersonPicker, TextArea, TextField } from "./components";
+import { coffeePhase } from "./progress";
 
 type PersonRef = { key: string; personId?: string; newName?: string };
 type Attached = { key: string; label: string; file: PreparedFile };
@@ -905,6 +907,17 @@ export function Interview() {
 
   const step = steps[Math.min(index, steps.length - 1)]!;
   const last = index >= steps.length - 1 && draft.lens !== null;
+  // The longest path this part can take (shares included), or a songwriter's
+  // while a representative has yet to pick the part: the coffee strip spreads
+  // its phases over it.
+  const planned =
+    (representative ? 3 : 1) +
+    (draft.lens === "producer"
+      ? producerSteps()
+      : draft.lens === "performer"
+        ? performerSteps()
+        : songwriterSteps()
+    ).length;
 
   async function finish() {
     // Records created together get timestamps a millisecond apart, so they keep their order.
@@ -1120,11 +1133,7 @@ export function Interview() {
 
   return (
     <div class="narrow">
-      <div class="steps" aria-hidden="true">
-        {steps.map((item, position) => (
-          <span key={item.id} class={position <= index ? "done" : ""} />
-        ))}
-      </div>
+      <CoffeeStrip phase={coffeePhase(index, planned, last, action.busy)} />
       <form
         onSubmit={(event) => {
           event.preventDefault();
