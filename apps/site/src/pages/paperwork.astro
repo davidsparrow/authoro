@@ -1,0 +1,573 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The Paperwork page: the steps behind a release, stage by stage, each card
+// carrying what it costs and the page its facts came from. The content lives in
+// src/data/paperwork.ts so updating a fee never means touching this layout.
+//
+// Quotations render inside an element marked data-quoted, which exempts them
+// from the AI half of scripts/check-wording.mjs. The verdict words it bans are
+// still banned inside a quote, so nothing here quotes one.
+import Base from "../layouts/Base.astro";
+import {
+  AREAS,
+  PAPERWORK_CHANGES,
+  PAPERWORK_CHECKED,
+  SOURCES,
+  STAGES,
+  TWO_WORKS,
+  type Area,
+} from "../data/paperwork";
+
+const steps = STAGES.flatMap((stage) => stage.steps);
+const counts = Object.fromEntries(Object.keys(AREAS).map((area) => [area, 0])) as Record<Area, number>;
+for (const step of steps) counts[step.area] += 1;
+---
+
+<Base
+  title="Paperwork: the steps behind a release · Authoro"
+  description={`The registrations, societies, identifiers and licences behind releasing a work, what each one costs and who to tell, with a link to the body that decides it. Sources last read ${PAPERWORK_CHECKED}.`}
+>
+  <section class="page-head">
+    <div class="prose">
+      <p class="eyebrow">Paperwork</p>
+      <h1>The steps behind a release.</h1>
+      <p class="lede">
+        Copyright exists the moment you fix a work. Everything after that — registering it, joining the bodies
+        that collect for you, getting the numbers that let systems find you, and licensing it without closing
+        doors — is paperwork. Here is the order it goes in.
+      </p>
+      <p class="checked">
+        <span class="dot" aria-hidden="true"></span>
+        <span>
+          Every source on this page was last read on <strong>{PAPERWORK_CHECKED}</strong>. Fees and platform
+          rules move; each card links the page it came from so you can check it yourself.
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <nav class="subhead" aria-label="Jump to a stage">
+    <ol class="rail">
+      {
+        STAGES.map((stage) => (
+          <li>
+            <a href={`#${stage.id}`}>
+              <span class="num">{stage.ordinal}</span>
+              {stage.short}
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href="#changes">
+          <span class="num" aria-hidden="true">△</span>
+          What changes
+        </a>
+      </li>
+    </ol>
+  </nav>
+
+  <section class="two-works" aria-labelledby="two-works-title">
+    <div class="prose">
+      <p class="eyebrow">Start here</p>
+      <h2 id="two-works-title">A recording is two works, not one</h2>
+      <p>
+        This is where most missed money starts. Register one and not the other and half the royalties have nobody
+        to go to.
+      </p>
+      <blockquote class="quote" data-quoted>
+        <p>{TWO_WORKS.quote.text}</p>
+        <cite>
+          — <a href={TWO_WORKS.source.url}>{TWO_WORKS.quote.from}</a>
+        </cite>
+      </blockquote>
+    </div>
+    <div class="cols">
+      {
+        TWO_WORKS.columns.map((column) => (
+          <article class="work">
+            <h3>{column.name}</h3>
+            <dl>
+              <dt>What it is</dt>
+              <dd>{column.what}</dd>
+              <dt>Who authors it</dt>
+              <dd>{column.who}</dd>
+              <dt>Who pays for it</dt>
+              <dd>{column.pays}</dd>
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+    <div class="prose">
+      <p class="muted small">The same split runs through every craft.</p>
+      <ul class="elsewhere-list">
+        {TWO_WORKS.elsewhere.map((line) => <li>{line}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  {
+    STAGES.map((stage) => (
+      <section class="stage" id={stage.id} aria-labelledby={`${stage.id}-title`}>
+        <div class="stage-head">
+          <p class="ordinal" aria-hidden="true">
+            {stage.ordinal}
+          </p>
+          <div>
+            <h2 id={`${stage.id}-title`}>{stage.title}</h2>
+            <p class="lede small">{stage.lede}</p>
+          </div>
+        </div>
+        <div class="steps">
+          {stage.steps.map((step) => (
+            <article class="step" id={step.id}>
+              <header>
+                <span class="badge">{AREAS[step.area]}</span>
+                <h3>{step.title}</h3>
+                <p class="hook">{step.hook}</p>
+              </header>
+              <p class="what">{step.what}</p>
+              {step.quote && (
+                <blockquote class="quote inline" data-quoted>
+                  <p>{step.quote.text}</p>
+                  <cite>— {step.quote.from}</cite>
+                </blockquote>
+              )}
+              {step.elsewhere && (
+                <p class="elsewhere">
+                  <span class="tag">Outside music</span> {step.elsewhere}
+                </p>
+              )}
+              {step.note && (
+                <p class="note">
+                  <span class="tag">Worth knowing</span> {step.note}
+                </p>
+              )}
+              <footer>
+                <ul class="tags">
+                  {step.for.map((who) => (
+                    <li>{who}</li>
+                  ))}
+                </ul>
+                {step.cost && <p class="cost">{step.cost}</p>}
+                <p class="links">
+                  {step.link && <a href={step.link.url}>{step.link.label}</a>}
+                  {step.source && (
+                    <a class="src" href={step.source.url}>
+                      {step.source.label}
+                    </a>
+                  )}
+                </p>
+              </footer>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="stage changes" id="changes" aria-labelledby="changes-title">
+    <div class="stage-head">
+      <p class="ordinal" aria-hidden="true">△</p>
+      <div>
+        <h2 id="changes-title">What is about to change</h2>
+        <p class="lede small">
+          This page exists because these rules move. Dates ahead of us, newest first.
+        </p>
+      </div>
+    </div>
+    <ol class="changelog">
+      {
+        PAPERWORK_CHANGES.map((change) => (
+          <li>
+            <p class="when">{change.date}</p>
+            <p>{change.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="page-body sources" aria-labelledby="sources-title">
+    <div class="prose">
+      <h2 id="sources-title">Every source on this page</h2>
+      <p class="muted">
+        Nothing here is legal advice, and Authoro is not your lawyer or your administrator. These are the bodies
+        that decide, in their own words. Where a deal or a filing matters, take it to someone qualified in your
+        country.
+      </p>
+      <ul class="source-list">
+        {
+          SOURCES.map((source) => (
+            <li>
+              <a href={source.url}>{source.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="muted small">
+        Authoro isn't affiliated with or paid by anyone named on this page, and no link carries a referral code.
+        Spotted something out of date? <a href="/contact/">Tell us</a> and we'll check it.
+      </p>
+      <p class="onward">
+        <a class="button primary" href="/resources/">The services behind these steps</a>
+        <a class="button" href="/works-tracker/">Keep the record yourself</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    padding-block: clamp(3rem, 7vw, 5.5rem) 1.5rem;
+  }
+  .checked {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    margin-top: 1.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .checked strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .checked .dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  /* The stage rail: numbered jump links, scrolling sideways on a narrow screen. */
+  .subhead {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-block: 1px solid var(--line);
+    margin-block: 1.5rem 0;
+  }
+  .rail {
+    width: var(--page);
+    margin-inline: auto;
+    display: flex;
+    gap: 0.35rem;
+    list-style: none;
+    margin-block: 0;
+    padding: 0.55rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .rail {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+  .rail a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.84rem;
+  }
+  .rail a:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .rail .num {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The two-works explainer. */
+  .two-works {
+    padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+  }
+  .two-works .cols {
+    width: var(--page);
+    margin: 1.75rem auto;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  }
+  .work {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1.25rem 1.35rem;
+  }
+  .work h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.9rem;
+  }
+  .work dl {
+    margin: 0;
+  }
+  .work dt {
+    font: 600 0.7rem/1.2 var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-top: 0.9rem;
+  }
+  .work dd {
+    margin: 0.3rem 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .elsewhere-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .elsewhere-list li {
+    margin-bottom: 0.3rem;
+  }
+
+  .quote {
+    margin: 1.5rem 0 0;
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--line-strong);
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .quote cite {
+    display: block;
+    margin-top: 0.6rem;
+    font: 400 0.82rem/1.4 var(--sans);
+    font-style: normal;
+    color: var(--faint);
+  }
+  .quote.inline {
+    margin: 1rem 0;
+    font-size: 0.97rem;
+  }
+
+  /* Stages and their step cards. */
+  .stage {
+    width: var(--page);
+    margin: 0 auto;
+    padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+    scroll-margin-top: calc(var(--header-h) + 3.5rem);
+  }
+  .stage-head {
+    display: flex;
+    gap: 1.1rem;
+    align-items: flex-start;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ordinal {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--accent-bright);
+  }
+  .stage-head h2 {
+    margin: 0.15rem 0 0.4rem;
+  }
+  .stage-head .lede {
+    margin: 0;
+    color: var(--muted);
+    max-width: 48rem;
+  }
+  .steps {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    margin-top: 1.5rem;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1.3rem 1.4rem;
+    scroll-margin-top: calc(var(--header-h) + 4rem);
+  }
+  .step > header {
+    margin-bottom: 0.85rem;
+  }
+  .badge {
+    display: inline-block;
+    font: 600 0.66rem/1 var(--sans);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent-bright);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 999px;
+    padding: 0.32rem 0.6rem;
+  }
+  .step h3 {
+    font-size: 1.14rem;
+    margin: 0.7rem 0 0.25rem;
+  }
+  .hook {
+    margin: 0;
+    color: var(--accent-bright);
+    font-size: 0.88rem;
+  }
+  .what {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+  .note,
+  .elsewhere {
+    margin: 0.9rem 0 0;
+    font-size: 0.87rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .tag {
+    display: inline-block;
+    font: 600 0.63rem/1 var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-right: 0.3rem;
+  }
+  .step > footer {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0 0 0.6rem;
+    padding: 0;
+  }
+  .tags li {
+    font-size: 0.74rem;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.22rem 0.55rem;
+  }
+  .cost {
+    margin: 0 0 0.5rem;
+    font-size: 0.88rem;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin: 0;
+    font-size: 0.84rem;
+  }
+  .links .src {
+    color: var(--faint);
+  }
+  .links .src:hover {
+    color: var(--muted);
+  }
+
+  /* The change log. */
+  .changes .ordinal {
+    font-size: 1rem;
+  }
+  .changelog {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .changelog li {
+    display: grid;
+    grid-template-columns: minmax(8.5rem, max-content) 1fr;
+    gap: 0 1.25rem;
+    align-items: baseline;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 1rem 1.25rem;
+  }
+  .changelog p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .changelog .when {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--accent-bright);
+  }
+  @media (max-width: 34rem) {
+    .changelog li {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+    }
+  }
+
+  .sources {
+    padding-block: clamp(2.5rem, 6vw, 4rem);
+  }
+  .source-list {
+    columns: 2;
+    column-gap: 2rem;
+    padding-left: 1.1rem;
+  }
+  .source-list li {
+    break-inside: avoid;
+    margin-bottom: 0.4rem;
+    font-size: 0.92rem;
+  }
+  @media (max-width: 38rem) {
+    .source-list {
+      columns: 1;
+    }
+  }
+  .onward {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 2rem;
+  }
+</style>
