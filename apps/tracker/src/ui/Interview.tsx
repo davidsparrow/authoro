@@ -265,6 +265,7 @@ export function Interview() {
         <TextField
           label="Title"
           name="title"
+          required
           value={draft.title}
           onInput={(title) => set({ title })}
           autoFocus
@@ -287,6 +288,7 @@ export function Interview() {
       <div class="stack">
         <Choices
           name="samples"
+          required
           value={draft.samples}
           onChange={(samples) => set({ samples })}
           options={[
@@ -365,6 +367,7 @@ export function Interview() {
       body: (
         <Choices
           name="wrote"
+          required
           value={draft.wrote}
           onChange={(wrote) => set({ wrote })}
           options={[
@@ -383,6 +386,7 @@ export function Interview() {
         <div class="stack">
           <Choices
             name="withCowriters"
+            required
             value={draft.withCowriters === null ? null : draft.withCowriters ? "with" : "alone"}
             onChange={(choice) => set({ withCowriters: choice === "with" })}
             options={[
@@ -545,6 +549,7 @@ export function Interview() {
       body: (
         <Checks
           name="contributions"
+          required
           values={draft.contributions}
           onChange={(contributions) => set({ contributions })}
           options={PRODUCER_CONTRIBUTIONS.map((value) => ({ value, label: CONTRIBUTION_LABELS[value] }))}
@@ -558,6 +563,7 @@ export function Interview() {
       body: (
         <Choices
           name="wroteMusic"
+          required
           value={draft.wroteMusic === null ? null : draft.wroteMusic ? "yes" : "no"}
           onChange={(choice) => set({ wroteMusic: choice === "yes" })}
           options={[
@@ -575,6 +581,7 @@ export function Interview() {
         <div class="stack">
           <Choices
             name="deal"
+            required
             value={draft.deal}
             onChange={(deal) => set({ deal })}
             options={DEALS.map((value) => ({ value, label: DEAL_LABELS[value] }))}
@@ -583,6 +590,7 @@ export function Interview() {
             <TextField
               label="Master share %"
               name="dealDetail"
+              required
               value={draft.dealDetail}
               onInput={(dealDetail) => set({ dealDetail })}
               placeholder="e.g. 25.00"
@@ -645,6 +653,7 @@ export function Interview() {
         <div class="stack">
           <Choices
             name="setup"
+            required
             value={draft.setup}
             onChange={(setup) => set({ setup })}
             options={[
@@ -700,6 +709,7 @@ export function Interview() {
         <div class="stack">
           <Choices
             name="released"
+            required
             value={draft.released === null ? null : draft.released ? "yes" : "no"}
             onChange={(choice) => set({ released: choice === "yes" })}
             options={[
@@ -780,6 +790,7 @@ export function Interview() {
     body: (
       <Choices
         name="lens"
+        required
         value={draft.lens}
         onChange={(lens) => {
           set({ lens });
@@ -844,6 +855,7 @@ export function Interview() {
           <TextField
             label="Client's name"
             name="clientName"
+            required
             value={draft.newClientName}
             onInput={(newClientName) => set({ newClientName })}
             placeholder="Legal or stage name"

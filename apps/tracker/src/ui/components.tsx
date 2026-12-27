@@ -24,6 +24,25 @@ export function Supplied() {
   return <span class="supplied">{AUTHOR_SUPPLIED}</span>;
 }
 
+/**
+ * Marks a field that must be filled in. Until it is, the field has an amber
+ * outline and an amber "Required" tag; once filled, both calm down, and so
+ * does the green focus ring. The input's own required attribute is what a
+ * screen reader announces, so the tag is hidden from it.
+ */
+function RequiredTag(props: { solo?: boolean }) {
+  return (
+    <span class={props.solo ? "req solo" : "req"} aria-hidden="true">
+      Required
+    </span>
+  );
+}
+
+function requiredClass(base: string | undefined, required: boolean | undefined, empty: boolean) {
+  if (!required) return base;
+  return [base, "required", empty ? "is-empty" : "is-filled"].filter(Boolean).join(" ");
+}
+
 export function TextField(props: {
   label: string;
   value: string;
@@ -37,8 +56,11 @@ export function TextField(props: {
   name?: string;
 }) {
   return (
-    <label class="field">
-      <span>{props.label}</span>
+    <label class={requiredClass("field", props.required, props.value.trim() === "")}>
+      <span>
+        {props.label}
+        {props.required && <RequiredTag />}
+      </span>
       <input
         // Preact narrows input attributes by type; every type here takes a text value.
         type={(props.type ?? "text") as "text"}
@@ -63,12 +85,17 @@ export function TextArea(props: {
   rows?: number;
   maxLength?: number;
   name?: string;
+  required?: boolean;
 }) {
   return (
-    <label class="field">
-      <span>{props.label}</span>
+    <label class={requiredClass("field", props.required, props.value.trim() === "")}>
+      <span>
+        {props.label}
+        {props.required && <RequiredTag />}
+      </span>
       <textarea
         name={props.name}
+        required={props.required}
         value={props.value}
         rows={props.rows ?? 6}
         maxLength={props.maxLength ?? 50_000}
@@ -111,10 +138,18 @@ export function Choices<T extends string>(props: {
   options: readonly { value: T; label: string; hint?: string }[];
   onChange: (value: T) => void;
   inline?: boolean;
+  required?: boolean;
 }) {
   return (
-    <fieldset>
-      {props.legend && <legend>{props.legend}</legend>}
+    <fieldset class={requiredClass(undefined, props.required, props.value === null)}>
+      {props.legend ? (
+        <legend>
+          {props.legend}
+          {props.required && <RequiredTag />}
+        </legend>
+      ) : (
+        props.required && <RequiredTag solo />
+      )}
       <div class={props.inline ? "choices inline" : "choices"}>
         {props.options.map((option) => (
           <label class="choice" key={option.value}>
@@ -122,6 +157,7 @@ export function Choices<T extends string>(props: {
               type="radio"
               name={props.name}
               value={option.value}
+              required={props.required}
               checked={props.value === option.value}
               onChange={() => props.onChange(option.value)}
             />
@@ -143,10 +179,18 @@ export function Checks<T extends string>(props: {
   options: readonly { value: T; label: string }[];
   onChange: (values: T[]) => void;
   inline?: boolean;
+  required?: boolean;
 }) {
   return (
-    <fieldset>
-      {props.legend && <legend>{props.legend}</legend>}
+    <fieldset class={requiredClass(undefined, props.required, props.values.length === 0)}>
+      {props.legend ? (
+        <legend>
+          {props.legend}
+          {props.required && <RequiredTag />}
+        </legend>
+      ) : (
+        props.required && <RequiredTag solo />
+      )}
       <div class={props.inline ? "choices inline" : "choices"}>
         {props.options.map((option) => (
           <label class="choice" key={option.value}>
