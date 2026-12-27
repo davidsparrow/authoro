@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { CAPACITY_LABELS, LENSES } from "../model/lenses";
 import { CAPACITIES, type Capacity, type LensId } from "../model/schema";
 import { navigate, useAction, useStore } from "./app-state";
+import { CoffeeStrip } from "./CoffeeStrip";
 import { Choices, Seal, TextField } from "./components";
 import { ImportBackup } from "./ImportBackup";
 import { StorageNote } from "./DataPanel";
@@ -48,6 +49,7 @@ export function Setup() {
 
   return (
     <div class="narrow">
+      <CoffeeStrip phase={-1} />
       <h1>Set up the tracker</h1>
       <p class="muted">You only do this once. You can change it later under Your data.</p>
       <form

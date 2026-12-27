@@ -105,6 +105,7 @@ const ART: Record<(typeof COFFEE_PHASES)[number], JSX.Element> = {
   ),
 };
 
+/** `phase` is the current phase's position; -1 (set-up, before the first song) lights none. */
 export function CoffeeStrip(props: { phase: number }) {
   return (
     <ol class="coffee" aria-hidden="true" data-testid="coffee">

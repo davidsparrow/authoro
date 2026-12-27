@@ -12,10 +12,16 @@ async function current(page: Page): Promise<string> {
 
 test("the coffee strip lights up from planting to the first sip", async ({ page }, testInfo) => {
   await openTracker(page, testInfo);
+  await page.getByTestId("start-fresh").click();
+  const strip = page.getByTestId("coffee");
+  // Set-up shows the strip with nothing lit yet.
+  await expect(strip.locator("li")).toHaveCount(8);
+  await expect(strip.locator("li.now, li.done")).toHaveCount(0);
+  await page.goBack();
+
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
   await question(page, "What was your part in this song?");
 
-  const strip = page.getByTestId("coffee");
   await expect(strip.locator("li")).toHaveCount(8);
   await expect(strip.locator("li.done")).toHaveCount(0);
   const seen = [await current(page)];

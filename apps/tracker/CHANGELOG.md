@@ -2,10 +2,10 @@
 
 The Works Tracker was the Song Tracker until 0.5.0. Each release is one file, `authoro-works-tracker.html` (`authoro-song-tracker.html` before 0.5.0), published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
-## Unreleased
+## 0.7.0
 
 - **Required fields say so.** Every field and question you must answer now has an amber outline and an amber **Required** tag until you fill it in: your name and role when you set up, a song's title and the questions the tracker can't go on without, and the company on an outside document. Once there's an answer the amber goes, and the field's focus ring turns grey instead of green. Optional fields look as before.
-- **A cup of coffee for progress.** The thin bars above each question of a new song are now eight small drawings of a cup of coffee being made: plant, harvest, dry, ship, roast, grind, pour and sip. They start dark and light up to a warm white as you answer; the one you're on is half lit, and the last question is always the sip. With reduced motion turned on, they change without fading.
+- **A cup of coffee for progress.** The thin bars above each question of a new song are now eight small drawings of a cup of coffee being made: plant, harvest, dry, ship, roast, grind, pour and sip. They start dark and light up to a warm white as you answer; the one you're on is half lit, and the last question is always the sip. The set-up screen shows the strip too, still dark. With reduced motion turned on, they change without fading.
 
 ## 0.6.0
 
