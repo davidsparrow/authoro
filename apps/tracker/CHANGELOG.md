@@ -2,6 +2,10 @@
 
 The Works Tracker was the Song Tracker until 0.5.0. Each release is one file, `authoro-works-tracker.html` (`authoro-song-tracker.html` before 0.5.0), published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## Unreleased
+
+- **Required fields say so.** Every field and question you must answer now has an amber outline and an amber **Required** tag until you fill it in: your name and role when you set up, a song's title and the questions the tracker can't go on without, and the company on an outside document. Once there's an answer the amber goes, and the field's focus ring turns grey instead of green. Optional fields look as before.
+
 ## 0.6.0
 
 - **A recording's own date.** Many recordings carry the date they were made inside the file: an M4A or MOV from a phone in its movie header, a broadcast WAV in its `bext` chunk. When a material has one, the tracker now says so under the file, for example "This file's own details give 18 July 2023 as its recording date", and offers to note it. **Note this date** opens a "Recorded with" entry with that date and the note "Date from the file's own details"; you name the device or app and press Add. Nothing is added for you, and like everything else it's marked Author supplied. The date is read from the copy in your browser, a few bytes at a time, so it works for files you added before this release too. Some devices write local time rather than UTC, so the date can be a day out: check it against the device.

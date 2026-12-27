@@ -72,6 +72,7 @@ export function Setup() {
           <TextField
             label="Your name"
             name="displayName"
+            required
             value={displayName}
             onInput={setDisplayName}
             hint="Your legal or professional name. It appears on split sheets as the person who supplied the information."
@@ -83,6 +84,7 @@ export function Setup() {
           <h3>2. Is this for you, or for someone you represent?</h3>
           <Choices
             name="mode"
+            required
             value={mode}
             onChange={setMode}
             options={[
@@ -101,6 +103,7 @@ export function Setup() {
             {mode === "self" ? (
               <Choices
                 name="lens"
+                required
                 value={lens}
                 onChange={setLens}
                 options={(Object.keys(LENSES) as LensId[]).map((value) => ({
@@ -113,6 +116,7 @@ export function Setup() {
               <div class="stack">
                 <Choices
                   name="capacity"
+                  required
                   value={capacity}
                   onChange={setCapacity}
                   options={CAPACITIES.map((value) => ({ value, label: CAPACITY_LABELS[value] }))}

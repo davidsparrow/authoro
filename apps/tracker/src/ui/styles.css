@@ -253,6 +253,34 @@ label.choice:focus-within {
 label.field {
   display: block;
 }
+
+/* Required fields: amber until they're filled in, then calm. Focus is green
+   while a required field is empty, and a neutral ring once it isn't. */
+.req {
+  margin-left: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--warn);
+}
+.req.solo {
+  display: block;
+  margin: 0 0 0.5rem;
+}
+.required.is-filled .req {
+  color: var(--faint);
+}
+label.field.required.is-empty > input,
+label.field.required.is-empty > textarea {
+  border-color: var(--warn);
+}
+fieldset.required.is-empty label.choice {
+  border-color: rgb(240 180 41 / 0.6);
+}
+label.field.required.is-filled > input:focus-visible,
+label.field.required.is-filled > textarea:focus-visible {
+  outline-color: var(--muted);
+}
 label.field > span,
 fieldset > legend {
   display: block;

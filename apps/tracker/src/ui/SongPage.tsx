@@ -1161,6 +1161,7 @@ function Materials({ song }: { song: Song }) {
           <TextField
             label="Label"
             name="attributeLabel"
+            required
             value={label}
             onInput={setLabel}
             placeholder="e.g. Chord chart, Cover art"
@@ -1178,7 +1179,7 @@ function Materials({ song }: { song: Song }) {
           />
         </div>
         {type === "text" ? (
-          <TextArea label="Text" name="attributeText" rows={4} value={text} onInput={setText} />
+          <TextArea label="Text" name="attributeText" rows={4} value={text} onInput={setText} required />
         ) : (
           <>
             <FilePicker label="File" name="attributeFile" accept={ACCEPT[type]} onPicked={setFile} />
@@ -1295,6 +1296,7 @@ function Documents({ song }: { song: Song }) {
           <TextField
             label="Company"
             name="company"
+            required
             value={form.company}
             onInput={(company) => setForm({ ...form, company })}
             maxLength={160}
