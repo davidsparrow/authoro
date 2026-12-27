@@ -325,6 +325,52 @@ for (const [width, most] of [
     },
   });
 }
+// The header keeps Add Work, GitHub, Login and the menu button in one row, all
+// the same height, and the menu slides in with every page link and closes again.
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 360, height: 740 },
+]) {
+  await visit("/paperwork/", {
+    viewport,
+    check: async (page) => {
+      const where = `the header at ${viewport.width}px`;
+      const add = page.locator("[data-add-work]");
+      if ((await add.getAttribute("href")) !== "/app/#/new")
+        problems.push(`${where}: Add Work doesn't open a new song`);
+      const controls = page.locator("[data-site-header] .ends > *:visible");
+      const heights = await controls.evaluateAll((elements) =>
+        elements.map((element) =>
+          Math.round((element.querySelector("a") ?? element).getBoundingClientRect().height),
+        ),
+      );
+      if (new Set(heights).size !== 1)
+        problems.push(`${where}: its buttons differ in height (${heights.join(", ")})`);
+      const right = await page.evaluate(() => {
+        const bar = document.querySelector("[data-site-header] .bar").getBoundingClientRect();
+        return [...document.querySelectorAll("[data-site-header] .bar *")].every(
+          (element) => element.getBoundingClientRect().right <= bar.right + 0.5,
+        );
+      });
+      if (!right) problems.push(`${where}: something spills off the right edge`);
+      await page.locator("[data-menu-button]").click();
+      const menu = page.locator("[data-menu]");
+      await menu.waitFor({ state: "visible", timeout: 2_000 }).catch(() => {});
+      const links = await menu
+        .locator("a:visible")
+        .evaluateAll((elements) => elements.map((a) => a.getAttribute("href")));
+      for (const href of ["/works-tracker/", "/resources/", "/paperwork/", "/blog/", "/cloud/", "/contact/"])
+        if (!links.includes(href)) problems.push(`${where}: the menu has no link to ${href}`);
+      if ((await menu.locator('a[aria-current="page"]').getAttribute("href")) !== "/paperwork/")
+        problems.push(`${where}: the menu doesn't mark the current page`);
+      await page.keyboard.press("Escape");
+      await menu
+        .waitFor({ state: "hidden", timeout: 2_000 })
+        .catch(() => problems.push(`${where}: Escape doesn't close the menu`));
+    },
+  });
+}
+
 // Login shows its note and opens the early-access form. The form writes the
 // request into an email for the visitor's email app, and a copy to paste.
 await visit("/resources/", {
@@ -357,22 +403,39 @@ await visit("/resources/", {
       problems.push(`/cloud/: the request email is wrong: ${href}`);
   },
 });
-// The Works Tracker page offers the download first on a computer, and the web
-// version first on a phone or tablet, with how to add it to a Home Screen.
+// The Works Tracker page's first screen holds only the name, a line about it and
+// the two ways in: the web version is the orange button on every device, with
+// the download beside it. The demo and the Home Screen note wait below.
 async function trackerPageProblems(page, touch) {
   const found = [];
-  const hero = page.locator(".hero");
-  const first = hero.locator(".actions .button.primary").filter({ visible: true });
-  const want = touch
-    ? ["Open the Works Tracker", "/app/"]
-    : ["Download the file", "releases/latest/download"];
-  if ((await first.count()) !== 1) found.push(`${(await first.count()) || "no"} visible main buttons`);
+  const splash = page.locator(".splash-screen");
+  const main = splash.locator(".actions .button.main").filter({ visible: true });
+  const want = touch ? "Open the Works Tracker" : "Open in your browser";
+  if ((await main.count()) !== 1) found.push(`${(await main.count()) || "no"} visible main buttons`);
   else {
-    const [text, href] = [(await first.innerText()).trim(), await first.getAttribute("href")];
-    if (text !== want[0] || !href?.includes(want[1])) found.push(`the main button is "${text}" (${href})`);
+    const [text, href] = [(await main.innerText()).trim(), await main.getAttribute("href")];
+    if (text !== want || href !== "/app/") found.push(`the main button is "${text}" (${href})`);
   }
+  const download = splash
+    .locator('.actions .button[href*="releases/latest/download"]')
+    .filter({ visible: true });
+  if ((await download.count()) !== 1) found.push("the download button is missing");
+  if ((await splash.locator("video, [data-home-screen-note]").count()) > 0)
+    found.push("the first screen holds more than the buttons");
   if ((await page.locator("[data-home-screen-note]").isVisible()) !== touch)
     found.push(`the Home Screen note is ${touch ? "hidden" : "showing"}`);
+  await splash.locator("[data-learn-more]").click();
+  await page.waitForURL(/#learn-more$/);
+  await page
+    .waitForFunction(
+      () => {
+        const top = document.querySelector("#learn-more")?.getBoundingClientRect().top ?? 9999;
+        return top >= 0 && top < innerHeight / 2;
+      },
+      null,
+      { timeout: 3_000 },
+    )
+    .catch(() => found.push("Learn more doesn't scroll to the demo"));
   return found.map((problem) => `/works-tracker/ on a ${touch ? "phone" : "computer"}: ${problem}`);
 }
 for (const touch of [false, true]) {

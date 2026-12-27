@@ -65,7 +65,14 @@ for (const page of pages(dist)) {
       problems.push(`${name}: "${link}" points at nothing`);
       continue;
     }
-    if (fragment && target.endsWith(".html") && !idsIn(readFileSync(target, "utf8")).has(fragment)) {
+    // In the tracker a fragment like "#/new" is one of its own routes, not an anchor.
+    const route = relative(dist, target) === "app/index.html" && fragment?.startsWith("/");
+    if (
+      fragment &&
+      !route &&
+      target.endsWith(".html") &&
+      !idsIn(readFileSync(target, "utf8")).has(fragment)
+    ) {
       problems.push(`${name}: "${link}" points at a missing anchor`);
     }
   }

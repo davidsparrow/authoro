@@ -78,35 +78,59 @@ const keeps = [
   title="Authoro Works Tracker: a free, offline record of your work"
   description="One file that keeps a record of your work, starting with songs: the versions, the people, the splits, the files and the paperwork. No account, no upload, and nothing sent anywhere."
 >
-  <section class="page-head hero">
+  <section class="splash-screen" aria-labelledby="tracker-title">
+    <div class="wrap splash-stack">
+      <div class="splash-text">
+        <h1 id="tracker-title">Authoro Works Tracker</h1>
+        <p class="lede">
+          Track your work and all its paperwork, from any company or platform, in one place. Starting with songs.
+          No login required.
+        </p>
+      </div>
+      <div class="actions splash-actions for-pointer">
+        <a class="button big" href={TRACKER_DOWNLOAD_URL}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path
+              d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path></svg
+          >
+          Download the file
+        </a>
+        <a class="button big orange main" href={TRACKER_APP_PATH}>Open in your browser</a>
+      </div>
+      <div class="actions splash-actions for-touch">
+        <a class="button big orange main" href={TRACKER_APP_PATH}>Open the Works Tracker</a>
+        <a class="button big" href={TRACKER_DOWNLOAD_URL}>Download the file</a>
+      </div>
+      <a class="learn-more" href="#learn-more" data-learn-more>
+        Learn more
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+          ><path
+            d="M6 9l6 6 6-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path></svg
+        >
+      </a>
+    </div>
+  </section>
+
+  <section class="section learn" id="learn-more">
     <div class="wrap hero-cols">
       <div>
         <p class="eyebrow">Free · Offline · Open source</p>
-        <h1>Authoro Works Tracker</h1>
+        <h2>See it at work.</h2>
         <p class="lede">
           One file that keeps a record of your work: the versions, the people, the splits, the files and the
-          paperwork. Songs are the first kind of work it keeps, and other kinds follow. No account, no upload,
-          and nothing sent anywhere.
+          paperwork. Songs are the first kind of work it keeps, and other kinds follow. No account, no upload, and
+          nothing sent anywhere.
         </p>
-        <div class="actions for-pointer">
-          <a class="button primary" href={TRACKER_DOWNLOAD_URL}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"
-              ><path
-                d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"></path></svg
-            >
-            Download the file
-          </a>
-          <a class="button" href={TRACKER_APP_PATH}>Open in your browser</a>
-        </div>
-        <div class="actions for-touch">
-          <a class="button primary" href={TRACKER_APP_PATH}>Open the Works Tracker</a>
-          <a class="button" href={TRACKER_DOWNLOAD_URL}>Download the file</a>
-        </div>
         <p class="small for-touch home-screen-note" data-home-screen-note>
           <strong>On an iPhone or iPad,</strong> open it in Safari, then tap Share and
           <strong>Add to Home Screen</strong>. Added there, it keeps your records apart from Safari's, and Apple
@@ -239,11 +263,11 @@ const keeps = [
         </div>
       </div>
       <div class="actions center for-pointer">
-        <a class="button primary" href={TRACKER_DOWNLOAD_URL}>Download the Works Tracker</a>
-        <a class="button" href={TRACKER_APP_PATH}>Open in your browser</a>
+        <a class="button" href={TRACKER_DOWNLOAD_URL}>Download the Works Tracker</a>
+        <a class="button orange" href={TRACKER_APP_PATH}>Open in your browser</a>
       </div>
       <div class="actions center for-touch">
-        <a class="button primary" href={TRACKER_APP_PATH}>Open the Works Tracker</a>
+        <a class="button orange" href={TRACKER_APP_PATH}>Open the Works Tracker</a>
         <a class="button" href={TRACKER_DOWNLOAD_URL}>Download the file</a>
       </div>
     </div>
@@ -281,8 +305,65 @@ const keeps = [
     padding-left: 0.85rem;
   }
 
-  .hero {
-    padding-bottom: clamp(3rem, 8vw, 5rem);
+  /* The first screen: the name and what it does, a wide gap, then the two ways
+     in and a link down to the rest. Nothing else competes with the buttons. */
+  .splash-screen {
+    display: flex;
+    min-height: calc(100svh - var(--header-h));
+    padding-block: clamp(3rem, 10vh, 6rem) clamp(2rem, 6vh, 4rem);
+  }
+
+  .splash-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .splash-text h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(2.6rem, 7vw, 4.6rem);
+  }
+
+  .splash-text .lede {
+    margin: 0 auto;
+    max-width: 34rem;
+    text-wrap: balance;
+  }
+
+  .splash-actions {
+    justify-content: center;
+    margin: clamp(4rem, 18vh, 11rem) 0 0;
+  }
+
+  .button.big {
+    min-height: 3.4rem;
+    padding: 0.8rem 1.6rem;
+    font-size: 1.08rem;
+  }
+
+  .learn-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .learn-more:hover {
+    color: var(--text);
+  }
+
+  .learn-more svg {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  .learn h2 {
+    margin-top: 0;
   }
 
   .hero-cols {
