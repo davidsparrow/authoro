@@ -12,7 +12,7 @@ import { verifyChain, type ChainCheck } from "../model/history";
 import { href, navigate, useAction, useStore } from "./app-state";
 import { Confirm, TextField } from "./components";
 import { downloadBytes, formatBytes, formatMoment } from "./download";
-import { browserFamily, thisSafariApp } from "./browser";
+import { besideTracker, browserFamily, thisSafariApp } from "./browser";
 import { ImportBackup } from "./ImportBackup";
 import { pickBackupFile, shareBackup, thisBackupRoute, writeBackupFile } from "./save-backup";
 
@@ -257,6 +257,59 @@ function WhatDeletesIt({ file }: { file: boolean }) {
       )}{" "}
       A private or incognito window keeps nothing once it's closed.
     </p>
+  );
+}
+
+/**
+ * The welcome screen's short list. The details for each browser are in
+ * StorageNote, on the Your data page. A Safari tab also gets the 7-day rule
+ * here, because it deletes records without anyone clearing anything.
+ */
+export function WelcomeNote() {
+  return (
+    <div class="notice small welcome-note" data-testid="welcome-note">
+      <p>
+        <strong>IMPORTANT STUFF:</strong>
+      </p>
+      <ul>
+        <li>
+          <strong>KISS.</strong> No login required.
+        </li>
+        <li>
+          <strong>KISS.</strong> Nothing is uploaded.
+        </li>
+        <li>
+          <strong>THIS.</strong> Do not use Incognito Mode, it does not save anything.
+        </li>
+        <li>
+          <strong>MISS.</strong> Clearing Browser Cookies deletes everything, so use the Backup Now button
+          often. Backups are easily restored.
+        </li>
+        <li>
+          <strong>DISSED.</strong> The current Works Tracker is focused on music. All artists will soon be
+          able to use it.
+        </li>
+        <li>
+          <strong>BLISS.</strong> Authoro-Cloud will become available for over-achievers.
+        </li>
+        <li>
+          <strong>INSIST.</strong> We do not share any data. Our{" "}
+          <a href="https://authoro.net/terms/" {...besideTracker()}>
+            Terms
+          </a>{" "}
+          are here.
+        </li>
+      </ul>
+      {inSafariTab() && (
+        <>
+          <p data-testid="seven-days">
+            <strong>Using Safari?</strong> It also deletes a website's data once you've used Safari for 7 days
+            without opening it.
+          </p>
+          <AddFromSafari />
+        </>
+      )}
+    </div>
   );
 }
 

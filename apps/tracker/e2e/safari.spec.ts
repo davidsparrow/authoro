@@ -19,6 +19,12 @@ test("in a Safari tab, the web version says how to keep records apart from Safar
   const safariTab = browserName === "webkit" && target === "http";
   const outside = await openTracker(page, testInfo);
   await expect(page.getByTestId("add-from-safari")).toHaveCount(safariTab ? 1 : 0);
+  await expect(page.getByTestId("seven-days")).toHaveCount(safariTab ? 1 : 0);
+  await expect(page.getByTestId("welcome-note").getByRole("listitem")).toHaveCount(7);
+  await expect(page.getByRole("link", { name: "Terms" })).toHaveAttribute(
+    "href",
+    "https://authoro.net/terms/",
+  );
 
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
   await songList(page);
@@ -77,11 +83,13 @@ for (const app of APPS) {
     const page = await context.newPage();
     const outside = await openTracker(page, testInfo);
 
-    await expect(page.getByTestId("storage-note")).toContainText("Your records stay in this app");
-    await expect(page.getByTestId("what-deletes-it")).toContainText(app.says);
     await expect(page.getByTestId("add-from-safari")).toHaveCount(0);
 
     await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your data" }).click();
+    await expect(page.getByTestId("storage-note")).toContainText("Your records stay in this app");
+    await expect(page.getByTestId("what-deletes-it")).toContainText(app.says);
+    await expect(page.getByTestId("add-from-safari")).toHaveCount(0);
     await songList(page);
     await expect(page.getByTestId("safari-app-hint")).toHaveCount(0);
     expect(outside).toEqual([]);

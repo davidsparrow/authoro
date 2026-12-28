@@ -9,7 +9,7 @@
 import { APP_VERSION } from "../model/backup";
 import { backupState, type BackupState } from "../model/backup-state";
 import { href, useStore } from "./app-state";
-import { runsStandalone } from "./browser";
+import { besideTracker } from "./browser";
 import { Seal } from "./components";
 import { BackupButton, backupLabel } from "./DataPanel";
 
@@ -89,10 +89,7 @@ function Backup() {
 export function Header({ route }: { route: string[] }) {
   const { data } = useStore();
   const current = route[0] ?? "";
-  // From a downloaded file or an installed app, the website opens beside the
-  // tracker: going there in its place would leave no way back.
-  const beside =
-    window.location.protocol === "file:" || runsStandalone() ? { target: "_blank", rel: "noopener" } : {};
+  const beside = besideTracker();
   const pages = () =>
     PAGES.map((page) => (
       <a

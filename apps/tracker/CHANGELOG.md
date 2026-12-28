@@ -2,6 +2,11 @@
 
 The Works Tracker was the Song Tracker until 0.5.0. Each release is one file, `authoro-works-tracker.html` (`authoro-song-tracker.html` before 0.5.0), published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## 0.8.1
+
+- **A shorter welcome.** The first screen now says what matters in a short list: no login, nothing uploaded, what deletes your records, and what's coming. The details for your browser are still under **Your data**. In a Safari tab, the first screen also keeps the note about Safari's 7-day rule.
+- **A cup at the end.** The last drawing in the coffee strip is now a steaming cup of coffee.
+
 ## 0.8.0
 
 - **One header, on the website and in the tracker.** The tracker's header now matches the rest of authoro.net: the green Authoro seal and name, which lead to the website, then the tracker's name and version. **Songs**, **People** and **Your data** moved to the right, and there's a menu with the website's pages. In a narrow window, where Songs, People and Your data used to disappear, they're in the menu too.

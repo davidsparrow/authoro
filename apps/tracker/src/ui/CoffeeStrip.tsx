@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // The interview's progress: eight line drawings of a cup of coffee being made,
-// from planting the tree to the first sip. Finished phases are lit, the current
+// from planting the tree to a steaming cup. Finished phases are lit, the current
 // one is half lit, the rest stay dark. Drawn on a 48 by 48 grid; the strokes and
 // colours come from styles.css.
 
@@ -92,15 +92,10 @@ const ART: Record<(typeof COFFEE_PHASES)[number], JSX.Element> = {
   ),
   Sip: (
     <>
-      <path d="M12 44v-8.5C8 33 6 28.5 6 23.5 6 14.5 12.5 7 21 7c5.6 0 9.4 3 10.6 7.6l.5 2.4c1.4 1 2.4 2.2 2.4 3.2 0 .8-.8 1.3-2 1.3h-.4c.6.8.6 1.6 0 2.2.6.6.6 1.4-.2 2 0 2.8-1.6 4.8-4.4 5.4-1.4.3-2.8.3-3.8.3V44" />
-      <path d="M13.5 20.5c-2 0-3.2 1.5-3.2 3.3s1.2 3.3 3.2 3.3" />
-      <path d="M20 16.5c1.1-1.4 3-1.4 4.1 0" />
-      <circle class="dot soft" cx="24" cy="23" r="1.8" />
-      <g transform="rotate(-28 33 24.5)">
-        <path d="M33 24.5h9.5V29c0 2.5-2 4.5-4.5 4.5h-.5c-2.5 0-4.5-2-4.5-4.5z" />
-        <path d="M42.5 26c3 0 3 4.5 0 4.5" />
-      </g>
-      <path d="M38 14c-1.4-1.4 1.4-2.8 0-4.6M42 15c-1.4-1.4 1.4-2.8 0-4.6" />
+      <ellipse cx="21" cy="24" rx="14" ry="4" />
+      <path d="M7 24v7.5C7 39 12.5 44 19 44h4c6.5 0 12-5 12-12.5V24" />
+      <path d="M35 27.5c8.4-1.6 8.4 10.6-1.2 9.6" />
+      <path d="M21 24c-5-3.6 5-6.4 0-10.4s5-6.4 0-10.4" />
     </>
   ),
 };
