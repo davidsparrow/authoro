@@ -286,7 +286,7 @@ export function WelcomeNote() {
           often. Backups are easily restored.
         </li>
         <li>
-          <strong>PISSED.</strong> The current Works Tracker is focused on music. All artists will soon be
+          <strong>DISSED.</strong> The current Works Tracker is focused on music. All artists will soon be
           able to use it.
         </li>
         <li>
