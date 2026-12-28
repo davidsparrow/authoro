@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The SplitMark: seven strips that show what an artist declared about AI in
 // each part of a song, and how the song and the recording are shared. Drawn
-// at build time as an SVG string, on a 240-unit square. The design and its
-// rules are decision 040.
+// at build time as an SVG string, on a 240-unit square. AGENTS.md has the
+// rule for what a strip may show.
 
 /** How much AI the artist declared, as the filled part of a strip. Null is "not declared". */
 export type Level = 0 | 0.1 | 0.25 | 0.5 | 0.75 | 0.9 | 1 | null;
