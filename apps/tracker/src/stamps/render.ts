@@ -47,7 +47,7 @@ export function stampContent(drawing: StampDrawing): string {
     .join("");
   const badge =
     drawing.sources > 0
-      ? `<circle cx="50" cy="50" r="12.5" fill="${PAPER}" stroke="${INK}" stroke-width="2.4"/><text x="50" y="50" dy="0.36em" text-anchor="middle" font-family="Geist, ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="16" fill="${INK}">${drawing.sources}</text>`
+      ? `<circle cx="50" cy="50" r="12.5" fill="${PAPER}" stroke="${INK}" stroke-width="2.4"/><text x="50" y="50" dy="0.36em" text-anchor="middle" font-family="Lato, ui-sans-serif, system-ui, sans-serif" font-weight="800" font-size="16" fill="${INK}">${drawing.sources}</text>`
       : "";
   return `<title>${escapeXml(drawing.title)}</title>${paths}${badge}`;
 }
@@ -100,7 +100,7 @@ export function stampSheetSvg(sheet: StampSheet): string {
     return `${mini}<text x="70" y="${y}" font-size="13" fill="#333">${escapeXml(option.legend)}</text>`;
   }).join("");
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Geist, ui-sans-serif, system-ui, sans-serif" fill="${INK}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="Lato, ui-sans-serif, system-ui, sans-serif" fill="${INK}">`,
     `<rect width="100%" height="100%" fill="${PAPER}"/>`,
     sealSvg(INK, 44, 40, 34),
     `<text x="96" y="56" font-size="13" letter-spacing="0.08em" fill="#555">PREPARED WITH AUTHORO</text>`,

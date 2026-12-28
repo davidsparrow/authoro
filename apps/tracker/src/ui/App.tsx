@@ -4,8 +4,9 @@ import { stampAspects } from "../model/aspects";
 import { LENSES } from "../model/lenses";
 import { href, useRoute, useStore } from "./app-state";
 import { CloudInfo } from "./CloudInfo";
-import { MiniStamps, Seal } from "./components";
-import { BackupButton, backupLabel, DataPanel, SafariTabHint } from "./DataPanel";
+import { MiniStamps } from "./components";
+import { DataPanel, SafariTabHint } from "./DataPanel";
+import { Header } from "./Header";
 import { Interview } from "./Interview";
 import { ImportSong } from "./ImportSong";
 import { PeopleList, PersonPage } from "./People";
@@ -13,46 +14,6 @@ import { VERSION_LABELS } from "./shared";
 import { SongPage } from "./SongPage";
 import { SplitSheetPage } from "./SplitSheet";
 import { Setup, Welcome } from "./Start";
-
-function TopBar({ route }: { route: string[] }) {
-  const { data } = useStore();
-  const backup = backupLabel(data.profile?.lastBackupAt ?? null);
-  const current = route[0] ?? "";
-  return (
-    <header class="topbar">
-      <a class="brand" href={href()}>
-        <Seal />
-        <span>Works Tracker</span>
-      </a>
-      {data.profile && (
-        <nav aria-label="Main">
-          <a href={href()} aria-current={current === "" || current === "song" ? "page" : undefined}>
-            Songs
-          </a>
-          <a href={href("people")} aria-current={current === "people" ? "page" : undefined}>
-            People
-          </a>
-          <a href={href("data")} aria-current={current === "data" ? "page" : undefined}>
-            Your data
-          </a>
-        </nav>
-      )}
-      <span class="spacer" />
-      {data.profile && (
-        <>
-          <a
-            href={href("data")}
-            class={backup.stale ? "backup-status stale" : "backup-status"}
-            data-testid="backup-status"
-          >
-            {backup.text}
-          </a>
-          <BackupButton label="Back up" small />
-        </>
-      )}
-    </header>
-  );
-}
 
 function SongList() {
   const { store, data } = useStore();
@@ -150,7 +111,7 @@ export function App() {
 
   return (
     <>
-      <TopBar route={route} />
+      <Header route={route} />
       <main>{content}</main>
     </>
   );

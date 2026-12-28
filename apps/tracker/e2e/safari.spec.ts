@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openTracker, setUp } from "./helpers";
 
 async function songList(page: Page): Promise<void> {
-  await page.locator("a.brand").click();
+  await page.locator("a.brand-app").click();
   await expect(page.getByRole("heading", { name: "Songs", exact: true })).toBeVisible();
 }
 

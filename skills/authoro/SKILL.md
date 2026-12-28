@@ -73,7 +73,7 @@ You cannot open the tracker for them or see inside it. Its data lives in their b
 
 ### 6. Keep it safe
 
-Read `references/keeping.md`. In short: the tracker's data lives in one browser, so they should press **Back up** there and keep the backup, and the source files, in a second place. Lay out the options evenly.
+Read `references/keeping.md`. In short: the tracker's data lives in one browser, so they should press **Backup Now** there and keep the backup, and the source files, in a second place. Lay out the options evenly.
 
 ### 7. Rights and release, if they ask
 

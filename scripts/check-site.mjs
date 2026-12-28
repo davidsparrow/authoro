@@ -3,10 +3,7 @@
 //
 // Opens every page of the built site in Chromium and fails on a console
 // error, a content-security-policy violation, a missing file, or any request
-// to another server. Also checks that the splash's moving line runs, stays
-// centred as it types, stops on a whole line when the visitor turns on reduced
-// motion, and that a visitor who already prefers reduced motion gets it still.
-// The logo strip under it drifts with every logo loaded, and stays still for
+// to another server. Also checks that the splash's logo strip drifts with every logo loaded, and stays still for
 // reduced motion. The Resources wall keeps its cards apart, uses one to five
 // columns, and filters by category. On every page the header stays at the top
 // as the page scrolls, with the name centred on the seal, nothing is wider
@@ -192,25 +189,6 @@ for (const path of pages) {
 // Scroll the demo into view, so the video and its poster load too.
 await visit("/", {
   check: async (page) => {
-    // The moving line runs, moves past its first ending, and stays centred
-    // while it types: half a line sits in the middle, not at the left edge.
-    await page.locator("[data-tagline].is-running").waitFor({ timeout: 10_000 });
-    const live = page.locator("[data-tagline-live]");
-    const first = await live.innerText();
-    await page.waitForFunction(
-      (text) => document.querySelector("[data-tagline-live]")?.textContent !== text,
-      first,
-      { timeout: 10_000 },
-    );
-    const offCentre = await page.evaluate(() => {
-      const line = document.querySelector("[data-tagline-live]");
-      const range = document.createRange();
-      range.selectNodeContents(line);
-      const text = range.getBoundingClientRect();
-      const box = line.parentElement.getBoundingClientRect();
-      return Math.abs(text.left + text.width / 2 - (box.left + box.width / 2));
-    });
-    if (offCentre > 3) problems.push(`/: the moving line is ${Math.round(offCentre)}px off centre`);
     // The logo strip drifts left, and every logo in it loads.
     const stripX = () =>
       page
@@ -225,15 +203,6 @@ await visit("/", {
         .map((image) => image.getAttribute("src")),
     );
     if (unloaded.length > 0) problems.push(`/: logos that didn't load: ${unloaded.join(", ")}`);
-    // Turning on reduced motion mid-line stops it on a whole ending, without a caret.
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.locator("[data-tagline].is-still").waitFor({ timeout: 5_000 });
-    const still = await live.innerText();
-    await page.waitForTimeout(600);
-    if (!/^A place to .+\.$/.test(still) || (await live.innerText()) !== still)
-      problems.push(`/: reduced motion doesn't stop on a whole line (${JSON.stringify(still)})`);
-    if (await page.locator(".caret").isVisible()) problems.push("/: the stopped line still shows a caret");
-    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.locator("video").scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector("video")?.readyState >= 2, null, {
       timeout: 10_000,
@@ -243,18 +212,10 @@ await visit("/", {
 await visit("/", {
   reducedMotion: "reduce",
   check: async (page) => {
-    const text = await page.locator("[data-tagline-live]").innerText();
-    if (text !== "A place to record your authorship.") problems.push("/: reduced motion hides the line");
     const drift = await page
       .locator("[data-logo-track]")
       .evaluate((track) => getComputedStyle(track).animationName);
     if (drift !== "none") problems.push("/: reduced motion still moves the logo strip");
-    await page.waitForTimeout(3000);
-    if (
-      (await page.locator("[data-tagline-live]").innerText()) !== text ||
-      (await page.locator(".caret").count())
-    )
-      problems.push("/: reduced motion still types");
   },
 });
 // The Resources wall: cards never overlap or leave the wall, there are one to
@@ -325,19 +286,21 @@ for (const [width, most] of [
     },
   });
 }
-// The header keeps Add Work, GitHub, Login and the menu button in one row, all
-// the same height, and the menu slides in with every page link and closes again.
+// The header keeps Online Works Tracker, GitHub, Login and the menu button in one
+// row, all the same height, and the menu slides in with every page link and closes again.
 for (const viewport of [
   { width: 1440, height: 900 },
+  { width: 600, height: 900 },
+  { width: 500, height: 900 },
   { width: 360, height: 740 },
 ]) {
   await visit("/paperwork/", {
     viewport,
     check: async (page) => {
       const where = `the header at ${viewport.width}px`;
-      const add = page.locator("[data-add-work]");
-      if ((await add.getAttribute("href")) !== "/app/#/new")
-        problems.push(`${where}: Add Work doesn't open a new song`);
+      const tracker = page.locator("[data-to-tracker]");
+      if ((await tracker.getAttribute("href")) !== "/works-tracker/")
+        problems.push(`${where}: its orange button doesn't lead to the Works Tracker`);
       const controls = page.locator("[data-site-header] .ends > *:visible");
       const heights = await controls.evaluateAll((elements) =>
         elements.map((element) =>
@@ -408,6 +371,7 @@ await visit("/resources/", {
 // the download beside it. The demo and the Home Screen note wait below.
 async function trackerPageProblems(page, touch) {
   const found = [];
+  if ((await page.locator("[data-to-tracker]").count()) > 0) found.push("the header links to this same page");
   const splash = page.locator(".splash-screen");
   const main = splash.locator(".actions .button.main").filter({ visible: true });
   const want = touch ? "Open the Works Tracker" : "Open in your browser";
@@ -420,6 +384,8 @@ async function trackerPageProblems(page, touch) {
     .locator('.actions .button[href*="releases/latest/download"]')
     .filter({ visible: true });
   if ((await download.count()) !== 1) found.push("the download button is missing");
+  else if ((await download.innerText()).trim() !== "Download Offline Tracker")
+    found.push(`the download button is "${(await download.innerText()).trim()}"`);
   if ((await splash.locator("video, [data-home-screen-note]").count()) > 0)
     found.push("the first screen holds more than the buttons");
   if ((await page.locator("[data-home-screen-note]").isVisible()) !== touch)
@@ -459,6 +425,44 @@ for (const [from, to] of redirects) {
     problems.push(`${from}: doesn't lead to ${to} (it ended at ${page.url()})`);
   });
   await context.close();
+}
+
+// The Works Tracker's header is the site's: Authoro's seal and name are the same
+// size in the same place, and its buttons are as tall.
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  const measured = [];
+  for (const path of ["/", "/app/"]) {
+    await visit(path, {
+      viewport,
+      check: async (page) => {
+        await page.locator("header .brand svg").waitFor({ timeout: 10_000 });
+        await page.evaluate(() => document.fonts.ready);
+        measured.push(
+          await page.evaluate(() => {
+            const seal = document.querySelector("header .brand svg").getBoundingClientRect();
+            const name = document.querySelector("header .brand-name");
+            const menu = document.querySelector("header .menu-button").getBoundingClientRect();
+            return {
+              seal: [seal.left, seal.width],
+              name: [parseFloat(getComputedStyle(name).fontSize), name.getBoundingClientRect().left],
+              menu: [menu.top, menu.height, innerWidth - menu.right],
+              // On a phone the tracker's name goes under Authoro's, so Authoro sits higher.
+              ...(innerWidth > 580 ? { heights: [seal.top, name.getBoundingClientRect().top] } : {}),
+            };
+          }),
+        );
+      },
+    });
+  }
+  const [site, app] = measured;
+  for (const key of Object.keys(site))
+    if (site[key].some((value, index) => Math.abs(value - app[key][index]) > 0.75))
+      problems.push(
+        `/app/ at ${viewport.width}px: the header's ${key} is at ${app[key]}, not ${site[key]} as on the home page`,
+      );
 }
 
 // The Works Tracker, built into the site at /app/, under its own stricter policy.

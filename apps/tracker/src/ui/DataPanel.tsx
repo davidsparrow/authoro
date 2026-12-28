@@ -7,10 +7,11 @@
 import { useEffect, useState } from "preact/hooks";
 import { requestPersistence } from "../db/store";
 import { backupFileName } from "../model/backup";
+import { backupState, type BackupState } from "../model/backup-state";
 import { verifyChain, type ChainCheck } from "../model/history";
 import { href, navigate, useAction, useStore } from "./app-state";
 import { Confirm, TextField } from "./components";
-import { daysSince, downloadBytes, formatBytes, formatDateTime } from "./download";
+import { downloadBytes, formatBytes, formatMoment } from "./download";
 import { browserFamily, thisSafariApp } from "./browser";
 import { ImportBackup } from "./ImportBackup";
 import { pickBackupFile, shareBackup, thisBackupRoute, writeBackupFile } from "./save-backup";
@@ -92,12 +93,13 @@ type Prepared = { bytes: Uint8Array; fileName: string; createdAt: string };
 export function BackupButton({
   label,
   primary = false,
-  small = false,
+  describedBy,
   showError = false,
 }: {
   label: string;
   primary?: boolean;
-  small?: boolean;
+  /** The id of the note that says when the last backup was. */
+  describedBy?: string;
   showError?: boolean;
 }) {
   const { store, data } = useStore();
@@ -133,7 +135,8 @@ export function BackupButton({
     <>
       <button
         type="button"
-        class={[primary ? "primary" : "", small ? "small" : ""].join(" ").trim() || undefined}
+        class={primary ? "primary" : undefined}
+        aria-describedby={describedBy}
         disabled={action.busy || !data.profile}
         onClick={start}
       >
@@ -193,11 +196,11 @@ function WhereBackupsGo() {
   );
 }
 
-export function backupLabel(lastBackupAt: string | null): { text: string; stale: boolean } {
-  const days = daysSince(lastBackupAt);
-  if (days === null) return { text: "No backup yet", stale: true };
-  if (days === 0) return { text: "Backed up today", stale: false };
-  return { text: `Last backup ${days} day${days === 1 ? "" : "s"} ago`, stale: days >= 7 };
+/** What the header's badge and the Your data page say about the last backup. */
+export function backupLabel({ at, kind }: BackupState): string {
+  if (!at) return "No backup yet";
+  const last = `Last Backup: ${formatMoment(at)}`;
+  return kind === "changed" ? `${last}. Changes since then aren't in it.` : last;
 }
 
 /** In a Safari tab on the web: how to make the tracker an app with records of its own. */
@@ -285,7 +288,7 @@ export function StorageNote() {
       {app ? <WhatDeletesTheApp app={app} /> : <WhatDeletesIt file={place === "file"} />}
       {inSafariTab() && <AddFromSafari />}
       <p>
-        So press <strong>Back up</strong> often (at the top of the page, once you're set up). Each backup
+        So press <strong>Backup Now</strong> often (at the top of the page, once you're set up). Each backup
         downloads one .zip of everything to your computer, and importing it brings everything back.
         {place === "file" ? (
           <>
@@ -325,7 +328,7 @@ export function DataPanel() {
     void verifyChain(data.history).then(setChain);
   }, [data.history.length]);
 
-  const backup = backupLabel(data.profile?.lastBackupAt ?? null);
+  const backup = backupState(data);
 
   return (
     <div class="narrow">
@@ -378,9 +381,8 @@ export function DataPanel() {
 
       <div class="card">
         <h2>Backup</h2>
-        <p class={backup.stale ? "notice warn" : "muted"} data-testid="backup-label">
-          {backup.text}
-          {data.profile?.lastBackupAt ? ` (${formatDateTime(data.profile.lastBackupAt)})` : ""}.
+        <p class={backup.kind === "current" ? "muted" : "notice warn"} data-testid="backup-label">
+          {backupLabel(backup)}
         </p>
         <p class="muted small">
           A backup is one .zip file with everything here, including your files and a fingerprint of each. Keep
@@ -389,7 +391,7 @@ export function DataPanel() {
         </p>
         <WhereBackupsGo />
         <div class="row">
-          <BackupButton label="Back up now" primary showError />
+          <BackupButton label="Backup Now" primary showError />
           <ImportBackup label="Import a backup" />
         </div>
       </div>

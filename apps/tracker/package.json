@@ -1,6 +1,6 @@
 {
   "name": "@authoro/tracker",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Authoro Works Tracker: a free, offline record of your work, starting with songs: versions, splits, media and paperwork.",
   "license": "Apache-2.0",
@@ -13,7 +13,6 @@
     "e2e": "playwright test"
   },
   "devDependencies": {
-    "@fontsource/geist-sans": "^5.3.1",
     "@fontsource/newsreader": "^5.3.1",
     "@playwright/test": "^1.66.0",
     "@preact/preset-vite": "^2.10.6",

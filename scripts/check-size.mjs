@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Fails when the single-file Works Tracker grows past 1 MB, and warns past the
-// 600 KB budget. Usage: node scripts/check-size.mjs <file>
+// 900 KB budget, of which about 490 KB is Lato. Usage: node scripts/check-size.mjs <file>
 
 import { statSync } from "node:fs";
 
-const BUDGET = 600 * 1024;
+const BUDGET = 900 * 1024;
 const LIMIT = 1024 * 1024;
 
 const file = process.argv[2];
@@ -23,7 +23,7 @@ if (bytes > LIMIT) {
   process.exit(1);
 }
 if (bytes > BUDGET) {
-  console.warn(`check-size: ${file} is ${kb} KB, over the 600 KB budget (limit 1024 KB).`);
+  console.warn(`check-size: ${file} is ${kb} KB, over the 900 KB budget (limit 1024 KB).`);
 } else {
-  console.log(`check-size: ${file} is ${kb} KB (budget 600 KB).`);
+  console.log(`check-size: ${file} is ${kb} KB (budget 900 KB).`);
 }

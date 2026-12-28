@@ -4,7 +4,7 @@
 // own download folder elsewhere. Closing the dialog or the sheet doesn't count
 // as a backup.
 import { expect, test } from "@playwright/test";
-import { openTracker, setUp } from "./helpers";
+import { LAST_BACKUP, openTracker, setUp } from "./helpers";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
@@ -16,19 +16,19 @@ test("where the browser has a Save dialog, the person picks the folder", async (
   test.skip(browserName !== "chromium", "Only Chromium has a Save dialog a page can open");
   const outside = await openTracker(page, testInfo);
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
-  await page.locator("a.brand").click();
+  await page.locator("a.brand-app").click();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your data" }).click();
   await expect(page.getByTestId("where-backups-go")).toContainText("You choose the folder each time");
 
   // Closing the dialog makes no backup.
   await page.evaluate(() => ((window as unknown as { __cancelSave: boolean }).__cancelSave = true));
-  await page.getByRole("button", { name: "Back up", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Back up", exact: true })).toBeEnabled();
+  await page.getByRole("banner").getByRole("button", { name: "Backup Now" }).click();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Backup Now" })).toBeEnabled();
   await expect(page.getByTestId("backup-status")).toHaveText("No backup yet");
 
   await page.evaluate(() => ((window as unknown as { __cancelSave: boolean }).__cancelSave = false));
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Back up", exact: true }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Backup Now" }).click();
   expect((await download).suggestedFilename()).toMatch(/^authoro-backup-\d{4}-\d{2}-\d{2}\.zip$/);
   const options = await page.evaluate(() => (window as unknown as { __saveOptions: unknown }).__saveOptions);
   expect(options).toMatchObject({
@@ -36,7 +36,7 @@ test("where the browser has a Save dialog, the person picks the folder", async (
     suggestedName: expect.stringMatching(/^authoro-backup-/),
     types: [{ accept: { "application/zip": [".zip"] } }],
   });
-  await expect(page.getByTestId("backup-status")).toHaveText("Backed up today");
+  await expect(page.getByTestId("backup-status")).toHaveText(LAST_BACKUP);
   expect(outside).toEqual([]);
 });
 
@@ -61,11 +61,11 @@ test("on an iPhone, the backup opens the share sheet, for Save to Files", async 
   const page = await context.newPage();
   const outside = await openTracker(page, testInfo);
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
-  await page.locator("a.brand").click();
+  await page.locator("a.brand-app").click();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your data" }).click();
   await expect(page.getByTestId("where-backups-go")).toContainText("Save to Files");
 
-  await page.getByRole("button", { name: "Back up", exact: true }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Backup Now" }).click();
   const dialog = page.getByRole("dialog", { name: "Your backup is ready" });
   await expect(dialog.getByTestId("backup-ready")).toContainText(/authoro-backup-\d{4}-\d{2}-\d{2}\.zip/);
 
@@ -78,7 +78,7 @@ test("on an iPhone, the backup opens the share sheet, for Save to Files", async 
   await page.evaluate(() => ((window as unknown as { __cancelShare: boolean }).__cancelShare = false));
   await dialog.getByRole("button", { name: "Save it…" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByTestId("backup-status")).toHaveText("Backed up today");
+  await expect(page.getByTestId("backup-status")).toHaveText(LAST_BACKUP);
   const shared = await page.evaluate(
     () => (window as unknown as { __shared: { name: string; size: number }[] }).__shared,
   );
@@ -93,7 +93,7 @@ test("elsewhere, the page says where the browser puts it", async ({ page, browse
   test.skip(browserName === "chromium", "Chromium has a Save dialog");
   await openTracker(page, testInfo);
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
-  await page.locator("a.brand").click();
+  await page.locator("a.brand-app").click();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your data" }).click();
   await expect(page.getByTestId("where-backups-go")).toContainText(
     browserName === "firefox" ? "Always ask you where to save files" : "File download location",

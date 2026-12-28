@@ -48,9 +48,22 @@ export function formatDateTime(iso: string): string {
   return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-export function daysSince(iso: string | null | undefined, now = Date.now()): number | null {
-  if (!iso) return null;
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return null;
-  return Math.max(0, Math.floor((now - then) / 86_400_000));
+/** A moment in full, easy to read: `Fri September 25, 2026 9:21pm`, in the reader's own time zone. */
+export function formatMoment(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((each) => each.type === type)?.value ?? "";
+  return (
+    `${part("weekday")} ${part("month")} ${part("day")}, ${part("year")} ` +
+    `${part("hour")}:${part("minute")}${part("dayPeriod").toLowerCase()}`
+  );
 }

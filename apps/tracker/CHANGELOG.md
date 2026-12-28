@@ -2,6 +2,12 @@
 
 The Works Tracker was the Song Tracker until 0.5.0. Each release is one file, `authoro-works-tracker.html` (`authoro-song-tracker.html` before 0.5.0), published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## 0.8.0
+
+- **One header, on the website and in the tracker.** The tracker's header now matches the rest of authoro.net: the green Authoro seal and name, which lead to the website, then the tracker's name and version. **Songs**, **People** and **Your data** moved to the right, and there's a menu with the website's pages. In a narrow window, where Songs, People and Your data used to disappear, they're in the menu too.
+- **A badge that says whether you're backed up.** The button is now **Backup Now**. An orange warning triangle on its corner means something isn't in a backup yet; once everything is, it becomes a green calendar page with the day of your last backup. Hover over it for the full date, for example "Last Backup: Fri September 25, 2026 9:21pm". It turns orange again as soon as you change something, rather than after 7 days. Restoring a backup counts as having one.
+- **The website's type and buttons.** Text is now set in Lato, as on the website, and every button has the website's rounded shape. Carrying Lato inside the file makes the download about 850 KB, up from 435 KB.
+
 ## 0.7.0
 
 - **Required fields say so.** Every field and question you must answer now has an amber outline and an amber **Required** tag until you fill it in: your name and role when you set up, a song's title and the questions the tracker can't go on without, and the company on an outside document. Once there's an answer the amber goes, and the field's focus ring turns grey instead of green. Optional fields look as before.

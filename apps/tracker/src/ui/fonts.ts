@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// Latin subsets of Newsreader and Geist, inlined into the single file by the build.
-import geist400 from "@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2";
-import geist600 from "@fontsource/geist-sans/files/geist-sans-latin-600-normal.woff2";
+// The website's two typefaces, inlined into the single file by the build: a
+// Latin subset of Newsreader for headings, and Lato for everything else. The
+// Lato files are the website's own, whole: see apps/site/src/fonts/lato/OFL.txt.
 import newsreader500 from "@fontsource/newsreader/files/newsreader-latin-500-normal.woff2";
+import lato400 from "../../../site/src/fonts/lato/lato-normal.woff2";
+import lato600 from "../../../site/src/fonts/lato/lato-semibold.woff2";
 
 const FACES: [string, string, string][] = [
   ["Newsreader", newsreader500, "500"],
-  ["Geist", geist400, "400"],
-  ["Geist", geist600, "600"],
+  ["Lato", lato400, "400"],
+  ["Lato", lato600, "600"],
 ];
 
 export function loadFonts(): void {

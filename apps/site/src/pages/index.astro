@@ -4,7 +4,7 @@ import Demo from "../components/Demo.astro";
 import LogoStrip from "../components/LogoStrip.astro";
 import Seal from "../components/Seal.astro";
 import Base from "../layouts/Base.astro";
-import { SPLASH_TITLE, TAGLINE_ENDINGS, TAGLINE_PREFIX, TAGLINE_SPOKEN, TRACKER_APP_PATH } from "../site";
+import { SPLASH_SUBTITLE, SPLASH_TITLE, TRACKER_APP_PATH } from "../site";
 
 const statements = [
   {
@@ -34,16 +34,8 @@ const statements = [
         <Seal size={128} class="seal" />
       </div>
       <div class="splash-text">
-        <h1 id="splash-title" class="splash-title">
-          {SPLASH_TITLE.map((line, index) => <span class={`title-line title-line-${index + 1}`}>{line}</span>)}
-        </h1>
-        <p class="tagline" data-tagline>
-          <span class="sr-only">{TAGLINE_SPOKEN}</span>
-          <span class="tagline-stack" aria-hidden="true">
-            {TAGLINE_ENDINGS.map((ending) => <span class="tagline-sizer">{TAGLINE_PREFIX}{ending}</span>)}
-            <span class="tagline-live" data-tagline-live>{TAGLINE_PREFIX}{TAGLINE_ENDINGS[0]}</span>
-          </span>
-        </p>
+        <h1 id="splash-title" class="splash-title">{SPLASH_TITLE}</h1>
+        <p class="tagline" data-tagline>{SPLASH_SUBTITLE}</p>
       </div>
     </div>
     <div class="splash-foot">
@@ -153,78 +145,18 @@ const statements = [
 
   .splash-title {
     margin: 0;
-    font-size: inherit;
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .title-line {
-    display: block;
     font-size: clamp(1.95rem, 5.2vw, 3.5rem);
     line-height: 1.12;
-  }
-
-  .title-line-2 {
-    color: #dbe5df;
   }
 
   .tagline {
     margin: 0;
     font-family: var(--serif);
     font-style: italic;
-    /* The longest ending is about 17 em wide, so on a phone the line takes the
-       size that keeps it on one line inside the page margins. */
-    font-size: clamp(1rem, calc((100vw - 2.5rem) / 17.2), 1.8rem);
+    font-size: clamp(1.15rem, 2.6vw, 1.8rem);
     line-height: 1.35;
     color: var(--muted);
-  }
-
-  /* Every ending sits invisibly in the same cell, so the box is as wide and
-     tall as the longest one and nothing below it moves. The line is centred
-     in that box, so it grows outward from the middle as it types and shrinks
-     back as it erases. */
-  .tagline-stack {
-    display: inline-grid;
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  .tagline-stack > * {
-    grid-area: 1 / 1;
-  }
-
-  .tagline-sizer {
-    visibility: hidden;
-  }
-
-  .tagline-live :global(.caret) {
-    position: relative;
-  }
-
-  .tagline-live :global(.caret)::after {
-    content: "";
-    position: absolute;
-    left: 0.06em;
-    bottom: -0.1em;
-    width: 0.07em;
-    min-width: 2px;
-    height: 1em;
-    background: var(--accent-bright);
-    animation: blink 1.05s steps(1) infinite;
-  }
-
-  .is-moving :global(.caret)::after {
-    animation: none;
-  }
-
-  .is-still :global(.caret) {
-    display: none;
-  }
-
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
+    text-wrap: balance;
   }
 
   .splash-foot {
@@ -235,8 +167,7 @@ const statements = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .seal-float,
-    .tagline-live :global(.caret)::after {
+    .seal-float {
       animation: none;
     }
   }
