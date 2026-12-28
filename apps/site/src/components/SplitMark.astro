@@ -1,0 +1,41 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The SplitMark, drawn for the sample song. Its colours come from the page:
+// currentColor is the ink, and --plate the plate behind it.
+import { PLATE_RADIUS, SAMPLE_LABEL, SAMPLE_SONG, splitMarkContent } from "../data/splitmark";
+
+interface Props {
+  /** Unique on the page: it names the mark's clips and masks. */
+  id: string;
+  drawing?: "words" | "icons";
+  sealOpacity?: number;
+  size?: number;
+  /** Decoration beside words that already say what it is. */
+  decorative?: boolean;
+}
+const { id, drawing = "words", sealOpacity = 0.09, size = 240, decorative = false } = Astro.props;
+---
+
+<svg
+  class="splitmark"
+  viewBox="0 0 240 240"
+  width={size}
+  height={size}
+  role={decorative ? undefined : "img"}
+  aria-label={decorative ? undefined : SAMPLE_LABEL}
+  aria-hidden={decorative ? "true" : undefined}
+  focusable="false"
+>
+  <rect class="plate" width="240" height="240" rx={PLATE_RADIUS}></rect>
+  <Fragment set:html={splitMarkContent(SAMPLE_SONG, id, drawing, sealOpacity)} />
+</svg>
+
+<style>
+  .splitmark {
+    font-family: var(--sans);
+  }
+
+  .plate {
+    fill: var(--plate, #fafaf7);
+  }
+</style>

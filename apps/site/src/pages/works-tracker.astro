@@ -1,6 +1,8 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 import Demo from "../components/Demo.astro";
+import SplitMarkKey from "../components/SplitMarkKey.astro";
+import SplitMarkLink from "../components/SplitMarkLink.astro";
 import Base from "../layouts/Base.astro";
 import { RELEASES_URL, TRACKER_APP_PATH, TRACKER_DOWNLOAD_URL, TRACKER_SOURCE_URL } from "../site";
 
@@ -87,6 +89,7 @@ const keeps = [
           No login required.
         </p>
       </div>
+      <div class="splash-splitmark"><SplitMarkLink /></div>
       <div class="actions splash-actions for-pointer">
         <a class="button big" href={TRACKER_DOWNLOAD_URL}>
           <svg viewBox="0 0 24 24" aria-hidden="true"
@@ -149,6 +152,8 @@ const keeps = [
       <Demo />
     </div>
   </section>
+
+  <SplitMarkKey />
 
   <section class="section">
     <div class="wrap">
@@ -334,7 +339,11 @@ const keeps = [
 
   .splash-actions {
     justify-content: center;
-    margin: clamp(4rem, 18vh, 11rem) 0 0;
+    margin: clamp(2.5rem, 9vh, 6rem) 0 0;
+  }
+
+  .splash-splitmark {
+    margin-top: clamp(2rem, 6vh, 3.5rem);
   }
 
   .button.big {
