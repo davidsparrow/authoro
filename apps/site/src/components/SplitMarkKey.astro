@@ -1,0 +1,427 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The SplitMark key: the mark in the middle, with an arrow from each short
+// explanation to the thing it explains. Each underline runs on into its arrow.
+// Narrow windows have no room around the mark, so there the explanations
+// become a list, each beside its own piece of the mark.
+import { CALLOUTS, SAMPLE_SONG, splitMarkContent, stripTop } from "../data/splitmark";
+import Seal from "./Seal.astro";
+import SplitMark from "./SplitMark.astro";
+
+interface Props {
+  theme?: "paper" | "dark";
+}
+const { theme = "paper" } = Astro.props;
+
+/** The mark's place on the 1200 by 650 stage. The CSS below puts it there too. */
+const MARK = { x: 396, y: 105, scale: 1.7 };
+
+/** Straight, an S in the middle, then straight into the tip. */
+function arrow([sx, sy]: readonly [number, number], [tx, ty]: readonly [number, number], lead: number, run: number) {
+  const way = tx > sx ? 1 : -1;
+  const a = sx + way * lead;
+  const b = tx - way * run;
+  const bend = (b - a) * 0.56;
+  return `M${sx} ${sy}H${a}C${a + bend} ${sy} ${b - bend} ${ty} ${b} ${ty}H${tx}`;
+}
+
+/** One long, thin barb, on the top of the line only. */
+function barb([tx, ty]: readonly [number, number], way: number, size: number) {
+  const p = (back: number, up: number) => `${tx - way * back * size} ${ty - up * size}`;
+  return `M${p(-2, -0.95)}C${p(18, 1.4)} ${p(40, 4.6)} ${p(64, 12)}C${p(55, 6)} ${p(48, 2)} ${p(45, -0.95)}Z`;
+}
+
+const items = CALLOUTS.map((callout) => {
+  const tip = [MARK.x + callout.to[0] * MARK.scale, MARK.y + callout.to[1] * MARK.scale] as const;
+  const way = tip[0] > callout.from[0] ? 1 : -1;
+  const crop = callout.crop && {
+    viewBox: `${callout.crop[0]} ${stripTop(callout.crop[2]) - 4} ${callout.crop[1]} 27`,
+    width: Math.round(callout.crop[1] * 0.66),
+  };
+  return { ...callout, crop, line: arrow(callout.from, tip, 10, 44), head: barb(tip, way, 1) };
+});
+---
+
+<section class:list={["key", theme]} id="splitmark" aria-labelledby="splitmark-title" data-splitmark-key>
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="splitmark-title">The whole song in one small mark.</h2>
+      <p>
+        A SplitMark shows what an artist says about how a song was made, and who shares it. This is a sample.
+        Making your own is coming to the Works Tracker.
+      </p>
+    </div>
+    <div class="stage">
+      <div class="mark">
+        <SplitMark id="splitmark-key" sealOpacity={theme === "paper" ? 0.12 : 0.18} size={408} />
+      </div>
+      {/* The strips without the seal, for the pieces shown beside the words on narrow windows. */}
+      <svg class="parts" width="0" height="0" aria-hidden="true">
+        <defs set:html={splitMarkContent(SAMPLE_SONG, "splitmark-parts", "words", 0)} />
+      </svg>
+      <ul>
+        {
+          items.map((item) => (
+            <li class:list={["callout", item.side, item.tone, `at-${item.key}`]}>
+              {item.crop ? (
+                <svg class="crop" viewBox={item.crop.viewBox} width={item.crop.width} height="18" aria-hidden="true">
+                  <use href="#splitmark-parts" />
+                </svg>
+              ) : (
+                <span class="crop">
+                  <Seal size={34} />
+                </span>
+              )}
+              <svg class="short" viewBox="0 0 44 40" width="44" height="40" aria-hidden="true">
+                <path class="line" d={arrow([44, 32], [3, 14], 3, 12)} />
+                <path class="head" d={barb([3, 14], -1, 0.42)} />
+              </svg>
+              <p>
+                <strong>{item.name}</strong> {item.text}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <svg class="arrows" viewBox="0 0 1200 650" aria-hidden="true">
+        <clipPath id="splitmark-gap">
+          <rect x={MARK.x + 2 * MARK.scale} y={MARK.y} width={8 * MARK.scale} height={240 * MARK.scale} />
+          <rect x={MARK.x + 230 * MARK.scale} y={MARK.y} width={8 * MARK.scale} height={240 * MARK.scale} />
+        </clipPath>
+        {
+          items.map((item) => (
+            <g class={item.tone}>
+              <path class="gap" clip-path="url(#splitmark-gap)" d={`${item.line} ${item.head}`} />
+              <path class="line" pathLength="1" d={item.line} />
+              <path class="head" d={item.head} />
+            </g>
+          ))
+        }
+      </svg>
+    </div>
+  </div>
+</section>
+
+<script>
+  // The arrows draw themselves once, when the key first scrolls into view.
+  // Without JavaScript, or with reduced motion, they're simply there.
+  const key = document.querySelector<HTMLElement>("[data-splitmark-key]");
+  const stage = key?.querySelector(".stage");
+  if (key && stage && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    key.dataset.arrows = "waiting";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        key.dataset.arrows = "drawn";
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(stage);
+  }
+</script>
+
+<style>
+  .key {
+    padding-block: clamp(3rem, 4.5vw, 4rem);
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  .key.paper {
+    --ground: #f3f1ea;
+    --plate: #fbfaf6;
+    --ink: #121614;
+    --soft: #4b544f;
+    --part: #1d8a3a;
+    --song: #dd6b0a;
+    --recording: #c4281c;
+    --seal: #6d766f;
+  }
+
+  .key.dark {
+    --ground: #0c110e;
+    --plate: #101412;
+    --ink: #f5f5f0;
+    --soft: var(--muted);
+    --part: #5fd16f;
+    --song: #f59a3c;
+    --recording: #f2604f;
+    --seal: #98a29c;
+  }
+
+  .part {
+    --tone: var(--part);
+  }
+
+  .song {
+    --tone: var(--song);
+  }
+
+  .recording {
+    --tone: var(--recording);
+  }
+
+  .seal {
+    --tone: var(--seal);
+  }
+
+  .intro {
+    max-width: 46rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .intro h2 {
+    margin-bottom: 0.4em;
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+  }
+
+  .intro p {
+    margin: 0;
+    color: var(--soft);
+    text-wrap: balance;
+  }
+
+  .stage {
+    position: relative;
+    /* The heading and the whole key fit one laptop screen, below the sticky header. */
+    width: min(100%, max(60rem - 2.5rem, (100svh - 19rem) * 1200 / 650));
+    margin: 1rem auto 0;
+    aspect-ratio: 1200 / 650;
+  }
+
+  .mark {
+    position: absolute;
+    left: 33%;
+    top: 16.154%;
+    width: 34%;
+  }
+
+  .mark :global(svg) {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.12));
+  }
+
+  .arrows {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 1.9;
+  }
+
+  .head {
+    fill: var(--tone);
+  }
+
+  /* A sliver of plate each side of an arrow where it crosses the mark's frame. */
+  .gap {
+    fill: none;
+    stroke: var(--plate);
+    stroke-width: 8;
+  }
+
+  .parts {
+    position: absolute;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each explanation stands on its underline, which sits exactly where its arrow starts. */
+  .callout {
+    position: absolute;
+    bottom: calc(100% - var(--y) - 1.5px);
+    width: 18.5%;
+  }
+
+  .callout p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.36;
+    color: var(--soft);
+    text-wrap: balance;
+  }
+
+  .callout strong {
+    color: var(--ink);
+  }
+
+  .callout p::after {
+    content: "";
+    display: block;
+    width: 50%;
+    height: 3px;
+    margin-top: 0.5rem;
+    background: var(--tone);
+  }
+
+  .left {
+    right: calc(100% - var(--x));
+    text-align: right;
+  }
+
+  .left p::after {
+    margin-left: auto;
+  }
+
+  .right {
+    left: var(--x);
+  }
+
+  .crop,
+  .short {
+    display: none;
+  }
+
+  /* The same points as `from` in data/splitmark.ts, over 1200 and 650. The
+     security policy allows no style attributes, so they're written out here. */
+  .at-lyrics {
+    --x: 22.333%;
+    --y: 12.923%;
+  }
+
+  .at-melody {
+    --x: 77.667%;
+    --y: 12.923%;
+  }
+
+  .at-vocals {
+    --x: 18.167%;
+    --y: 34.154%;
+  }
+
+  .at-instruments {
+    --x: 81.833%;
+    --y: 34.154%;
+  }
+
+  .at-production {
+    --x: 17.000%;
+    --y: 58.154%;
+  }
+
+  .at-seal {
+    --x: 83.000%;
+    --y: 53.846%;
+  }
+
+  .at-song {
+    --x: 18.167%;
+    --y: 79.385%;
+  }
+
+  .at-song-agreed {
+    --x: 81.833%;
+    --y: 76.000%;
+  }
+
+  .at-recording {
+    --x: 22.333%;
+    --y: 98.462%;
+  }
+
+  .at-recording-agreed {
+    --x: 77.667%;
+    --y: 96.615%;
+  }
+
+  /* Drawn in once: the line runs from the words to the mark, then the barb lands. */
+  @media (prefers-reduced-motion: no-preference) {
+    .arrows .line {
+      stroke-dasharray: 1;
+      transition: stroke-dashoffset 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .arrows .head,
+    .arrows .gap {
+      transition: opacity 0.25s 0.95s;
+    }
+
+    .key[data-arrows="waiting"] .arrows .line {
+      stroke-dashoffset: 1;
+    }
+
+    .key[data-arrows="waiting"] .arrows .head,
+    .key[data-arrows="waiting"] .arrows .gap {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .stage {
+      width: auto;
+      aspect-ratio: auto;
+      margin-top: 2rem;
+    }
+
+    .mark {
+      position: static;
+      width: min(18rem, 78vw);
+      margin-inline: auto;
+    }
+
+    .arrows {
+      display: none;
+    }
+
+    ul {
+      width: min(30rem, 100%);
+      margin: 2.75rem auto 0;
+      display: grid;
+      gap: 1.75rem;
+    }
+
+    .callout {
+      position: static;
+      width: auto;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 8.25rem 2.5rem minmax(0, 1fr);
+      gap: 0.4rem;
+      align-items: start;
+    }
+
+    .crop {
+      display: block;
+      justify-self: end;
+      margin-top: 0.1rem;
+    }
+
+    .crop :global(svg) {
+      color: var(--ink);
+    }
+
+    .short {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .left p::after {
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .callout {
+      grid-template-columns: 6.5rem 2rem minmax(0, 1fr);
+    }
+
+    .crop {
+      height: auto;
+    }
+  }
+</style>

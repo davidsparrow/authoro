@@ -3,6 +3,8 @@
 import Demo from "../components/Demo.astro";
 import LogoStrip from "../components/LogoStrip.astro";
 import Seal from "../components/Seal.astro";
+import SplitMarkKey from "../components/SplitMarkKey.astro";
+import SplitMarkLink from "../components/SplitMarkLink.astro";
 import Base from "../layouts/Base.astro";
 import { SPLASH_SUBTITLE, SPLASH_TITLE, TRACKER_APP_PATH } from "../site";
 
@@ -37,6 +39,7 @@ const statements = [
         <h1 id="splash-title" class="splash-title">{SPLASH_TITLE}</h1>
         <p class="tagline" data-tagline>{SPLASH_SUBTITLE}</p>
       </div>
+      <SplitMarkLink />
     </div>
     <div class="splash-foot">
       <LogoStrip />
@@ -62,6 +65,8 @@ const statements = [
       </ol>
     </div>
   </section>
+
+  <SplitMarkKey />
 
   <section class="section tracker" aria-labelledby="tracker-title">
     <div class="wrap tracker-cols">

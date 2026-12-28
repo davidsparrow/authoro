@@ -1,0 +1,38 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The tiny SplitMark on a splash screen: it leads down to the key that explains it.
+import SplitMark from "./SplitMark.astro";
+---
+
+<a class="splitmark-link" href="#splitmark" data-splitmark-link>
+  <SplitMark id="splitmark-tiny" drawing="icons" size={64} decorative />
+  <span>SplitMark</span>
+</a>
+
+<style>
+  .splitmark-link {
+    --plate: #101412;
+    display: inline-grid;
+    justify-items: center;
+    gap: 0.55rem;
+    padding: 0.25rem 0.5rem;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .splitmark-link span {
+    color: var(--muted);
+    border-bottom: 1px solid transparent;
+    transition:
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .splitmark-link:hover span {
+    color: var(--text);
+    border-bottom-color: var(--accent-bright);
+  }
+</style>
