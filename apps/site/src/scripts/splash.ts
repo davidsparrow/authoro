@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The home page's first frame: slow rings spreading from the seal, a few
-// drifting motes, and the moving line under the heading. Visitors who prefer
-// reduced motion get one still frame and a still line.
-
-import { TAGLINE_ENDINGS, TAGLINE_PREFIX } from "../site";
+// drifting motes. Visitors who prefer reduced motion get one still frame.
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -126,109 +123,8 @@ function startCanvas(canvas: HTMLCanvasElement, anchor: HTMLElement): void {
   reduceMotion.addEventListener("change", play);
 }
 
-/** How the moving line paces itself, in milliseconds. */
-const TYPE_MS = 52;
-const ERASE_MS = 26;
-const HOLD_MS = 1350;
-const LAST_HOLD_MS = 1800;
-const GAP_MS = 380;
-
-/**
- * Keeps the prefix in place and types each ending, waits, then erases it and
- * types the next, round and round. It starts on the first ending already
- * typed, which is what the page shows without JavaScript. It rests while the
- * tab or the splash is out of sight. Visitors who prefer reduced motion keep
- * the first ending, still, and if they switch it on mid-line the line stops on
- * a whole ending.
- */
-function startTagline(root: HTMLElement): void {
-  const live = root.querySelector<HTMLElement>("[data-tagline-live]");
-  if (!live || reduceMotion.matches || TAGLINE_ENDINGS.length < 2) return;
-
-  const prefix = document.createElement("span");
-  prefix.textContent = TAGLINE_PREFIX;
-  const typed = document.createElement("span");
-  const caret = document.createElement("span");
-  caret.className = "caret";
-  live.replaceChildren(prefix, typed, caret);
-
-  let index = 0;
-  let shown = TAGLINE_ENDINGS[0]!.length;
-  let phase: "hold" | "erase" | "gap" | "type" = "hold";
-  let timer = 0;
-  let still = false;
-  let onScreen = true;
-
-  const ending = () => TAGLINE_ENDINGS[index]!;
-
-  function render(): void {
-    typed.textContent = ending().slice(0, shown);
-    root.classList.toggle("is-moving", phase === "erase" || phase === "type");
-  }
-
-  function delay(): number {
-    if (phase === "hold") return index === TAGLINE_ENDINGS.length - 1 ? LAST_HOLD_MS : HOLD_MS;
-    if (phase === "erase") return ERASE_MS;
-    if (phase === "gap") return GAP_MS;
-    const last = ending()[shown - 1];
-    return last === "," ? 180 : TYPE_MS * (0.6 + Math.random() * 0.8);
-  }
-
-  function step(): void {
-    if (phase === "hold") {
-      phase = "erase";
-    } else if (phase === "erase") {
-      shown -= 1;
-      if (shown <= 0) {
-        shown = 0;
-        phase = "gap";
-      }
-    } else if (phase === "gap") {
-      index = (index + 1) % TAGLINE_ENDINGS.length;
-      phase = "type";
-    } else {
-      shown += 1;
-      if (shown >= ending().length) phase = "hold";
-    }
-    render();
-    schedule();
-  }
-
-  function schedule(): void {
-    window.clearTimeout(timer);
-    if (still || !onScreen || document.hidden) return;
-    timer = window.setTimeout(step, delay());
-  }
-
-  function setStill(value: boolean): void {
-    still = value;
-    if (still && phase !== "hold") {
-      // Rest on a whole ending, never half a word.
-      if (phase === "gap") index = (index + 1) % TAGLINE_ENDINGS.length;
-      shown = ending().length;
-      phase = "hold";
-      render();
-    }
-    root.classList.toggle("is-still", still);
-    schedule();
-  }
-
-  document.addEventListener("visibilitychange", schedule);
-  new IntersectionObserver(([entry]) => {
-    onScreen = entry?.isIntersecting ?? true;
-    schedule();
-  }).observe(root);
-  reduceMotion.addEventListener("change", () => setStill(reduceMotion.matches));
-
-  root.classList.add("is-running");
-  render();
-  schedule();
-}
-
 const canvas = document.querySelector<HTMLCanvasElement>("[data-splash-canvas]");
 const anchor = document.querySelector<HTMLElement>("[data-splash-seal]");
-const tagline = document.querySelector<HTMLElement>("[data-tagline]");
 if (canvas && anchor) startCanvas(canvas, anchor);
-if (tagline) startTagline(tagline);
 
 export {};

@@ -1,15 +1,13 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// A slow line of other companies' logos along the bottom of the splash, under
-// a caption that says what Authoro is. The list's own label says what the
-// logos are, and the note says what they aren't: none of these companies is
-// affiliated with Authoro. It pauses under the pointer, and visitors who
+// A slow line of other companies' logos along the bottom of the splash. The
+// list's own label says what the logos are, and the note says what they aren't:
+// none of these companies is affiliated with Authoro. It pauses under the pointer, and visitors who
 // prefer reduced motion get a still row they can scroll.
 import { STRIP_LOGOS } from "../data/logo-strip";
 ---
 
 <div class="logo-strip" data-logo-strip>
-  <p class="caption">Your creative provenance hub.</p>
   <div class="window">
     <ul class="track" data-logo-track aria-label="Some of the services creators use">
       {
@@ -38,17 +36,6 @@ import { STRIP_LOGOS } from "../data/logo-strip";
     justify-items: center;
     gap: 0.9rem;
     padding-bottom: 1.1rem;
-  }
-
-  .caption {
-    margin: 0;
-    padding-inline: 1.25rem;
-    text-align: center;
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--faint);
   }
 
   .note {

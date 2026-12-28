@@ -1,11 +1,12 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // The site header stays at the top of the window on every page: the name on
-// the left, then Add Work, GitHub, Login and the menu button on the right. The
+// the left, then Online Works Tracker, GitHub, Login and the menu button on the
+// right. The Works Tracker's own page leaves out the first, which leads there. The
 // page links live in the menu, a panel that slides in from the right. It's a
 // popover, so it opens without JavaScript, and Escape or a click outside closes
 // it. Browsers without popovers still have every link in the footer.
-import { REPO_URL, TRACKER_APP_PATH } from "../site";
+import { REPO_URL } from "../site";
 import Seal from "./Seal.astro";
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 const { overlay = false } = Astro.props;
 const here = Astro.url.pathname;
+const onTrackerPage = here.startsWith("/works-tracker");
 const links = [
   { href: "/works-tracker/", label: "Works Tracker" },
   { href: "/resources/", label: "Resources" },
@@ -30,10 +32,16 @@ const links = [
       <Seal size={28} />
       <span class="brand-name">Authoro</span>
     </a>
-    <div class="ends">
-      <a class="add-work" href={`${TRACKER_APP_PATH}#/new`} data-add-work>Add Work</a>
+    <div class:list={["ends", { "has-tracker": !onTrackerPage }]}>
+      {
+        !onTrackerPage && (
+          <a class="to-tracker" href="/works-tracker/" data-to-tracker>
+            <span class="wide-only">Online&nbsp;</span>Works Tracker
+          </a>
+        )
+      }
       <a class="round github" href={REPO_URL} aria-label="Authoro on GitHub" title="Authoro on GitHub">
-        <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="26" height="26" fill="currentColor" aria-hidden="true">
           <path
             d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
           ></path>
@@ -75,6 +83,13 @@ const links = [
         ))
       }
       <li class="narrow-only"><a href={REPO_URL}>GitHub</a></li>
+      {
+        !onTrackerPage && (
+          <li class="narrow-only">
+            <a href="/cloud/#early-access">Login</a>
+          </li>
+        )
+      }
     </ul>
   </nav>
 </header>
@@ -158,9 +173,9 @@ const links = [
     margin-left: auto;
   }
 
-  /* Add Work and Login share a shape: a pill as tall as the round buttons,
+  /* Online Works Tracker and Login share a shape: a pill as tall as the round buttons,
      with the word in the middle. */
-  .add-work,
+  .to-tracker,
   .login a {
     display: inline-flex;
     align-items: center;
@@ -176,13 +191,13 @@ const links = [
     white-space: nowrap;
   }
 
-  .add-work {
+  .to-tracker {
     background: var(--orange);
     color: var(--orange-ink);
     transition: background-color 0.15s;
   }
 
-  .add-work:hover {
+  .to-tracker:hover {
     background: var(--orange-hover);
   }
 
@@ -192,16 +207,22 @@ const links = [
     width: var(--control);
     height: var(--control);
     padding: 0;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: 50%;
     background: none;
     color: var(--muted);
     cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
   }
 
+  /* The circle has Login's outline, so its edge lines up with the pills. */
   .round:hover {
+    border-color: var(--line-strong);
     color: var(--text);
-    background: rgb(255 255 255 / 0.06);
+    background: rgb(255 255 255 / 0.08);
   }
 
   .login {
@@ -359,7 +380,21 @@ const links = [
     }
   }
 
-  /* Phones: a smaller name, and GitHub moves into the menu to make room. */
+  /* Narrow windows: GitHub and Login move into the menu to make room for the
+     tracker button, which gets a shorter name. */
+  @media (max-width: 36rem) {
+    .ends .github,
+    .has-tracker .login,
+    .wide-only {
+      display: none;
+    }
+
+    .narrow-only {
+      display: list-item;
+    }
+  }
+
+  /* Phones: a smaller name. */
   @media (max-width: 30rem) {
     .bar {
       gap: 0.5rem;
@@ -374,24 +409,17 @@ const links = [
       gap: 0.3rem;
     }
 
-    .add-work,
+    .to-tracker,
     .login a {
       padding: 0 0.8rem;
       font-size: 0.9rem;
-    }
-
-    .ends .github {
-      display: none;
-    }
-
-    .narrow-only {
-      display: list-item;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .site-header,
-    .add-work,
+    .round,
+    .to-tracker,
     .login a,
     .login-tip,
     .menu,

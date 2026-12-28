@@ -10,15 +10,18 @@
   --muted: #9aa6a0;
   --faint: #6c7872;
   --accent: #39b54a;
+  --accent-bright: #5fd16f;
   --accent-soft: #173a1e;
   --accent-ink: #04170a;
+  --orange: #f28c28;
+  --orange-ink: #1f0e00;
   --warn: #f0b429;
   --warn-soft: #3a2d0b;
   --danger: #ef6461;
   --danger-soft: #3d1615;
   --radius: 10px;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 
@@ -84,56 +87,299 @@ code,
 
 /* Layout */
 
+/* The header matches the website's (apps/site/src/components/Header.astro).
+   Its sizes are in px because the tracker's text is set a little smaller. */
 .topbar {
+  --control: 36.8px;
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.7rem 1.25rem;
-  background: rgba(10, 12, 11, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgb(10 12 11 / 0.95);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.brand {
+.topbar .bar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 16px;
+  width: min(1152px, 100% - 40px);
+  height: 72px;
+  margin-inline: auto;
+}
+.brand,
+.brand a {
+  display: inline-flex;
+  align-items: center;
   color: var(--text);
   text-decoration: none;
+  white-space: nowrap;
+}
+.brand {
+  gap: 0.28em;
   font-family: var(--serif);
-  font-size: 1.15rem;
+  font-size: 29.12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
-.brand svg {
-  width: 26px;
-  height: 26px;
+.brand-home {
+  gap: 9.6px;
 }
-.topbar nav {
+.brand-home svg {
+  display: block;
+  color: var(--accent);
+}
+/* Newsreader's letters sit high in their box: this lowers their middle to the
+   middle of the seal, as on the website. */
+.brand-name,
+.brand-app {
+  translate: 0 0.13em;
+}
+.brand .brand-app {
+  align-items: baseline;
+  gap: 0.28em;
+}
+.version {
+  font-size: 0.55em;
+  letter-spacing: 0;
+}
+.topbar .ends {
   display: flex;
-  gap: 0.25rem;
-  margin-left: 0.5rem;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
-.topbar nav a {
+.topbar .pages {
+  display: flex;
+  gap: 4px;
+  margin-right: 8px;
+}
+.topbar .pages a {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control);
+  padding: 0 12px;
+  border-radius: 999px;
   color: var(--muted);
+  font-size: 15.2px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  padding: 0.35rem 0.6rem;
-  border-radius: 6px;
+  white-space: nowrap;
 }
-.topbar nav a[aria-current="page"],
-.topbar nav a:hover {
+.topbar .pages a:hover {
   color: var(--text);
-  background: var(--surface-2);
+  background: rgb(255 255 255 / 0.06);
 }
-.topbar .spacer {
-  flex: 1;
+.topbar .pages a[aria-current="page"] {
+  color: var(--accent-bright);
+  background: rgb(95 209 111 / 0.1);
 }
-.backup-status {
-  font-size: 0.85rem;
+
+/* Backup Now, with a badge on its top right corner and a note on hover. The
+   dialog for saving a backup is in here too, so these stay on the button. */
+.backup {
+  position: relative;
+  display: inline-flex;
+}
+.backup > button {
+  white-space: nowrap;
+}
+.backup-badge {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  width: 21px;
+  height: 21px;
+  filter: drop-shadow(0 0 2px var(--bg));
+}
+.backup-tip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: max-content;
+  max-width: min(290px, 100vw - 40px);
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12.8px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -3px;
+  transition:
+    opacity 0.15s,
+    translate 0.15s,
+    visibility 0.15s;
+}
+.backup-tip::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  right: 17px;
+  border: 5px solid transparent;
+  border-bottom-color: var(--text);
+}
+.backup:has(> :is(button, .backup-badge):hover) .backup-tip,
+.backup:has(> button:focus-visible) .backup-tip {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+}
+
+/* The website's menu: a dark panel from the right. */
+.menu {
+  --control: 36.8px;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(320px, 86vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 16px 20px 32px;
+  overflow-y: auto;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: #0d100e;
+  color: var(--text);
+  box-shadow: -24px 0 48px rgb(0 0 0 / 0.45);
+  translate: 100% 0;
+  transition:
+    translate 0.25s ease,
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+}
+.menu:popover-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5.6px;
+  translate: 0 0;
+}
+@starting-style {
+  .menu:popover-open {
+    translate: 100% 0;
+  }
+}
+.menu::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color 0.25s,
+    display 0.25s allow-discrete,
+    overlay 0.25s allow-discrete;
+}
+.menu:popover-open::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+@starting-style {
+  .menu:popover-open::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+.menu .menu-close {
+  flex: none;
+  margin: 0 0 14px auto;
+}
+.menu a {
+  display: inline-block;
+  padding: 8px 13.6px;
+  border-radius: 999px;
   color: var(--muted);
+  font-size: 16.8px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  text-decoration: none;
 }
-.backup-status.stale {
-  color: var(--warn);
+.menu a:hover {
+  color: var(--text);
+  background: rgb(255 255 255 / 0.06);
+}
+.menu a[aria-current="page"] {
+  color: var(--accent-bright);
+  background: rgb(95 209 111 / 0.1);
+}
+.menu-pages {
+  display: none;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5.6px;
+  margin-bottom: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 860px) {
+  .topbar .pages {
+    display: none;
+  }
+  .menu-pages {
+    display: flex;
+  }
+}
+/* Phones: the tracker's name goes under Authoro's. */
+@media (max-width: 580px) {
+  .topbar .bar {
+    gap: 8px;
+  }
+  .brand {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    font-size: 23.2px;
+    gap: 0;
+  }
+  .brand-home {
+    grid-column: 1 / -1;
+    gap: 7.2px;
+  }
+  .brand .brand-app {
+    grid-column: 1 / -1;
+    padding-left: 35.2px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .brand-dot {
+    display: none;
+  }
+  .version {
+    font-size: 0.85em;
+  }
+}
+@media (max-width: 480px) {
+  .topbar .bar {
+    height: 64px;
+  }
+}
+/* The smallest phones: the tracker's name starts under the seal. */
+@media (max-width: 350px) {
+  .brand .brand-app {
+    padding-left: 0;
+  }
+  .backup > button {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}
+@supports not selector(:popover-open) {
+  .menu,
+  .menu-button {
+    display: none;
+  }
+  .topbar .pages {
+    display: flex;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backup-tip,
+  .menu,
+  .menu::backdrop {
+    transition: none;
+  }
 }
 
 main {
@@ -190,26 +436,35 @@ hr {
 
 /* Controls */
 
+/* The website header's pills: an outline, or solid green for the main one. */
 button,
 .button {
   font: inherit;
+  font-size: 15.2px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.55rem 1rem;
-  border-radius: 8px;
+  min-height: 36.8px;
+  padding: 6px 16px;
+  border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: var(--surface-2);
+  background: none;
   color: var(--text);
   cursor: pointer;
   text-decoration: none;
   line-height: 1.2;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
 }
-button:hover,
+button:hover:not(:disabled),
 .button:hover {
-  border-color: var(--muted);
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
 }
 button.primary,
 .button.primary {
@@ -217,24 +472,47 @@ button.primary,
   border-color: var(--accent);
   color: var(--accent-ink);
 }
-button.primary:hover {
-  filter: brightness(1.08);
+button.primary:hover:not(:disabled),
+.button.primary:hover {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+  color: var(--accent-ink);
 }
 button.danger {
   color: var(--danger);
-  border-color: var(--danger-soft);
+  border-color: #6d2422;
+}
+button.danger:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
 }
 button.link {
   background: none;
   border: 0;
+  min-height: 0;
   padding: 0;
   color: var(--accent);
   font-weight: 500;
 }
 button.small,
 .button.small {
-  padding: 0.3rem 0.65rem;
+  min-height: 29px;
+  padding: 3px 12px;
   font-size: 0.85rem;
+}
+button.round {
+  width: var(--control);
+  height: var(--control);
+  min-height: 0;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 50%;
+  color: var(--muted);
+}
+button.round:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--text);
+  background: rgb(255 255 255 / 0.08);
 }
 button:disabled {
   opacity: 0.5;
@@ -844,9 +1122,6 @@ dialog::backdrop {
 }
 
 @media (max-width: 640px) {
-  .topbar nav {
-    display: none;
-  }
   h1 {
     font-size: 1.6rem;
   }

@@ -3,6 +3,10 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 
+/** The badge's note once everything is backed up, e.g. `Last Backup: Fri September 25, 2026 9:21pm`. */
+export const LAST_BACKUP =
+  /^Last Backup: (Sun|Mon|Tue|Wed|Thu|Fri|Sat) [A-Z][a-z]+ \d{1,2}, \d{4} \d{1,2}:\d{2}[ap]m$/;
+
 export function trackerUrl(testInfo: TestInfo): string {
   const { target, port } = testInfo.project.metadata as { target: "file" | "http"; port: number };
   return target === "file"

@@ -16,6 +16,7 @@
 
 import { fingerprintDocument, fingerprintPastedText, inferMediaType, type Source } from "@authoro/core";
 import { buildBackup, backupFileName, type ReadBackup } from "../model/backup";
+import { BACKUP_SUMMARY, restoredSummary } from "../model/backup-state";
 import { nextEntry, type HistoryFields } from "../model/history";
 import { newId, now } from "../model/ids";
 import {
@@ -867,9 +868,9 @@ export class TrackerStore {
     return { bytes, fileName: backupFileName(new Date(createdAt)), createdAt };
   }
 
-  /** Notes a saved backup: the date the top bar shows, and an entry in the history. */
+  /** Notes a saved backup: the date the header shows, and an entry in the history. */
   async recordBackup(createdAt: string): Promise<void> {
-    if (this.data.profile) await this.updateProfile({ lastBackupAt: createdAt }, "Made a backup");
+    if (this.data.profile) await this.updateProfile({ lastBackupAt: createdAt }, BACKUP_SUMMARY);
   }
 
   /** Replaces everything in this browser with a checked backup. */
@@ -902,7 +903,7 @@ export class TrackerStore {
         action: "import",
         store: "backup",
         recordId: "backup",
-        summary: `Restored a backup made ${backup.manifest.createdAt}`,
+        summary: restoredSummary(backup.manifest.createdAt),
       },
       backup.manifest,
     );

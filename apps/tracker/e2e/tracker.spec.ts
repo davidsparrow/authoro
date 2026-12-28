@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import {
+  LAST_BACKUP,
   addPerson,
   choose,
   m4a,
@@ -366,12 +367,12 @@ test("backup, delete everything, import, and get it all back", async ({ page }, 
   await expect(page.getByTestId("backup-status")).toHaveText("No backup yet");
 
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Back up", exact: true }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Backup Now" }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^authoro-backup-\d{4}-\d{2}-\d{2}\.zip$/);
   const backupPath = testInfo.outputPath("backup.zip");
   await download.saveAs(backupPath);
-  await expect(page.getByTestId("backup-status")).toHaveText("Backed up today");
+  await expect(page.getByTestId("backup-status")).toHaveText(LAST_BACKUP);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Your data" }).click();
   await expect(page.getByTestId("chain-status")).toContainText("Intact");
