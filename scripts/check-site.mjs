@@ -470,7 +470,7 @@ for (const viewport of [
 // load under that policy and are where the manifest says.
 await visit("/app/", {
   check: async (page) => {
-    await page.getByTestId("storage-note").waitFor({ timeout: 10_000 });
+    await page.getByTestId("welcome-note").waitFor({ timeout: 10_000 });
     const cdp = await page.context().newCDPSession(page);
     const manifest = await cdp.send("Page.getAppManifest");
     if (!manifest.url.endsWith("/app/manifest.webmanifest") || manifest.errors.length > 0 || !manifest.data) {

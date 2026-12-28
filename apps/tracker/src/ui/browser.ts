@@ -20,6 +20,16 @@ export function runsStandalone(): boolean {
 }
 
 /**
+ * For links to the website. From a downloaded file or an installed app it opens
+ * beside the tracker: going there in its place would leave no way back.
+ */
+export function besideTracker(): { target?: "_blank"; rel?: "noopener" } {
+  return window.location.protocol === "file:" || runsStandalone()
+    ? { target: "_blank", rel: "noopener" }
+    : {};
+}
+
+/**
  * Where an app added from Safari runs: "home-screen" on an iPhone or iPad,
  * "dock" on a Mac, or null in a browser tab or another browser's app. An app
  * added from Safari keeps its own records, apart from Safari's. Home Screen

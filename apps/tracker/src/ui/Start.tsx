@@ -6,7 +6,7 @@ import { navigate, useAction, useStore } from "./app-state";
 import { CoffeeStrip } from "./CoffeeStrip";
 import { Choices, Seal, TextField } from "./components";
 import { ImportBackup } from "./ImportBackup";
-import { StorageNote } from "./DataPanel";
+import { WelcomeNote } from "./DataPanel";
 
 export function Welcome() {
   return (
@@ -16,8 +16,7 @@ export function Welcome() {
       </div>
       <h1 style={{ marginTop: "1rem" }}>Authoro Works Tracker</h1>
       <p class="muted">
-        Keep your songs, versions, splits, media and paperwork on your own machine. Nothing you add is sent
-        anywhere.
+        Store all versions, documents, timelines, and paperwork around your Work's Provenance.
       </p>
       <div class="card" style={{ textAlign: "left", marginTop: "2rem" }}>
         <h2>Have a backup?</h2>
@@ -31,7 +30,7 @@ export function Welcome() {
           Set up the tracker
         </a>
       </div>
-      <StorageNote />
+      <WelcomeNote />
     </div>
   );
 }
