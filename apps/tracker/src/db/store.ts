@@ -14,17 +14,26 @@
  * chain.
  */
 
-import { fingerprintDocument, fingerprintPastedText, inferMediaType, type Source } from "@authoro/core";
+import {
+  AI_LEVELS,
+  fingerprintDocument,
+  fingerprintPastedText,
+  inferMediaType,
+  type AiLevel,
+  type Source,
+} from "@authoro/core";
 import { buildBackup, backupFileName, type ReadBackup } from "../model/backup";
 import { BACKUP_SUMMARY, restoredSummary } from "../model/backup-state";
 import { nextEntry, type HistoryFields } from "../model/history";
 import { newId, now } from "../model/ids";
+import { columnStatus, type ShareColumn } from "../model/shares";
 import {
   attributeSchema,
   contributorSchema,
   documentSchema,
   emptyData,
   mediaSchema,
+  NOTHING_AGREED,
   personSchema,
   profileSchema,
   songSchema,
@@ -36,12 +45,14 @@ import {
   type LensId,
   type Media,
   type OutsideDocument,
+  type PartId,
   type Person,
   type Profile,
   type Song,
   type TrackerData,
   type VersionKind,
 } from "../model/schema";
+import { PART_LABELS, RIGHTS } from "../model/splitmark";
 import { ALL_STORES, openTrackerDb, type RecordStore, type TrackerDatabase } from "./db";
 
 /** The records that carry sources: where each was made, kept or sent. */
@@ -55,6 +66,23 @@ export type SourceTarget = { store: "songs" | "attributes" | "documents"; id: st
 function withSources<T extends { sources: Source[] }>(record: T): T {
   return Array.isArray(record.sources) ? record : { ...record, sources: [] };
 }
+
+/**
+ * Songs and people saved before SplitMark have no levels, ticks or parts. As
+ * with sources, they're filled in on read. What was recorded then is untouched.
+ */
+function withSplitMark(song: Song): Song {
+  return {
+    ...song,
+    levels: song.levels ?? {},
+    agreed: song.agreed ?? NOTHING_AGREED,
+    showShares: song.showShares ?? false,
+  };
+}
+const withParts = (contributor: Contributor): Contributor => ({
+  ...contributor,
+  parts: contributor.parts ?? null,
+});
 
 /** Web Crypto hashes a whole file in memory, so larger files are stored but not fingerprinted. */
 export const MAX_FINGERPRINT_BYTES = 100 * 1024 * 1024;
@@ -123,6 +151,8 @@ export async function lyricsRecord(text: string): Promise<Song["lyrics"]> {
   const fingerprint = await fingerprintPastedText(text);
   return { text, contentHash: fingerprint.contentHash, textHash: fingerprint.textHash! };
 }
+
+const BOTH: ShareColumn[] = ["compositionShare", "masterShare"];
 
 let lastStamp = 0;
 
@@ -224,8 +254,8 @@ export class TrackerStore {
     this.data = sortData({
       profile: profiles[0] ?? null,
       people,
-      songs: songs.map(withSources),
-      contributors,
+      songs: songs.map((song) => withSplitMark(withSources(song))),
+      contributors: contributors.map(withParts),
       attributes: attributes.map(withSources),
       media,
       documents: documents.map(withSources),
@@ -624,6 +654,10 @@ export class TrackerStore {
       firstVersionId: source.firstVersionId ?? source.id,
       versionKind: kind,
       versionNote: note,
+      // A version is a different recording, so nothing said about the first one carries over.
+      levels: {},
+      agreed: NOTHING_AGREED,
+      showShares: false,
       aspects: {},
       lyrics: kind === "translation" ? null : source.lyrics,
       createdAt: stamps[0],
@@ -643,6 +677,62 @@ export class TrackerStore {
       })),
     });
     return song;
+  }
+
+  // ---- the SplitMark --------------------------------------------------------
+
+  /** Records the level the person picked for one part, or null to leave it undeclared again. */
+  async declareLevel(songId: string, part: PartId, level: AiLevel | null): Promise<void> {
+    const song = this.song(songId);
+    const declaredBy = this.data.profile?.selfPersonId;
+    if (!song || !declaredBy || (song.levels[part]?.level ?? null) === level) return;
+    const levels = { ...song.levels };
+    if (level) levels[part] = { level, declaredBy, declaredAt: now() };
+    else delete levels[part];
+    await this.updateSong(
+      { ...song, levels },
+      `${PART_LABELS[part]} on "${song.title}": ${level ? AI_LEVELS[level].declaration : "set back to not declared"}`,
+    );
+  }
+
+  /** Records, or takes back, that everyone who needs to agree has agreed on the shares. */
+  async setAgreed(songId: string, column: ShareColumn, agreed: boolean): Promise<void> {
+    const song = this.song(songId);
+    const declaredBy = this.data.profile?.selfPersonId;
+    if (!song || !declaredBy || (song.agreed[column] !== null) === agreed) return;
+    if (agreed && !columnStatus(this.contributorsOf(songId).map((person) => person[column])).complete) {
+      throw new Error("The shares must total exactly 100.00 first, with none left blank.");
+    }
+    const strip = RIGHTS[column].label.toLowerCase();
+    await this.updateSong(
+      { ...song, agreed: { ...song.agreed, [column]: agreed ? { declaredBy, declaredAt: now() } : null } },
+      agreed
+        ? `Said everyone has agreed on the ${strip} shares of "${song.title}"`
+        : `Took back that everyone has agreed on the ${strip} shares of "${song.title}"`,
+    );
+  }
+
+  /**
+   * The change that clears a song's ticks, saved together with the change to
+   * its shares or people. A tick is about exact people and exact shares, so it
+   * never outlives them, and putting the old numbers back doesn't restore it.
+   */
+  private clearAgreed(songId: string, columns: ShareColumn[], why: string): Change[] {
+    const song = this.song(songId);
+    const ticked = columns.filter((column) => song?.agreed[column]);
+    if (!song || ticked.length === 0) return [];
+    const agreed = { ...song.agreed };
+    for (const column of ticked) agreed[column] = null;
+    const strips = ticked.map((column) => RIGHTS[column].label.toLowerCase()).join(" and ");
+    return [
+      {
+        kind: "put",
+        store: "songs",
+        record: { ...song, agreed, updatedAt: now() },
+        action: "update",
+        summary: `Cleared "everyone agreed" for the ${strips} on "${song.title}": ${why}`,
+      },
+    ];
   }
 
   // ---- contributors and shares --------------------------------------------
@@ -669,6 +759,13 @@ export class TrackerStore {
       action: exists ? "update" : "create",
       summary: exists ? `Updated ${name} on "${title}"` : `Added ${name} to "${title}"`,
     });
+    const before = this.data.contributors.find((record) => record.id === contributor.id);
+    if (!before || before.personId !== contributor.personId) {
+      changes.push(...this.clearAgreed(contributor.songId, BOTH, "the people changed"));
+    } else {
+      const changed = BOTH.filter((column) => before[column] !== contributor[column]);
+      changes.push(...this.clearAgreed(contributor.songId, changed, "the shares changed"));
+    }
     await this.commit(changes);
   }
 
@@ -682,13 +779,14 @@ export class TrackerStore {
         id: contributorId,
         summary: `Removed ${personName(this.person(contributor.personId))} from "${this.song(contributor.songId)?.title ?? "a song"}"`,
       },
+      ...this.clearAgreed(contributor.songId, BOTH, "the people changed"),
     ]);
   }
 
   /** Sets one share column for several contributors at once. */
   async setShares(
     songId: string,
-    column: "compositionShare" | "masterShare",
+    column: ShareColumn,
     shares: ReadonlyMap<string, number | null>,
   ): Promise<void> {
     const title = this.song(songId)?.title ?? "a song";
@@ -704,7 +802,9 @@ export class TrackerStore {
         action: "update",
         summary: `Changed ${personName(this.person(contributor.personId))}'s ${label} share on "${title}"`,
       }));
-    if (changes.length) await this.commit(changes);
+    if (changes.length) {
+      await this.commit([...changes, ...this.clearAgreed(songId, [column], "the shares changed")]);
+    }
   }
 
   // ---- materials and documents ----------------------------------------------

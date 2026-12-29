@@ -2,7 +2,20 @@
 
 The Works Tracker was the Song Tracker until 0.5.0. Each release is one file, `authoro-works-tracker.html` (`authoro-song-tracker.html` before 0.5.0), published with its SHA-256 checksum on the [releases page](https://github.com/davidsparrow/authoro/releases). The release workflow takes its notes from the section below that matches the version.
 
+## 0.9.0
+
+- **SplitMark replaces the stamps.** Each song now has one small mark instead of five stamps. Five strips show how much AI you say was used for the lyrics, the melody, the vocals, the instruments, and the production, mix and master. Two more show how the song and the recording are shared. You'll see it on the song's page, in your song list, on the split sheet and in the Authoro Kit, where `splitmark.svg` replaces `stamps.svg`.
+- **You pick a level.** For each part, choose none, very little, little, moderate, heavy, very heavy or all. Nothing measures or checks it, no percentage is ever shown, and the parts are never added up. A part you leave alone is a dotted outline.
+- **Your old answers are kept.** The tracker used to ask only whether AI was used, not how much, so it can't turn those answers into levels for you. The strips start dotted, and each old answer is shown beside its strip, word for word, until you pick. "Instruments and production" was one part and is now split between two strips, so that answer is shown beside both. What people worked on keeps its old wording until you change it.
+- **Tick when everyone has agreed.** Once a strip's shares total exactly 100.00, you can tick it to say everyone who needs to agree has agreed. If the shares or the people change, the tick clears, and the history says why.
+- **Save it as a picture.** PNG or SVG, light or dark, with a solid background or a clear one. The shares stay hidden unless you turn them on for that song. Keep it off the cover you send to stores: Apple's rules on cover art could get a release turned down.
+- **Shares for the whole song.** People and shares can now hold both kinds of share whatever your part was. Press **Add master shares** or **Add composition shares** to fill in the other strip.
+- **Backups and song files.** Backups from every earlier version still import, and so do earlier song files. Backups and song files made from now on need 0.9.0 or later. If you use a downloaded copy, don't go back to an older one with the same records: it doesn't know about levels and would drop them from any song it saves.
+- **Also new since 0.8.0:** a shorter welcome, and a steaming cup at the end of the coffee strip. They were written up as 0.8.1, which wasn't released on its own.
+
 ## 0.8.1
+
+Not released on its own. These changes came out with 0.9.0.
 
 - **A shorter welcome.** The first screen now says what matters in a short list: no login, nothing uploaded, what deletes your records, and what's coming. The details for your browser are still under **Your data**. In a Safari tab, the first screen also keeps the note about Safari's 7-day rule.
 - **A cup at the end.** The last drawing in the coffee strip is now a steaming cup of coffee.

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import "fake-indexeddb/auto";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join, resolve } from "node:path";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { songFileBundle, summarize } from "../src/db/import-song";
@@ -16,7 +18,7 @@ import {
   type SongFileInput,
 } from "../src/model/song-file";
 
-/** Written by skills/authoro/scripts/song_file.py from its own example. */
+/** Written by the skill's script before SplitMark: a version 1 song file. */
 const fromSkill = new Uint8Array(
   readFileSync(resolve(import.meta.dirname, "fixtures/paper-lanterns.authoro-song.zip")),
 );
@@ -27,10 +29,10 @@ const description: SongFileInput = {
   title: "Glass Harbour",
   lenses: ["songwriter"],
   lyrics: "Glass harbour, hold the light",
-  declarations: { lyrics: "manual" },
+  levels: { lyrics: "none" },
   people: [
     { name: "Sam Rivera", you: true, compositionShare: 66.67 },
-    { name: "Jo Okafor", role: "Co-writer", aspects: ["music"], compositionShare: 33.33 },
+    { name: "Jo Okafor", role: "Co-writer", parts: ["melody"], compositionShare: 33.33 },
   ],
   materials: [
     { label: "Voice memo", file: "files/memo.wav" },
@@ -65,10 +67,34 @@ describe("song files", () => {
     expect(read.manifest.generator).toBe("test");
   });
 
-  it("reads the file the skill's script writes", async () => {
+  it("reads the file the skill's script writes today", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "authoro-song-"));
+    try {
+      const script = resolve(import.meta.dirname, "../../../skills/authoro/scripts/song_file.py");
+      const song = JSON.parse(execFileSync("python3", [script, "example"], { encoding: "utf8" }));
+      for (const entry of [...song.materials, ...song.documents]) {
+        if (!entry.file) continue;
+        entry.file = basename(entry.file);
+        writeFileSync(join(folder, entry.file), `fictional ${entry.file}`);
+      }
+      writeFileSync(join(folder, "song.json"), JSON.stringify(song));
+      const out = join(folder, "paper-lanterns.authoro-song.zip");
+      execFileSync("python3", [script, "build", join(folder, "song.json"), "--out", out]);
+      const read = await readSongFile(new Uint8Array(readFileSync(out)));
+      expect(read.manifest.schema).toBe(SONG_FILE_SCHEMA);
+      expect(read.song.levels).toEqual({ lyrics: "none", melody: "very-little" });
+      expect(read.song.people[0]).toMatchObject({ name: "Sam Rivera", parts: ["lyrics", "melody"] });
+      expect(read.files.size).toBe(2);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("still reads a version 1 file, with its answers as they were given", async () => {
     const read = await readSongFile(fromSkill);
     expect(read.song.title).toBe("Paper Lanterns");
     expect(read.song.declarations).toEqual({ lyrics: "manual", music: "ai-assisted" });
+    expect(read.song.levels).toEqual({});
     expect(read.song.sources[0]).toMatchObject({ action: "made", tool: "Suno" });
     expect(read.files.size).toBe(2);
   });
@@ -134,9 +160,13 @@ describe("song files", () => {
       return zipSync({ "manifest.json": strToU8(JSON.stringify(manifest)), "song.json": songBytes });
     };
     const base = { ...description, materials: [] };
-    expect(
-      (await problemsOf(await withManifest({ ...base, declarations: { lyrics: "mostly" } })))[0],
-    ).toMatch(/^song\.json declarations\.lyrics/);
+    expect((await problemsOf(await withManifest({ ...base, levels: { lyrics: "mostly" } })))[0]).toMatch(
+      /^song\.json levels\.lyrics/,
+    );
+    // A version 2 file can't carry version 1 answers: they would be lost without a word.
+    expect(await problemsOf(await withManifest({ ...base, declarations: { lyrics: "manual" } }))).not.toEqual(
+      [],
+    );
     expect(
       await problemsOf(
         await withManifest({
@@ -157,11 +187,11 @@ describe("song files", () => {
 
   it("tells a backup and a newer song file apart from a bad file", async () => {
     const backup = zipSync({
-      "manifest.json": strToU8(JSON.stringify({ schema: "authoro-tracker/2", kind: "backup" })),
+      "manifest.json": strToU8(JSON.stringify({ schema: "authoro-tracker/3", kind: "backup" })),
     });
     expect((await problemsOf(backup))[0]).toMatch(/tracker backup/);
     const newer = zipSync({
-      "manifest.json": strToU8(JSON.stringify({ schema: "authoro-song-file/2", kind: "song" })),
+      "manifest.json": strToU8(JSON.stringify({ schema: "authoro-song-file/3", kind: "song" })),
     });
     expect((await problemsOf(newer))[0]).toMatch(/newer Works Tracker/);
     expect(await problemsOf(strToU8("not a zip"))).toEqual(["This isn't a zip file the tracker can read."]);
@@ -202,6 +232,8 @@ describe("adding a song file", () => {
     expect(song.lyrics?.text).toContain("Paper lanterns");
     expect(song.aspects.lyrics).toMatchObject({ answer: "manual", declaredBy: self });
     expect(song.aspects.music).toMatchObject({ answer: "ai-assisted", declaredBy: self });
+    expect(song.levels).toEqual({});
+    expect(store.contributorsOf(song.id)[1]).toMatchObject({ parts: null, aspects: ["music"] });
     expect(song.sources).toEqual([
       { action: "made", tool: "Suno", date: "2026-11-02", note: "Arrangement demo" },
     ]);
@@ -236,6 +268,16 @@ describe("adding a song file", () => {
     expect(store.media(documents[0]!.mediaId)?.name).toBe("002-suno-terms.pdf");
 
     expect(await verifyChain(store.data.history)).toMatchObject({ ok: true });
+  });
+
+  it("records levels and parts from a version 2 file, and ticks nothing", async () => {
+    const song = await add(await buildSongFile(description, new Map([["files/memo.wav", memo]]), "test"));
+    expect(song.levels).toMatchObject({
+      lyrics: { level: "none", declaredBy: store.data.profile!.selfPersonId },
+    });
+    expect(song.aspects).toEqual({});
+    expect(song.agreed).toEqual({ compositionShare: null, masterShare: null });
+    expect(store.contributorsOf(song.id)[1]).toMatchObject({ parts: ["melody"], aspects: [] });
   });
 
   it("matches people already in the directory and never replaces a song", async () => {

@@ -6,27 +6,19 @@
  */
 
 import { personName, type TrackerStore } from "../db/store";
-import { stampAspects } from "../model/aspects";
-import { sectionsFor } from "../model/lenses";
 import type { Song } from "../model/schema";
-import { columnStatus, formatShare, SHARE_COLUMNS, type ShareColumn } from "../model/shares";
+import { columnStatus, formatShare, SHARE_COLUMNS } from "../model/shares";
+import { AUTHOR_SUPPLIED, shareColumns } from "../model/splitmark";
 import { href, useStore } from "./app-state";
-import { StampRow } from "./components";
 import { formatDate } from "./download";
 import { PreparedBy, VERSION_LABELS } from "./shared";
+import { SplitMarkSummary } from "./SplitMark";
 
 const SAMPLE_ANSWERS = { no: "No", yes: "Yes", unsure: "Not sure" } as const;
 
-export function sheetColumns(song: Song): ShareColumn[] {
-  const sections = sectionsFor(song);
-  return (["compositionShare", "masterShare"] as ShareColumn[]).filter((column) =>
-    column === "compositionShare" ? sections.compositionShares : sections.masterShares,
-  );
-}
-
 export function sheetIsComplete(store: TrackerStore, song: Song): boolean {
   const contributors = store.contributorsOf(song.id);
-  return sheetColumns(song).every(
+  return shareColumns(song, contributors).every(
     (column) => columnStatus(contributors.map((contributor) => contributor[column])).complete,
   );
 }
@@ -35,7 +27,7 @@ export function sheetIsComplete(store: TrackerStore, song: Song): boolean {
 export function SplitSheetDocument({ song, date }: { song: Song; date: string }) {
   const { store, data } = useStore();
   const contributors = store.contributorsOf(song.id);
-  const columns = sheetColumns(song);
+  const columns = shareColumns(song, contributors);
   const complete = sheetIsComplete(store, song);
   const peopleIds = [...new Set(contributors.map((contributor) => contributor.personId))];
   const people = peopleIds.map((id) => store.person(id)).filter((person) => person !== undefined);
@@ -152,12 +144,9 @@ export function SplitSheetDocument({ song, date }: { song: Song; date: string })
         </>
       )}
 
-      {stampAspects(song).length > 0 && (
-        <>
-          <h2>Declarations</h2>
-          <StampRow song={song} aspects={stampAspects(song)} contributors={contributors} size={56} />
-        </>
-      )}
+      <h2>SplitMark</h2>
+      <p>{AUTHOR_SUPPLIED}: what the artist says about how each part was made, and who shares it.</p>
+      <SplitMarkSummary song={song} contributors={contributors} />
 
       <h2>Signatures</h2>
       <p>The people named here say these shares reflect their understanding.</p>

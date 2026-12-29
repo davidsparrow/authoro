@@ -41,7 +41,8 @@ async function addSong(title = "Paper Lanterns") {
     songId: song.id,
     personId,
     role: "Songwriter",
-    aspects: ["lyrics" as const],
+    parts: ["lyrics" as const],
+    aspects: [],
     compositionShare: share,
     masterShare: null,
     createdAt: new Date(Date.parse(at) + offset).toISOString(),
@@ -131,6 +132,7 @@ describe("the store", () => {
     const song = await addSong();
     const remix = await store.createVersion(song.id, "remix", "Club mix");
     expect(remix.firstVersionId).toBe(song.id);
+    expect(remix.levels).toEqual({});
     expect(remix.aspects).toEqual({});
     expect(store.contributorsOf(remix.id)).toHaveLength(2);
     const live = await store.createVersion(remix.id, "live", "");
@@ -275,6 +277,128 @@ describe("the store", () => {
       "Added",
     );
     expect(store.song(song.id)!.sources).toHaveLength(1);
+  });
+
+  it("reads songs and people saved before SplitMark, and keeps what they say", async () => {
+    const song = await addSong();
+    const jo = store.contributorsOf(song.id)[1]!;
+    const me = store.data.profile!.selfPersonId;
+    const aspects = { music: { answer: "ai-assisted" as const, declaredBy: me, declaredAt: song.createdAt } };
+    store.close();
+    const { openDB } = await import("idb");
+    const raw = await openDB(dbName);
+    const { levels: _l, agreed: _a, showShares: _s, ...oldSong } = (await raw.get("songs", song.id)) as Song;
+    await raw.put("songs", { ...oldSong, aspects });
+    const { parts: _p, ...oldJo } = await raw.get("contributors", jo.id);
+    await raw.put("contributors", { ...oldJo, aspects: ["music"] });
+    raw.close();
+    store = await TrackerStore.open(dbName);
+    expect(store.song(song.id)).toMatchObject({ levels: {}, aspects, showShares: false });
+    expect(store.contributorsOf(song.id)[1]).toMatchObject({ parts: null, aspects: ["music"] });
+    await store.declareLevel(song.id, "melody", "little");
+    store.close();
+    store = await TrackerStore.open(dbName);
+    expect(store.song(song.id)).toMatchObject({ aspects, levels: { melody: { level: "little" } } });
+    expect((await verifyChain(store.data.history)).ok).toBe(true);
+  });
+
+  it("records a level, changes it and takes it back, each with a line in the history", async () => {
+    const song = await addSong();
+    const last = () => store.data.history.at(-1)!.summary;
+    await store.declareLevel(song.id, "pro", "heavy");
+    expect(store.song(song.id)!.levels.pro).toMatchObject({
+      level: "heavy",
+      declaredBy: store.data.profile!.selfPersonId,
+    });
+    expect(last()).toContain("AI involvement declared as heavy");
+    const length = store.data.history.length;
+    await store.declareLevel(song.id, "pro", "heavy");
+    expect(store.data.history).toHaveLength(length);
+    await store.declareLevel(song.id, "pro", null);
+    expect(store.song(song.id)!.levels).toEqual({});
+    expect(last()).toContain("set back to not declared");
+  });
+
+  describe("a tick that everyone has agreed", () => {
+    const shares = (song: Song, column: "compositionShare" | "masterShare", values: (number | null)[]) =>
+      store.setShares(
+        song.id,
+        column,
+        new Map(store.contributorsOf(song.id).map((c, index) => [c.id, values[index]!])),
+      );
+    const ticks = (song: Song) => {
+      const { compositionShare, masterShare } = store.song(song.id)!.agreed;
+      return [compositionShare !== null, masterShare !== null];
+    };
+    const ticked = async () => {
+      const song = await addSong();
+      await shares(song, "masterShare", [7000, 3000]);
+      await store.setAgreed(song.id, "compositionShare", true);
+      await store.setAgreed(song.id, "masterShare", true);
+      expect(ticks(song)).toEqual([true, true]);
+      return song;
+    };
+
+    it("needs shares that total exactly 100.00, with none blank", async () => {
+      const song = await addSong();
+      await expect(store.setAgreed(song.id, "masterShare", true)).rejects.toThrow(/total exactly 100\.00/);
+      await shares(song, "masterShare", [7000, 2999]);
+      await expect(store.setAgreed(song.id, "masterShare", true)).rejects.toThrow();
+      await shares(song, "masterShare", [10000, null]);
+      await expect(store.setAgreed(song.id, "masterShare", true)).rejects.toThrow();
+      expect(ticks(song)).toEqual([false, false]);
+    });
+
+    it("clears for the strip whose shares changed, says so, and doesn't come back", async () => {
+      const song = await ticked();
+      await shares(song, "compositionShare", [6000, 4000]);
+      expect(ticks(song)).toEqual([false, true]);
+      expect(store.data.history.at(-1)!.summary).toBe(
+        'Cleared "everyone agreed" for the song on "Paper Lanterns": the shares changed',
+      );
+      await shares(song, "compositionShare", [5000, 5000]);
+      expect(ticks(song)).toEqual([false, true]);
+      expect((await verifyChain(store.data.history)).ok).toBe(true);
+    });
+
+    it("clears for both strips when someone is added, removed or swapped", async () => {
+      const added = await ticked();
+      const kim = store.newPerson("Kim Doe");
+      const jo = store.contributorsOf(added.id)[1]!;
+      await store.saveContributor(
+        { ...jo, id: newId("C"), personId: kim.id, compositionShare: null, masterShare: null },
+        kim,
+      );
+      expect(ticks(added)).toEqual([false, false]);
+
+      const removed = await ticked();
+      await store.deleteContributor(store.contributorsOf(removed.id)[1]!.id);
+      expect(ticks(removed)).toEqual([false, false]);
+
+      const swapped = await ticked();
+      await store.saveContributor({ ...store.contributorsOf(swapped.id)[1]!, personId: kim.id });
+      expect(ticks(swapped)).toEqual([false, false]);
+    });
+
+    it("stays through a new role, spelling or email, and shares saved unchanged", async () => {
+      const song = await ticked();
+      const jo = store.contributorsOf(song.id)[1]!;
+      await store.saveContributor({ ...jo, role: "Lyricist", parts: ["lyrics"] });
+      await store.savePerson({
+        ...store.person(jo.personId)!,
+        legalName: "Jo Okafour",
+        email: "jo@example.com",
+      });
+      await shares(song, "compositionShare", [5000, 5000]);
+      expect(ticks(song)).toEqual([true, true]);
+    });
+
+    it("isn't carried to a new version", async () => {
+      const song = await ticked();
+      const remix = await store.createVersion(song.id, "remix", "");
+      expect(ticks(remix)).toEqual([false, false]);
+      expect(ticks(song)).toEqual([true, true]);
+    });
   });
 
   it("rejects records that fail the schema without writing anything", async () => {

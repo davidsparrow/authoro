@@ -2,14 +2,8 @@
 import { abbreviateHash } from "@authoro/core";
 import { useState } from "preact/hooks";
 import { lyricsRecord, personName, type PreparedFile } from "../db/store";
-import {
-  aiQuestion,
-  declarationOption,
-  DECLARATION_OPTIONS,
-  SONG_ASPECTS,
-  stampAspects,
-  stampView,
-} from "../model/aspects";
+import { PART_IDS } from "@authoro/splitmark";
+import { workedOn } from "../model/earlier-answers";
 import { newId, now } from "../model/ids";
 import {
   LENSES,
@@ -20,18 +14,16 @@ import {
   type SectionId,
 } from "../model/lenses";
 import {
-  ASPECT_IDS,
   ATTRIBUTE_TYPES,
   DEALS,
   DOCUMENT_KINDS,
   PRODUCER_CONTRIBUTIONS,
   VERSION_KINDS,
-  type AspectId,
   type AttributeType,
   type Contributor,
-  type DeclarationAnswer,
   type LensId,
   type OutsideDocument,
+  type PartId,
   type Song,
   type VersionKind,
 } from "../model/schema";
@@ -44,10 +36,12 @@ import {
   splitEqually,
   type ShareColumn,
 } from "../model/shares";
+import { markFor, PART_LABELS, RIGHTS_COLUMNS, shareColumns } from "../model/splitmark";
 import { downloadKit } from "./authoro-kit";
 import { DEFAULT_KIT_OPTIONS, type KitOptions } from "../kit";
 import { PreparedBy, VERSION_LABELS } from "./shared";
 import { SourceList } from "./Sources";
+import { SplitMark, SplitMarkCard } from "./SplitMark";
 import { href, navigate, useAction, useResettable, useStore } from "./app-state";
 import {
   Checks,
@@ -58,7 +52,6 @@ import {
   MediaPreview,
   PersonPicker,
   SelectField,
-  StampRow,
   Supplied,
   TextArea,
   TextField,
@@ -72,11 +65,6 @@ const DOCUMENT_KIND_LABELS: Record<(typeof DOCUMENT_KINDS)[number], string> = {
   label: "Label",
   other: "Other",
 };
-
-const ASPECT_LABELS = Object.fromEntries(SONG_ASPECTS.map((aspect) => [aspect.id, aspect.label])) as Record<
-  AspectId,
-  string
->;
 
 function ErrorText({ error }: { error: string | null }) {
   return error ? <p class="error-text">{error}</p> : null;
@@ -99,7 +87,6 @@ export function SongPage({ songId, section }: { songId: string; section?: string
   const tabs = SECTION_IDS.filter((id) => sections.visible.has(id));
   const current: SectionId = (tabs as string[]).includes(section ?? "") ? (section as SectionId) : "overview";
   const contributors = store.contributorsOf(song.id);
-  const aspects = stampAspects(song);
   const root = song.firstVersionId ? store.song(song.firstVersionId) : null;
 
   return (
@@ -126,19 +113,17 @@ export function SongPage({ songId, section }: { songId: string; section?: string
           </div>
         </div>
         <div class="row no-print">
+          {current !== "overview" && (
+            <a class="mark-link" href={href("song", song.id)} title="SplitMark">
+              <SplitMark mark={markFor(song, contributors)} size={64} />
+            </a>
+          )}
           <a class="button" href={href("song", song.id, "sheet")}>
             Split sheet
           </a>
         </div>
       </div>
       <PreparedBy song={song} />
-      <div class="card">
-        <StampRow song={song} aspects={aspects} contributors={contributors} />
-        {aspects.length === 0 && (
-          <p class="muted">No aspects yet. Add a part to this song to see its stamps.</p>
-        )}
-      </div>
-
       <nav class="tabs" aria-label="Song sections">
         {tabs.map((tab) => (
           <a key={tab} href={href("song", song.id, tab)} aria-current={tab === current ? "true" : undefined}>
@@ -174,22 +159,6 @@ function Overview({ song }: { song: Song }) {
   const [kitExtras, setKitExtras] = useState<(keyof KitOptions)[]>(
     (Object.keys(DEFAULT_KIT_OPTIONS) as (keyof KitOptions)[]).filter((key) => DEFAULT_KIT_OPTIONS[key]),
   );
-  const contributors = store.contributorsOf(song.id);
-  const declarer = personName(store.person(data.profile?.selfPersonId));
-
-  const declare = (aspect: AspectId, answer: DeclarationAnswer) =>
-    action.run(() =>
-      store.updateSong(
-        {
-          ...song,
-          aspects: {
-            ...song.aspects,
-            [aspect]: { answer, declaredBy: data.profile!.selfPersonId, declaredAt: now() },
-          },
-        },
-        `Declared for ${ASPECT_LABELS[aspect]} on "${song.title}": ${declarationOption(answer).label}`,
-      ),
-    );
 
   const addLens = (lens: LensId) =>
     action.run(() =>
@@ -225,42 +194,8 @@ function Overview({ song }: { song: Song }) {
 
   return (
     <div>
-      <div class="card">
-        <h2>What was declared</h2>
-        <p class="muted small">
-          Each answer is a declaration by {declarer}, labelled <Supplied />. The number on a stamp is how many
-          separate sources back it: here, always one.
-        </p>
-        {stampAspects(song).map((aspect) => {
-          const view = stampView(song, aspect, contributors);
-          const declaration = song.aspects[aspect];
-          return (
-            <div key={aspect} class="media-item" data-testid={`declaration-${aspect}`}>
-              <div class="row" style={{ justifyContent: "space-between" }}>
-                <strong>{view.caption}</strong>
-                <span class="small muted">{view.sourceCaption}</span>
-              </div>
-              <div class="small">
-                {declaration && declaration.answer !== "not-stated"
-                  ? `Declared by ${personName(store.person(declaration.declaredBy))} on ${formatDate(declaration.declaredAt)}: ${view.declarationLabel}`
-                  : "Not stated"}
-              </div>
-              <Choices
-                legend={aiQuestion(aspect)}
-                name={`declare-${aspect}`}
-                inline
-                value={declaration?.answer ?? null}
-                onChange={(answer) => void declare(aspect, answer)}
-                options={DECLARATION_OPTIONS.map((option) => ({
-                  value: option.answer,
-                  label: option.choice,
-                }))}
-              />
-            </div>
-          );
-        })}
-        <ErrorText error={action.error} />
-      </div>
+      <SplitMarkCard song={song} />
+      {action.error && <ErrorText error={action.error} />}
 
       <div class="card">
         <h2>Details</h2>
@@ -333,9 +268,9 @@ function Overview({ song }: { song: Song }) {
         </div>
         <p class="small muted" style={{ marginTop: "0.75rem" }}>
           The Authoro Kit is one zip with everything about this song and its versions: a summary you can
-          print, the split sheets and stamp sheets, the files and paperwork, the history, and a fingerprint of
-          every file. Send it to a lawyer, a manager or a collaborator. Everything in it is marked Author
-          supplied. <a href={href("cloud")}>Register a song on Authoro</a>
+          print, the split sheets and SplitMark sheets, the files and paperwork, the history, and a
+          fingerprint of every file. Send it to a lawyer, a manager or a collaborator. Everything in it is
+          marked Author supplied. <a href={href("cloud")}>Register a song on Authoro</a>
         </p>
         <Checks
           legend="Also put in the kit"
@@ -376,15 +311,15 @@ function Overview({ song }: { song: Song }) {
 function PeopleShares({ song }: { song: Song }) {
   const { store, data } = useStore();
   const action = useAction();
-  const sections = sectionsFor(song);
   const contributors = store.contributorsOf(song.id);
-  const columns = (["compositionShare", "masterShare"] as ShareColumn[]).filter((column) =>
-    column === "compositionShare" ? sections.compositionShares : sections.masterShares,
-  );
+  const [asked, setAsked] = useState(false);
+  const called = shareColumns(song, contributors);
+  // A songwriter isn't asked about the recording, or a performer about the song, unless they want to fill in that strip.
+  const columns = asked ? RIGHTS_COLUMNS : called;
   const initialShares = () =>
     Object.fromEntries(
       contributors.flatMap((contributor) =>
-        columns.map((column) => [`${contributor.id}:${column}`, formatShare(contributor[column])]),
+        RIGHTS_COLUMNS.map((column) => [`${contributor.id}:${column}`, formatShare(contributor[column])]),
       ),
     );
   const signature = contributors.map((c) => `${c.id}:${c.compositionShare}:${c.masterShare}`).join();
@@ -392,7 +327,7 @@ function PeopleShares({ song }: { song: Song }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [role, setRole] = useState("");
   const [newRole, setNewRole] = useState("");
-  const [aspects, setAspects] = useState<AspectId[]>([]);
+  const [parts, setParts] = useState<PartId[] | null>(null);
 
   const parsed = (contributor: Contributor, column: ShareColumn) =>
     parseShare(shares[`${contributor.id}:${column}`] ?? "");
@@ -429,130 +364,137 @@ function PeopleShares({ song }: { song: Song }) {
           });
         }}
       >
-        <table data-testid="shares-table">
-          <thead>
-            <tr>
-              <th>Person</th>
-              <th>Role</th>
-              <th>Worked on</th>
-              {columns.map((column) => (
-                <th key={column} class="num">
-                  {SHARE_COLUMNS[column]} %
-                </th>
-              ))}
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {contributors.map((contributor) => (
-              <tr key={contributor.id}>
-                <td>
-                  <a href={href("people", contributor.personId)}>
-                    {personName(store.person(contributor.personId))}
-                  </a>
-                </td>
-                <td>
-                  {editing === contributor.id ? (
-                    <input
-                      type="text"
-                      value={role}
-                      maxLength={80}
-                      aria-label="Role"
-                      onInput={(event) => setRole((event.target as HTMLInputElement).value)}
-                    />
-                  ) : (
-                    contributor.role
-                  )}
-                </td>
-                <td class="small">
-                  {editing === contributor.id ? (
-                    <Checks
-                      name={`aspects-${contributor.id}`}
-                      values={aspects}
-                      onChange={setAspects}
-                      options={ASPECT_IDS.map((value) => ({ value, label: ASPECT_LABELS[value] }))}
-                    />
-                  ) : (
-                    contributor.aspects.map((aspect) => ASPECT_LABELS[aspect]).join(", ")
-                  )}
-                </td>
+        <div class="scroll-x">
+          <table data-testid="shares-table">
+            <thead>
+              <tr>
+                <th>Person</th>
+                <th>Role</th>
+                <th>Worked on</th>
                 {columns.map((column) => (
-                  <td key={column} class="num">
-                    <input
-                      class="share"
-                      inputMode="decimal"
-                      aria-label={`${SHARE_COLUMNS[column]} share for ${personName(store.person(contributor.personId))}`}
-                      aria-invalid={parsed(contributor, column) === undefined}
-                      value={shares[`${contributor.id}:${column}`] ?? ""}
-                      placeholder="—"
-                      onInput={(event) =>
-                        setShares({
-                          ...shares,
-                          [`${contributor.id}:${column}`]: (event.target as HTMLInputElement).value,
-                        })
-                      }
-                    />
-                  </td>
+                  <th key={column} class="num">
+                    {SHARE_COLUMNS[column]} %
+                  </th>
                 ))}
-                <td class="num">
-                  {editing === contributor.id ? (
-                    <div class="row">
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {contributors.map((contributor) => (
+                <tr key={contributor.id}>
+                  <td>
+                    <a href={href("people", contributor.personId)}>
+                      {personName(store.person(contributor.personId))}
+                    </a>
+                  </td>
+                  <td>
+                    {editing === contributor.id ? (
+                      <input
+                        type="text"
+                        value={role}
+                        maxLength={80}
+                        aria-label="Role"
+                        onInput={(event) => setRole((event.target as HTMLInputElement).value)}
+                      />
+                    ) : (
+                      contributor.role
+                    )}
+                  </td>
+                  <td class="small">
+                    {editing === contributor.id ? (
+                      <Checks
+                        name={`parts-${contributor.id}`}
+                        values={parts ?? []}
+                        onChange={setParts}
+                        options={PART_IDS.map((value) => ({ value, label: PART_LABELS[value] }))}
+                      />
+                    ) : (
+                      workedOn(contributor)
+                    )}
+                    {editing === contributor.id && parts === null && contributor.aspects.length > 0 && (
+                      <span class="muted">
+                        Recorded before as: {workedOn(contributor)}. Kept unless you pick parts.
+                      </span>
+                    )}
+                  </td>
+                  {columns.map((column) => (
+                    <td key={column} class="num">
+                      <input
+                        class="share"
+                        inputMode="decimal"
+                        aria-label={`${SHARE_COLUMNS[column]} share for ${personName(store.person(contributor.personId))}`}
+                        aria-invalid={parsed(contributor, column) === undefined}
+                        value={shares[`${contributor.id}:${column}`] ?? ""}
+                        placeholder="—"
+                        onInput={(event) =>
+                          setShares({
+                            ...shares,
+                            [`${contributor.id}:${column}`]: (event.target as HTMLInputElement).value,
+                          })
+                        }
+                      />
+                    </td>
+                  ))}
+                  <td class="num">
+                    {editing === contributor.id ? (
+                      <div class="row">
+                        <button
+                          type="button"
+                          class="small"
+                          onClick={() =>
+                            void action.run(async () => {
+                              await store.saveContributor({ ...contributor, role: role.trim(), parts });
+                              setEditing(null);
+                            })
+                          }
+                        >
+                          Done
+                        </button>
+                        <button
+                          type="button"
+                          class="small danger"
+                          onClick={() => void action.run(() => store.deleteContributor(contributor.id))}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
                       <button
                         type="button"
                         class="small"
-                        onClick={() =>
-                          void action.run(async () => {
-                            await store.saveContributor({ ...contributor, role: role.trim(), aspects });
-                            setEditing(null);
-                          })
-                        }
+                        onClick={() => {
+                          setEditing(contributor.id);
+                          setRole(contributor.role);
+                          setParts(contributor.parts);
+                        }}
                       >
-                        Done
+                        Edit
                       </button>
-                      <button
-                        type="button"
-                        class="small danger"
-                        onClick={() => void action.run(() => store.deleteContributor(contributor.id))}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      class="small"
-                      onClick={() => {
-                        setEditing(contributor.id);
-                        setRole(contributor.role);
-                        setAspects(contributor.aspects);
-                      }}
-                    >
-                      Edit
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-          {columns.length > 0 && contributors.length > 0 && (
-            <tfoot>
-              <tr>
-                <td colSpan={3}>Totals</td>
-                {columns.map((column) => {
-                  const status = columnStatus(
-                    contributors.map((contributor) => parsed(contributor, column) ?? null),
-                  );
-                  return (
-                    <td key={column} class="num" data-testid={`total-${column}`}>
-                      <span class={status.complete ? "chip accent" : "chip"}>{describeColumn(status)}</span>
-                    </td>
-                  );
-                })}
-                <td />
-              </tr>
-            </tfoot>
-          )}
-        </table>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            {columns.length > 0 && contributors.length > 0 && (
+              <tfoot>
+                <tr>
+                  <td colSpan={3}>Totals</td>
+                  {columns.map((column) => {
+                    const status = columnStatus(
+                      contributors.map((contributor) => parsed(contributor, column) ?? null),
+                    );
+                    return (
+                      <td key={column} class="num" data-testid={`total-${column}`}>
+                        <span class={status.complete ? "chip accent" : "chip"}>{describeColumn(status)}</span>
+                      </td>
+                    );
+                  })}
+                  <td />
+                </tr>
+              </tfoot>
+            )}
+          </table>
+        </div>
         {columns.length > 0 && contributors.length > 0 && (
           <div class="row" style={{ marginTop: "0.75rem" }}>
             {columns.map((column) => (
@@ -572,6 +514,12 @@ function PeopleShares({ song }: { song: Song }) {
                 Split {SHARE_COLUMNS[column].toLowerCase()} equally
               </button>
             ))}
+            {columns.length < RIGHTS_COLUMNS.length && (
+              <button type="button" class="small" onClick={() => setAsked(true)}>
+                Add {SHARE_COLUMNS[RIGHTS_COLUMNS.find((column) => !columns.includes(column))!].toLowerCase()}{" "}
+                shares
+              </button>
+            )}
             <span class="spacer" style={{ flex: 1 }} />
             <button type="submit" class="primary" disabled={invalid || action.busy}>
               Save shares
@@ -604,6 +552,7 @@ function PeopleShares({ song }: { song: Song }) {
                   songId: song.id,
                   personId: person?.id ?? ("personId" in choice ? choice.personId : ""),
                   role: newRole.trim(),
+                  parts: [],
                   aspects: [],
                   compositionShare: null,
                   masterShare: null,
@@ -1377,7 +1326,8 @@ function Versions({ song }: { song: Song }) {
       <h2>Versions</h2>
       <p class="muted small">
         Each version is its own record, tied to the first version. A new version starts with this one's
-        details and people; declarations start as not stated.
+        details and people. Its SplitMark starts blank, because what you say about one recording may not hold
+        for another; shares carry over, unticked.
       </p>
       <ul class="history" data-testid="versions">
         {versions.map((version) => (

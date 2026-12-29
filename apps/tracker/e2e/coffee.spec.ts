@@ -35,8 +35,8 @@ test("the coffee strip lights up from planting to the first sip", async ({ page 
     () => choose(page, "publisherMode", "self"),
     () => choose(page, "samples", "no"),
     async () => {
-      await choose(page, "ai-lyrics", "manual");
-      await choose(page, "ai-music", "manual");
+      await choose(page, "level-lyrics", "none");
+      await choose(page, "level-melody", "none");
     },
   ];
   for (const answer of answers) {

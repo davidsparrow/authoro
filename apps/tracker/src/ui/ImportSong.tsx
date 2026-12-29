@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describeSource } from "@authoro/core";
+import { AI_LEVELS, describeSource, type AiLevel } from "@authoro/core";
 import { useState } from "preact/hooks";
 import { songFileBundle, summarize } from "../db/import-song";
-import { aspectDefinition, declarationOption } from "../model/aspects";
+import { EARLIER_ASPECTS, earlierAnswerLabel } from "../model/earlier-answers";
 import { LENSES } from "../model/lenses";
-import type { AspectId } from "../model/schema";
+import type { AspectId, DeclarationAnswer, PartId } from "../model/schema";
+import { PART_LABELS } from "../model/splitmark";
 import { readSongFile, SongFileError, type ReadSongFile } from "../model/song-file";
 import { navigate, useStore } from "./app-state";
 import { Confirm } from "./components";
@@ -23,7 +24,10 @@ export function ImportSong({ label = "Add from a file" }: { label?: string }) {
   if (!profile || profile.mode !== "self") return null;
 
   const summary = checked ? summarize(checked, data.people, profile) : null;
-  const declarations = checked ? (Object.entries(checked.song.declarations) as [AspectId, string][]) : [];
+  const levels = checked ? (Object.entries(checked.song.levels) as [PartId, AiLevel][]) : [];
+  const answers = checked
+    ? (Object.entries(checked.song.declarations) as [AspectId, DeclarationAnswer][])
+    : [];
   const sameTitle = checked
     ? data.songs.some((song) => song.title.trim().toLowerCase() === checked.song.title.trim().toLowerCase())
     : false;
@@ -119,18 +123,35 @@ export function ImportSong({ label = "Add from a file" }: { label?: string }) {
                   <div class="muted small">New to your people list: {summary.added.join(", ")}.</div>
                 )}
               </dd>
-              {declarations.length > 0 && (
+              {levels.length > 0 && (
                 <>
                   <dt>You declare</dt>
                   <dd>
                     <ul>
-                      {declarations.map(([aspect, answer]) => (
-                        <li key={aspect}>
-                          {aspectDefinition(aspect).label}:{" "}
-                          {declarationOption(answer as Parameters<typeof declarationOption>[0]).label}
+                      {levels.map(([part, level]) => (
+                        <li key={part}>
+                          {PART_LABELS[part]}: {AI_LEVELS[level].declaration}
                         </li>
                       ))}
                     </ul>
+                  </dd>
+                </>
+              )}
+              {answers.length > 0 && (
+                <>
+                  <dt>You declare</dt>
+                  <dd>
+                    <ul>
+                      {answers.map(([aspect, answer]) => (
+                        <li key={aspect}>
+                          {EARLIER_ASPECTS[aspect].label}: {earlierAnswerLabel(answer)}
+                        </li>
+                      ))}
+                    </ul>
+                    <div class="muted small">
+                      This file is from before the SplitMark, so its answers don't say how much. They're kept
+                      as they are, and you can pick a level for each part on the song's page.
+                    </div>
                   </dd>
                 </>
               )}

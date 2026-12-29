@@ -14,17 +14,13 @@
  * 2 adds `sources`.
  */
 
-import {
-  CREATION_METHODS,
-  describeSource,
-  EVIDENCE_CLASSES,
-  publicSources,
-  type Source,
-} from "@authoro/core";
-import { aspectDefinition, AUTHOR_SUPPLIED } from "./model/aspects";
+import { PART_IDS } from "@authoro/splitmark";
+import { AI_LEVELS, describeSource, EVIDENCE_CLASSES, publicSources, type Source } from "@authoro/core";
+import { earlierAnswers } from "./model/earlier-answers";
 import { LENSES } from "./model/lenses";
-import type { AspectId, Attribute, Contributor, Media, OutsideDocument, Person, Song } from "./model/schema";
+import type { Attribute, Contributor, Media, OutsideDocument, Person, Song } from "./model/schema";
 import { formatShare } from "./model/shares";
+import { AUTHOR_SUPPLIED, PART_LABELS, RIGHTS, RIGHTS_COLUMNS } from "./model/splitmark";
 
 export const CLOUD_DRAFT_SCHEMA = "authoro-tracker-draft/2";
 
@@ -103,15 +99,30 @@ export function buildCloudDraft(input: DraftInput): CloudDraft {
   statements.push(
     statement(`${subject}'s part: ${song.lenses.map((lens) => LENSES[lens].short).join(", ")}`),
   );
-  for (const [aspectId, declaration] of Object.entries(song.aspects) as [
-    AspectId,
-    NonNullable<Song["aspects"][AspectId]>,
-  ][]) {
-    if (declaration.answer === "not-stated") continue;
-    const label = CREATION_METHODS[declaration.answer].label;
+  for (const part of PART_IDS) {
+    const declared = song.levels[part];
+    if (!declared) continue;
     statements.push(
       statement(
-        `${aspectDefinition(aspectId).label}: ${label} (declared by ${personName(people, declaration.declaredBy)})`,
+        `${PART_LABELS[part]}: ${AI_LEVELS[declared.level].declaration} by ${personName(people, declared.declaredBy)}`,
+      ),
+    );
+  }
+  // An answer from before SplitMark stands until every part it covers has a level.
+  for (const earlier of earlierAnswers(song)) {
+    if (earlier.replaced) continue;
+    statements.push(
+      statement(
+        `${earlier.part}: ${earlier.label} (declared by ${personName(people, earlier.declaredBy)}, before levels)`,
+      ),
+    );
+  }
+  for (const column of RIGHTS_COLUMNS) {
+    const agreement = song.agreed[column];
+    if (!agreement) continue;
+    statements.push(
+      statement(
+        `${RIGHTS[column].label} shares: ${personName(people, agreement.declaredBy)} says everyone who needs to agree has agreed`,
       ),
     );
   }

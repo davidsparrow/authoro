@@ -28,11 +28,11 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-SCHEMA = "authoro-song-file/1"
-GENERATOR = "Authoro skill song_file.py 1"
+SCHEMA = "authoro-song-file/2"
+GENERATOR = "Authoro skill song_file.py 2"
 LENSES = ("songwriter", "producer", "performer")
-ASPECTS = ("lyrics", "music", "vocals", "production", "mix")
-ANSWERS = ("manual", "ai-assisted", "ai-generated-sections", "not-stated")
+PARTS = ("lyrics", "melody", "vocals", "instruments", "pro")
+LEVELS = ("none", "very-little", "little", "moderate", "heavy", "very-heavy", "all")
 DOCUMENT_KINDS = ("society", "distributor", "publisher", "label", "other")
 SOURCE_ACTIONS = ("made", "recorded", "edited", "mixed", "mastered", "licensed", "distributed", "registered", "published", "stored", "other")
 MAX_FILE_BYTES = 2 * 1024**3
@@ -44,12 +44,12 @@ EXAMPLE = {
     "lenses": ["songwriter"],
     "songwriter": {"wrote": "both", "withCowriters": True, "publisherMode": "self"},
     "lyrics": "Paper lanterns on the river\nCarry every word we never said",
-    "declarations": {"lyrics": "manual", "music": "ai-assisted"},
+    "levels": {"lyrics": "none", "melody": "very-little"},
     "samples": {"answer": "no", "note": ""},
     "sources": [{"action": "made", "tool": "Suno", "date": "2026-11-02", "note": "Arrangement demo"}],
     "people": [
-        {"name": "Sam Rivera", "you": True, "role": "Songwriter", "aspects": ["lyrics", "music"], "compositionShare": 50},
-        {"name": "Jo Okafor", "role": "Co-writer", "aspects": ["music"], "compositionShare": 50},
+        {"name": "Sam Rivera", "you": True, "role": "Songwriter", "parts": ["lyrics", "melody"], "compositionShare": 50},
+        {"name": "Jo Okafor", "role": "Co-writer", "parts": ["melody"], "compositionShare": 50},
     ],
     "materials": [
         {"label": "Voice memo", "file": "01-authorship/first-idea.m4a", "sources": [{"action": "recorded", "tool": "Voice Memos", "date": "2026-10-30"}]},
@@ -134,6 +134,8 @@ def check(song, base: Path) -> tuple[list[str], list[str]]:
         return ["The description must be a JSON object."], notes
     if song.get("schema") != SCHEMA:
         problems.append(f'schema must be "{SCHEMA}"')
+    if "declarations" in song:
+        problems.append("declarations became levels in version 2. The old answers don't say how much AI was used, so ask the person to pick a level for each part")
     if not is_text(song.get("title"), 200, required=True):
         problems.append("title is required (at most 200 characters)")
     lenses = song.get("lenses")
@@ -142,15 +144,15 @@ def check(song, base: Path) -> tuple[list[str], list[str]]:
     if "lyrics" in song and not is_text(song["lyrics"], 50_000):
         problems.append("lyrics can be at most 50,000 characters")
 
-    declarations = song.get("declarations", {})
-    if not isinstance(declarations, dict):
-        problems.append("declarations must be an object")
+    levels = song.get("levels", {})
+    if not isinstance(levels, dict):
+        problems.append("levels must be an object")
     else:
-        for aspect, answer in declarations.items():
-            if aspect not in ASPECTS:
-                problems.append(f"declarations: unknown aspect {aspect!r}; use {', '.join(ASPECTS)}")
-            if answer not in ANSWERS:
-                problems.append(f"declarations.{aspect}: must be one of {', '.join(ANSWERS)}")
+        for part, level in levels.items():
+            if part not in PARTS:
+                problems.append(f"levels: unknown part {part!r}; use {', '.join(PARTS)}")
+            if level not in LEVELS:
+                problems.append(f"levels.{part}: must be one of {', '.join(LEVELS)}, or leave the part out")
     check_sources(song.get("sources", []), "song", problems)
 
     people = song.get("people", [])
@@ -164,9 +166,11 @@ def check(song, base: Path) -> tuple[list[str], list[str]]:
             problems.append(f"{at}: name is required")
             continue
         names.append(person["name"].strip().lower())
-        for aspect in person.get("aspects", []):
-            if aspect not in ASPECTS:
-                problems.append(f"{at}: unknown aspect {aspect!r}")
+        if "aspects" in person:
+            problems.append(f"{at}: aspects became parts in version 2; use {', '.join(PARTS)}")
+        for part in person.get("parts", []):
+            if part not in PARTS:
+                problems.append(f"{at}: unknown part {part!r}")
         check_share(person.get("compositionShare"), f"{at} compositionShare", problems)
         check_share(person.get("masterShare"), f"{at} masterShare", problems)
     if len(set(names)) != len(names):

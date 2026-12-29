@@ -128,7 +128,7 @@ describe("buildKit", () => {
     const paths = Object.keys(kit.files);
     expect(paths.slice(0, 4)).toEqual(["index.html", "README.txt", "fingerprints.txt", "manifest.json"]);
     expect(paths).toContain("versions/1-first-version/split-sheet.html");
-    expect(paths).toContain("versions/1-first-version/stamps.svg");
+    expect(paths).toContain("versions/1-first-version/splitmark.svg");
     expect(paths).toContain("versions/1-first-version/authoro-draft.json");
     expect(paths).toContain("versions/1-first-version/lyrics.txt");
     expect(paths).toContain("versions/1-first-version/files/first idea.wav");

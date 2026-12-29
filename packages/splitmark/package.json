@@ -1,0 +1,24 @@
+{
+  "name": "@authoro/splitmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The one drawing of the SplitMark, shared by the Works Tracker and authoro.net.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@authoro/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "typescript": "5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

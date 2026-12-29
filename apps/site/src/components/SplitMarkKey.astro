@@ -4,7 +4,8 @@
 // explanation to the thing it explains. Each underline runs on into its arrow.
 // Narrow windows have no room around the mark, so there the explanations
 // become a list, each beside its own piece of the mark.
-import { CALLOUTS, SAMPLE_SONG, splitMarkContent, stripTop } from "../data/splitmark";
+import { splitMarkContent, stripTop } from "@authoro/splitmark";
+import { CALLOUTS, SAMPLE_SONG } from "../data/splitmark";
 import Seal from "./Seal.astro";
 import SplitMark from "./SplitMark.astro";
 
@@ -48,7 +49,7 @@ const items = CALLOUTS.map((callout) => {
       <h2 id="splitmark-title">The whole song in one small mark.</h2>
       <p>
         A SplitMark shows what an artist says about how a song was made, and who shares it. This is a sample.
-        Making your own is coming to the Works Tracker.
+        Make your own in the <a href="/works-tracker/">Works Tracker</a>.
       </p>
     </div>
     <div class="stage">
@@ -57,7 +58,7 @@ const items = CALLOUTS.map((callout) => {
       </div>
       {/* The strips without the seal, for the pieces shown beside the words on narrow windows. */}
       <svg class="parts" width="0" height="0" aria-hidden="true">
-        <defs set:html={splitMarkContent(SAMPLE_SONG, "splitmark-parts", "words", 0)} />
+        <defs set:html={splitMarkContent(SAMPLE_SONG, { id: "splitmark-parts" })} />
       </svg>
       <ul>
         {
@@ -170,6 +171,10 @@ const items = CALLOUTS.map((callout) => {
     max-width: 46rem;
     margin-inline: auto;
     text-align: center;
+  }
+
+  .key .intro a {
+    color: var(--ink);
   }
 
   .intro h2 {

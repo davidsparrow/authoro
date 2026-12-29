@@ -4,12 +4,12 @@
  *
  * The person adding the file is the one who supplies everything in it: they
  * become the song's subject, and each declaration is recorded as theirs, dated
- * when they confirm. People named in the file are matched to the directory by
+ * when they confirm. A version 1 file holds answers rather than levels: they
+ * are kept as answers, and the person picks levels on the song's page. People named in the file are matched to the directory by
  * name, so adding a second song with the same co-writer doesn't duplicate them.
  */
 
 import { inferMediaType } from "@authoro/core";
-import { aspectsForLens } from "../model/aspects";
 import { newId } from "../model/ids";
 import {
   songSchema,
@@ -18,11 +18,13 @@ import {
   type Contributor,
   type LensId,
   type OutsideDocument,
+  type PartId,
   type Person,
   type Profile,
   type Song,
 } from "../model/schema";
 import type { ReadSongFile, SongFile } from "../model/song-file";
+import { partsForLens } from "../model/splitmark";
 import { lyricsRecord, prepareFile, timestamps, type NewSongBundle, type PreparedFile } from "./store";
 
 const DEFAULT_ROLE: Record<LensId, string> = {
@@ -125,6 +127,10 @@ export async function songFileBundle(
   for (const [aspect, answer] of Object.entries(file.declarations)) {
     if (answer) aspects[aspect as AspectId] = { answer, declaredBy: selfId, declaredAt };
   }
+  const levels: Song["levels"] = {};
+  for (const [part, level] of Object.entries(file.levels)) {
+    if (level) levels[part as PartId] = { level, declaredBy: selfId, declaredAt };
+  }
   const lensDetails = details(file);
   const stamp = at();
   const song: Song = songSchema.parse({
@@ -140,6 +146,7 @@ export async function songFileBundle(
     ...lensDetails,
     samples: file.samples ?? null,
     lyrics: file.lyrics ? await lyricsRecord(file.lyrics) : null,
+    levels,
     aspects,
     sources: file.sources,
     createdAt: stamp,
@@ -185,6 +192,7 @@ export async function songFileBundle(
       songId,
       personId,
       role: entry.role.trim() || (isSelf ? DEFAULT_ROLE[file.lenses[0]!] : "Contributor"),
+      parts: entry.parts,
       aspects: entry.aspects,
       compositionShare: hundredths(entry.compositionShare),
       masterShare: hundredths(entry.masterShare),
@@ -195,14 +203,15 @@ export async function songFileBundle(
   if (!selfListed) {
     const created = at();
     const owned = new Set(
-      file.lenses.flatMap((lens) => aspectsForLens(lens, { lenses: file.lenses, ...lensDetails })),
+      file.lenses.flatMap((lens) => partsForLens(lens, { lenses: file.lenses, ...lensDetails })),
     );
     contributors.unshift({
       id: newId("C"),
       songId,
       personId: selfId,
       role: DEFAULT_ROLE[file.lenses[0]!],
-      aspects: [...owned],
+      parts: [...owned],
+      aspects: [],
       compositionShare: null,
       masterShare: null,
       createdAt: created,

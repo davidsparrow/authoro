@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The tracker's data model, `authoro-tracker/2`.
+ * The tracker's data model, `authoro-tracker/3`.
  *
  * Every record the tracker stores, and every record a backup brings in, passes
  * through these schemas. Imports are untrusted: lengths are capped, enums are
@@ -11,14 +11,21 @@
  * kept or sent, with a link back. A backup from 1 still reads, with no sources.
  * The version changed so that an older tracker refuses a newer backup instead
  * of quietly dropping its sources.
+ *
+ * 3 adds the SplitMark: a level for each part of a song, a tick for each kind
+ * of share, and the parts each person worked on. What 1 and 2 held stays as it
+ * was: `aspects` keeps the answers given before there were levels, and nothing
+ * turns them into levels. The kinds of work, lineage, submissions, agreements
+ * and Timeline once planned for 3 come in 4.
  */
 
-import { sourcesSchema } from "@authoro/core";
+import { aiLevelSchema, sourcesSchema } from "@authoro/core";
+import { PART_IDS, type SplitMarkPart } from "@authoro/splitmark";
 import { z } from "./zod";
 
-export const TRACKER_SCHEMA = "authoro-tracker/2";
+export const TRACKER_SCHEMA = "authoro-tracker/3";
 /** Every data model this tracker can read, oldest first. */
-export const READABLE_SCHEMAS = ["authoro-tracker/1", TRACKER_SCHEMA] as const;
+export const READABLE_SCHEMAS = ["authoro-tracker/1", "authoro-tracker/2", TRACKER_SCHEMA] as const;
 
 const id = z.string().regex(/^[0-9A-Za-z_-]{1,64}$/, "Invalid id");
 const text = (max: number) => z.string().max(max);
@@ -34,11 +41,31 @@ export const LENS_IDS = ["songwriter", "producer", "performer"] as const;
 export const lensSchema = z.enum(LENS_IDS);
 export type LensId = z.infer<typeof lensSchema>;
 
+/** The five parts of a song on its SplitMark. */
+export const partIdSchema = z.enum(PART_IDS as [SplitMarkPart, ...SplitMarkPart[]]);
+export type PartId = z.infer<typeof partIdSchema>;
+
+/** The level of AI someone picked for one part. A part with no entry is not declared. */
+export const levelDeclarationSchema = z.object({
+  level: aiLevelSchema,
+  /** The person who made the declaration: the tracker's user. */
+  declaredBy: id,
+  declaredAt: timestamp,
+});
+export type LevelDeclaration = z.infer<typeof levelDeclarationSchema>;
+
+/** "Everyone who needs to agree has agreed", as said by the tracker's user. */
+export const agreementSchema = z.object({ declaredBy: id, declaredAt: timestamp });
+export type Agreement = z.infer<typeof agreementSchema>;
+
+export const NOTHING_AGREED = { compositionShare: null, masterShare: null };
+
+/** The five parts as models 1 and 2 named them. Kept to read what was recorded then. */
 export const ASPECT_IDS = ["lyrics", "music", "vocals", "production", "mix"] as const;
 export const aspectIdSchema = z.enum(ASPECT_IDS);
 export type AspectId = z.infer<typeof aspectIdSchema>;
 
-/** A declared answer about AI use for one aspect. Keys match core's CREATION_METHODS. */
+/** An answer from before SplitMark. Keys match core's CREATION_METHODS. */
 export const DECLARATION_ANSWERS = ["manual", "ai-assisted", "ai-generated-sections", "not-stated"] as const;
 export const declarationAnswerSchema = z.enum(DECLARATION_ANSWERS);
 export type DeclarationAnswer = z.infer<typeof declarationAnswerSchema>;
@@ -171,6 +198,18 @@ export const songSchema = z.object({
     .nullable()
     .default(null),
   lyrics: lyricsSchema.nullable().default(null),
+  /** The SplitMark's five strips. */
+  levels: z.partialRecord(partIdSchema, levelDeclarationSchema).default({}),
+  /** The ticks on the SplitMark's two rights strips. A change to the shares or the people clears them. */
+  agreed: z
+    .object({
+      compositionShare: agreementSchema.nullable().default(null),
+      masterShare: agreementSchema.nullable().default(null),
+    })
+    .default(NOTHING_AGREED),
+  /** Whether a saved picture of the mark shows the shares. Off until the person turns it on. */
+  showShares: z.boolean().default(false),
+  /** Answers given before SplitMark, word for word. Read only: see earlier-answers.ts. */
   aspects: z.partialRecord(aspectIdSchema, declarationSchema).default({}),
   /** Where the song lives: the tools and platforms it passed through, with links back. */
   sources: sourcesSchema.default([]),
@@ -184,7 +223,9 @@ export const contributorSchema = z.object({
   songId: id,
   personId: id,
   role: optionalText(80),
-  /** The aspects of the song this person worked on. */
+  /** The parts of the song this person worked on, or null if nobody has picked them since SplitMark. */
+  parts: z.array(partIdSchema).max(PART_IDS.length).nullable().default(null),
+  /** What they worked on in the words used before SplitMark. Kept, and shown until parts are picked. */
   aspects: z.array(aspectIdSchema).max(ASPECT_IDS.length).default([]),
   compositionShare: shareSchema.default(null),
   masterShare: shareSchema.default(null),
@@ -324,6 +365,12 @@ export function checkReferences(data: TrackerData): string[] {
     }
     for (const declaration of Object.values(song.aspects)) {
       need(people, declaration?.declaredBy, `song ${song.id} declaration`);
+    }
+    for (const level of Object.values(song.levels)) {
+      need(people, level?.declaredBy, `song ${song.id} level`);
+    }
+    for (const agreement of Object.values(song.agreed)) {
+      need(people, agreement?.declaredBy, `song ${song.id} agreement`);
     }
   }
   for (const contributor of data.contributors) {

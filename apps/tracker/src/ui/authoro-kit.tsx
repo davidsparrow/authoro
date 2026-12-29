@@ -5,12 +5,12 @@
  * store, renders each version's split sheet, and zips the result.
  */
 
+import { escapeXml } from "@authoro/splitmark";
 import { render } from "preact";
 import { zipSync, type Zippable } from "fflate";
 import type { TrackerStore } from "../db/store";
 import { buildKit, type KitOptions } from "../kit";
 import type { Song } from "../model/schema";
-import { escapeXml } from "../stamps/render";
 import { StoreContext } from "./app-state";
 import { downloadBytes } from "./download";
 import { SplitSheetDocument } from "./SplitSheet";

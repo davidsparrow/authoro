@@ -86,6 +86,12 @@ export async function setUp(
   await page.getByRole("button", { name: "Continue to your first song" }).click();
 }
 
+/** Checks the level each part of the song has on its Overview. */
+export async function expectLevels(page: Page, levels: Record<string, string>): Promise<void> {
+  for (const [part, level] of Object.entries(levels))
+    await expect(page.getByTestId(`part-${part}`)).toHaveAttribute("data-level", level);
+}
+
 export async function next(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Next", exact: true }).click();
 }
@@ -182,8 +188,8 @@ export async function songwriterSong(page: Page, title = "Paper Lanterns"): Prom
   await choose(page, "samples", "no");
   await next(page);
   await question(page, "How were these parts made?");
-  await choose(page, "ai-lyrics", "manual");
-  await choose(page, "ai-music", "ai-assisted");
+  await choose(page, "level-lyrics", "none");
+  await choose(page, "level-melody", "very-little");
   await next(page);
   await page
     .locator('textarea[name="lyrics"]')
