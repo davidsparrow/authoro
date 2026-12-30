@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { personName } from "../db/store";
-import { stampAspects } from "../model/aspects";
 import { LENSES } from "../model/lenses";
+import { markFor } from "../model/splitmark";
 import { href, useRoute, useStore } from "./app-state";
 import { CloudInfo } from "./CloudInfo";
-import { MiniStamps } from "./components";
 import { DataPanel, SafariTabHint } from "./DataPanel";
 import { Header } from "./Header";
 import { Interview } from "./Interview";
@@ -12,6 +11,7 @@ import { ImportSong } from "./ImportSong";
 import { PeopleList, PersonPage } from "./People";
 import { VERSION_LABELS } from "./shared";
 import { SongPage } from "./SongPage";
+import { SplitMark } from "./SplitMark";
 import { SplitSheetPage } from "./SplitSheet";
 import { Setup, Welcome } from "./Start";
 
@@ -65,11 +65,7 @@ function SongList() {
                     </span>
                   </div>
                 </div>
-                <MiniStamps
-                  song={song}
-                  aspects={stampAspects(song)}
-                  contributors={store.contributorsOf(song.id)}
-                />
+                <SplitMark mark={markFor(song, store.contributorsOf(song.id))} size={56} decorative />
               </a>
             );
           })}

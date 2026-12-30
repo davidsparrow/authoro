@@ -95,3 +95,16 @@ export function useResettable<T>(
   }, [key]);
   return [value, setValue];
 }
+
+/**
+ * A control that saves as soon as it's changed. It shows the new choice while
+ * the change is being written, then whatever the record says.
+ */
+export function useSaved<T>(saved: T, save: (value: T) => Promise<unknown>): [T, (value: T) => void] {
+  const [pending, setPending] = useState<{ value: T } | null>(null);
+  const change = (value: T) => {
+    setPending({ value });
+    void save(value).finally(() => setPending(null));
+  };
+  return [pending ? pending.value : saved, change];
+}

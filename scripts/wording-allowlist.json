@@ -1,10 +1,9 @@
 {
-  "$comment": "AI phrases allowed in built output besides the strings in packages/core/src/evidence.ts. Each is a question, a declaration by a named person, or part of the SplitMark key on the site, never a verdict.",
+  "$comment": "AI phrases allowed in built output besides the strings in packages/core/src/evidence.ts. Each is a question, a declaration by a named person, or part of a SplitMark's key, never a verdict.",
   "aiPhrases": [
-    "Was AI used for",
+    "How much AI was used for",
     "the artist declares no AI",
     "Fine lines are AI",
-    "More lines, more AI",
-    "font-weight=\"600\" stroke=\"currentColor\" stroke-width=\"0.55\">AI</text>"
+    "More lines, more AI"
   ]
 }

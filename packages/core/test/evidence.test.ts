@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creationDisclosureSchema } from "../src/evidence";
+import { AI_LEVELS, aiLevelSchema, creationDisclosureSchema } from "../src/evidence";
 
 describe("creationDisclosureSchema", () => {
   it("accepts a typical AI-assisted disclosure", () => {
@@ -38,5 +38,32 @@ describe("creationDisclosureSchema", () => {
       false,
     );
     expect(creationDisclosureSchema.safeParse({ methods: ["imported", "imported"] }).success).toBe(false);
+  });
+});
+
+describe("AI_LEVELS", () => {
+  it("lists the seven levels in order, least first", () => {
+    expect(Object.keys(AI_LEVELS)).toEqual([
+      "none",
+      "very-little",
+      "little",
+      "moderate",
+      "heavy",
+      "very-heavy",
+      "all",
+    ]);
+  });
+
+  it("words every level as a declaration, never as a figure", () => {
+    for (const { label, declaration } of Object.values(AI_LEVELS)) {
+      expect(declaration).toBe(`AI involvement declared as ${label.toLowerCase()}`);
+      expect(declaration).not.toMatch(/\d|%|percent/);
+    }
+  });
+
+  it("accepts only a level from the list", () => {
+    expect(aiLevelSchema.safeParse("little").success).toBe(true);
+    for (const bad of ["ai-assisted", "not-stated", "25%", 0.25])
+      expect(aiLevelSchema.safeParse(bad).success).toBe(false);
   });
 });

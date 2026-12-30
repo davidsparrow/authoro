@@ -113,6 +113,26 @@ export const creationMethodSchema = z.enum(
   Object.keys(CREATION_METHODS) as [CreationMethod, ...CreationMethod[]],
 );
 
+/**
+ * How much AI an artist says was involved in one part of a work, from a fixed
+ * list, least first. It is always the artist's own pick: nothing measures,
+ * estimates or checks it. A level is never shown or read out as a percentage,
+ * and the levels of several parts are never added or averaged into one. A part
+ * with no level is "not declared", which is not the same as "none".
+ */
+export const AI_LEVELS = {
+  none: { label: "None", declaration: "AI involvement declared as none" },
+  "very-little": { label: "Very little", declaration: "AI involvement declared as very little" },
+  little: { label: "Little", declaration: "AI involvement declared as little" },
+  moderate: { label: "Moderate", declaration: "AI involvement declared as moderate" },
+  heavy: { label: "Heavy", declaration: "AI involvement declared as heavy" },
+  "very-heavy": { label: "Very heavy", declaration: "AI involvement declared as very heavy" },
+  all: { label: "All", declaration: "AI involvement declared as all" },
+} as const;
+
+export type AiLevel = keyof typeof AI_LEVELS;
+export const aiLevelSchema = z.enum(Object.keys(AI_LEVELS) as [AiLevel, ...AiLevel[]]);
+
 /** Specific ways AI was used, so disclosure is richer than a percentage. */
 export const AI_USES = {
   brainstorming: "Brainstorming",

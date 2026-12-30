@@ -28,13 +28,14 @@ Open the downloaded file in Chrome, Edge, Firefox or Safari. Your records stay i
 
 ## Repository layout
 
-| Path                               | What                                                                                                                        |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [`packages/core`](./packages/core) | `@authoro/core`: IDs, `authoro-text/1` fingerprints, evidence vocabulary, Proof Envelope and attestation schemas.           |
-| [`apps/tracker`](./apps/tracker)   | Authoro Works Tracker. Builds to one self-contained HTML file.                                                              |
-| [`apps/site`](./apps/site)         | The authoro.net website, a static site deployed to GitHub Pages.                                                            |
-| [`scripts`](./scripts)             | The build, its size, link, wording and site checks, and the demo and link-preview recorders.                                |
-| [`assets/brand`](./assets/brand)   | The Authoro seal and letter mark. These are trademarks, not covered by the code licence: see [TRADEMARKS](./TRADEMARKS.md). |
+| Path                                         | What                                                                                                                        |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [`packages/core`](./packages/core)           | `@authoro/core`: IDs, `authoro-text/1` fingerprints, evidence vocabulary, Proof Envelope and attestation schemas.           |
+| [`packages/splitmark`](./packages/splitmark) | The one drawing of the SplitMark, used by the tracker and the site.                                                         |
+| [`apps/tracker`](./apps/tracker)             | Authoro Works Tracker. Builds to one self-contained HTML file.                                                              |
+| [`apps/site`](./apps/site)                   | The authoro.net website, a static site deployed to GitHub Pages.                                                            |
+| [`scripts`](./scripts)                       | The build, its size, link, wording and site checks, and the demo and link-preview recorders.                                |
+| [`assets/brand`](./assets/brand)             | The Authoro seal and letter mark. These are trademarks, not covered by the code licence: see [TRADEMARKS](./TRADEMARKS.md). |
 
 ## Building
 

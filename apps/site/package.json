@@ -11,6 +11,8 @@
     "typecheck": "astro check"
   },
   "dependencies": {
+    "@authoro/core": "workspace:*",
+    "@authoro/splitmark": "workspace:*",
     "@fontsource/newsreader": "5.3.1",
     "astro": "6.4.8"
   },

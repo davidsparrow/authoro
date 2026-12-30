@@ -2,15 +2,17 @@
 // The tracker's own AI wording must pass the build's wording check.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CREATION_METHODS, EVIDENCE_CLASSES } from "@authoro/core";
+import { AI_LEVELS, CREATION_METHODS, EVIDENCE_CLASSES, type AiLevel } from "@authoro/core";
 import { describe, expect, it } from "vitest";
 import { findProblems } from "../../../scripts/check-wording.mjs";
-import { aiQuestion, DECLARATION_OPTIONS, SONG_ASPECTS } from "../src/model/aspects";
+import { describeSplitMark, PART_IDS } from "@authoro/splitmark";
+import { LEVEL_CHOICES, levelQuestion } from "../src/model/splitmark";
 
 const allowlist: { aiPhrases: string[] } = JSON.parse(
   readFileSync(join(import.meta.dirname, "../../../scripts/wording-allowlist.json"), "utf8"),
 );
 const allowed = [
+  ...Object.values(AI_LEVELS).map((level) => level.declaration),
   ...Object.values(CREATION_METHODS).flatMap((method) => [method.label, method.description]),
   ...Object.values(EVIDENCE_CLASSES).flatMap((evidence) => [evidence.label, evidence.description]),
   ...allowlist.aiPhrases,
@@ -19,8 +21,12 @@ const allowed = [
 describe("wording", () => {
   it("allows every AI question and declaration the tracker shows", () => {
     const shown = [
-      ...SONG_ASPECTS.map((aspect) => aiQuestion(aspect.id)),
-      ...DECLARATION_OPTIONS.flatMap((option) => [option.label, option.legend, option.choice]),
+      ...PART_IDS.map(levelQuestion),
+      ...LEVEL_CHOICES.map((choice) => choice.label),
+      ...(Object.keys(AI_LEVELS) as AiLevel[]).flatMap((level) => [
+        AI_LEVELS[level].declaration,
+        describeSplitMark({ parts: { lyrics: level }, song: null, recording: null }),
+      ]),
     ];
     for (const text of shown) expect(findProblems(text, allowed), text).toEqual([]);
   });

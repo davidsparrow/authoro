@@ -8,7 +8,7 @@
  *   fingerprints.txt   the SHA-256 of every other file, for `shasum -a 256 -c`
  *   manifest.json      the same list and the work's history, for software
  *   versions/1-first-version/
- *     split-sheet.html, stamps.svg, authoro-draft.json, lyrics.txt, files/…
+ *     split-sheet.html, splitmark.svg, authoro-draft.json, lyrics.txt, files/…
  *
  * Everything in it is Author supplied: the tracker records what its user
  * says, on their own computer, by that computer's clock. The only check it
@@ -22,8 +22,9 @@
 
 import { describeSource, formatHash, isOwnerOnly, sha256Hex, type Source } from "@authoro/core";
 import { buildCloudDraft } from "./cloud-draft";
-import { aspectDefinition, AUTHOR_SUPPLIED, stampAspects, stampView } from "./model/aspects";
+import { escapeXml } from "@authoro/splitmark";
 import { safeFileName } from "./model/backup";
+import { earlierAnswers, workedOn, type EarlierAnswer } from "./model/earlier-answers";
 import { CAPACITY_LABELS } from "./model/lenses";
 import type {
   Attribute,
@@ -35,8 +36,9 @@ import type {
   Song,
 } from "./model/schema";
 import { formatShare } from "./model/shares";
+import { AUTHOR_SUPPLIED, markFor } from "./model/splitmark";
 import { VERSION_LABELS } from "./model/versions";
-import { escapeXml, stampSheetSvg } from "./stamps/render";
+import { splitMarkSheetSvg } from "./splitmark-sheet";
 import { formatDate, formatDateTime } from "./ui/download";
 
 export const KIT_SCHEMA = "authoro-kit/1";
@@ -137,6 +139,11 @@ function nameOf(people: ReadonlyMap<string, Person>, id: string): string {
   return person ? person.stageName || person.legalName : "Unknown person";
 }
 
+/** An answer from before SplitMark, as it was given. */
+function earlierLine(answer: EarlierAnswer, people: ReadonlyMap<string, Person>): string {
+  return `${answer.part}: ${answer.label} (declared by ${nameOf(people, answer.declaredBy)} on ${formatDate(answer.declaredAt)})`;
+}
+
 const DOCUMENT_KIND_LABELS: Record<OutsideDocument["kind"], string> = {
   society: "Society",
   distributor: "Distributor",
@@ -183,17 +190,19 @@ export async function buildKit(input: KitInput): Promise<Kit> {
     const documents = input.documents.filter((record) => record.songId === version.id);
 
     await add(`${folder}/split-sheet.html`, encode(input.splitSheetHtml(version)), "Split sheet", number);
-    const stamps = stampAspects(version).map((aspect) => stampView(version, aspect, contributors));
-    const svg = stampSheetSvg({
+    const svg = splitMarkSheetSvg({
       title: version.title,
       subtitle: [version.artist, VERSION_LABELS[version.versionKind], formatDate(input.generatedAt)]
         .filter(Boolean)
         .join(" · "),
       preparedBy: input.preparedBy,
       date: formatDate(input.generatedAt),
-      stamps,
+      mark: markFor(version, contributors),
+      earlier: earlierAnswers(version)
+        .filter((answer) => !answer.replaced)
+        .map((answer) => earlierLine(answer, people)),
     });
-    await add(`${folder}/stamps.svg`, encode(svg), "Stamp sheet", number);
+    await add(`${folder}/splitmark.svg`, encode(svg), "SplitMark sheet", number);
     const draft = buildCloudDraft({
       song: version,
       preparedBy: input.preparedBy,
@@ -331,7 +340,7 @@ function readmeText(input: KitInput): string {
     "  manifest.json       The same list, and the work's history, for software.",
     "  versions/           One folder per version, oldest first, each with:",
     "    split-sheet.html    the split sheet, to read or print",
-    "    stamps.svg          what was declared about how each part was made",
+    "    splitmark.svg       what was declared about how each part was made, and who shares it",
     "    authoro-draft.json  fingerprints and statements, for registering on Authoro later",
     "    lyrics.txt          the lyrics, where there are any",
     "    files/              the files and paperwork attached to that version",
@@ -454,7 +463,11 @@ function versionSection(
   // What the author says
   const details = detailLines(version);
   out.push(`<h3>What the author says<span class="tag">${e(AUTHOR_SUPPLIED)}</span></h3>`);
-  const statements = [...draft.statements.map((statement) => statement.text), ...details];
+  // Answers a level has since replaced aren't what the author says now, but they were said, so they're listed.
+  const replaced = earlierAnswers(version)
+    .filter((answer) => answer.replaced)
+    .map((answer) => `Said before, now replaced by a level: ${earlierLine(answer, people)}`);
+  const statements = [...draft.statements.map((statement) => statement.text), ...details, ...replaced];
   out.push(
     statements.length
       ? `<ul>${statements.map((text) => `<li>${e(text)}</li>`).join("")}</ul>`
@@ -488,7 +501,7 @@ function versionSection(
         nameOf(people, contributor.personId),
         person?.legalName ?? "",
         contributor.role,
-        contributor.aspects.map((aspect) => aspectDefinition(aspect).label).join(", "),
+        workedOn(contributor),
         contributor.compositionShare == null ? "" : `${formatShare(contributor.compositionShare)}%`,
         contributor.masterShare == null ? "" : `${formatShare(contributor.masterShare)}%`,
         person?.society ?? "",

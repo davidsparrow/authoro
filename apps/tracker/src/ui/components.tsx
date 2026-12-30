@@ -4,9 +4,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { SEAL_PATHS, SEAL_VIEWBOX } from "../brand";
 import { personName, prepareFile, type PreparedFile } from "../db/store";
-import { AUTHOR_SUPPLIED, stampView, type StampView } from "../model/aspects";
-import type { AspectId, Contributor, Media, Person, Song } from "../model/schema";
-import { drawingFor, stampSvg } from "../stamps/render";
+import type { Media, Person } from "../model/schema";
+import { AUTHOR_SUPPLIED } from "../model/splitmark";
 import { useStore } from "./app-state";
 import { formatBytes } from "./download";
 
@@ -331,48 +330,6 @@ export function Confirm(props: {
         </button>
       </div>
     </dialog>
-  );
-}
-
-export function Stamp({ view, size = 72 }: { view: StampView; size?: number }) {
-  return (
-    <div class="stamp" data-aspect={view.aspect.id} data-fill={view.fill}>
-      <div class="tile" dangerouslySetInnerHTML={{ __html: stampSvg(drawingFor(view), size) }} />
-      <div class="caption">{view.caption}</div>
-      <div class="declared">{view.declarationLabel}</div>
-      <div class="declared">{view.sourceCaption}</div>
-    </div>
-  );
-}
-
-export function StampRow(props: {
-  song: Song;
-  aspects: AspectId[];
-  contributors: Contributor[];
-  size?: number;
-}) {
-  if (props.aspects.length === 0) return null;
-  return (
-    <div class="stamp-row" aria-label="Aspect stamps">
-      {props.aspects.map((aspect) => (
-        <Stamp key={aspect} view={stampView(props.song, aspect, props.contributors)} size={props.size} />
-      ))}
-    </div>
-  );
-}
-
-export function MiniStamps(props: { song: Song; aspects: AspectId[]; contributors: Contributor[] }) {
-  return (
-    <div class="mini-stamps" aria-hidden="true">
-      {props.aspects.map((aspect) => (
-        <span
-          key={aspect}
-          dangerouslySetInnerHTML={{
-            __html: stampSvg(drawingFor(stampView(props.song, aspect, props.contributors)), 22),
-          }}
-        />
-      ))}
-    </div>
   );
 }
 

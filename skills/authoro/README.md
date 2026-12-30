@@ -4,7 +4,7 @@ An agent skill that helps a musician put together the record behind a song (peop
 
 - **`SKILL.md`**: what the agent does, and how it speaks.
 - **`references/interview.md`**: the questions, and the field each answer fills.
-- **`references/song-file.md`**: the song file format, `authoro-song-file/1`.
+- **`references/song-file.md`**: the song file format, `authoro-song-file/2`.
 - **`references/keeping.md`** and **`references/rights.md`**: keeping the record safe, and a rights and release checklist.
 - **`scripts/song_file.py`**: checks a description and writes the song file. Python standard library only.
 
@@ -12,7 +12,7 @@ An agent skill that helps a musician put together the record behind a song (peop
 
 Copy this folder into your agent's skills folder (for Claude Code, `~/.claude/skills/authoro/`). It needs Python 3.9 or later and nothing else.
 
-Adding a song file needs Works Tracker 0.5.0 or later.
+Adding a song file needs Works Tracker 0.9.0 or later.
 
 ## Related
 

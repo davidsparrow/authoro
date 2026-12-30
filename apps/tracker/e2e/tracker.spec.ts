@@ -5,6 +5,7 @@ import {
   LAST_BACKUP,
   addPerson,
   choose,
+  expectLevels,
   m4a,
   mp4,
   next,
@@ -29,12 +30,16 @@ test("songwriter: interview to song page, never seeing performer fields", async 
   await setUp(page, { name: "Sam Rivera", mode: "self", lens: "songwriter" });
   await songwriterSong(page);
 
-  const lyrics = page.locator('.stamp[data-aspect="lyrics"]').first();
-  await expect(lyrics).toHaveAttribute("data-fill", "solid");
-  await expect(lyrics).toContainText("Lyrics · 2 writers");
-  await expect(lyrics).toContainText("1 source · Author supplied");
-  await expect(page.locator('.stamp[data-aspect="music"]').first()).toHaveAttribute("data-fill", "half");
-  await expect(page.locator(".stamp")).toHaveCount(2);
+  await expectLevels(page, {
+    lyrics: "none",
+    melody: "very-little",
+    vocals: "not-declared",
+    instruments: "not-declared",
+    pro: "not-declared",
+  });
+  await expect(page.getByTestId("splitmark-card")).toContainText("Author supplied");
+  await expect(page.getByTestId("pick-levels")).toHaveCount(0);
+  await expect(page.getByTestId("rights-song")).toContainText("2 people");
 
   const tabs = page.getByRole("navigation", { name: "Song sections" });
   await expect(tabs.getByRole("link", { name: "Lyrics and composition" })).toBeVisible();
@@ -83,7 +88,7 @@ test("producer: deal, licence, samples and stems", async ({ page }, testInfo) =>
   await choose(page, "samples", "yes");
   await page.locator('textarea[name="samplesNote"]').fill("Drum loop from a royalty-free pack");
   await next(page);
-  for (const aspect of ["music", "production", "mix"]) await choose(page, `ai-${aspect}`, "not-stated");
+  for (const part of ["melody", "instruments", "pro"]) await choose(page, `level-${part}`, "not-declared");
   await next(page);
   await page
     .locator('input[name="bounce"]')
@@ -96,7 +101,7 @@ test("producer: deal, licence, samples and stems", async ({ page }, testInfo) =>
   await expect(tabs.getByRole("link", { name: "Production", exact: true })).toBeVisible();
   await expect(tabs.getByRole("link", { name: "Lyrics and composition" })).toBeVisible();
   await expect(tabs.getByRole("link", { name: "Release and distributor" })).toHaveCount(0);
-  await expect(page.locator('.stamp[data-fill="dashed"]')).toHaveCount(3);
+  await expect(page.locator('[data-testid^="part-"][data-level="not-declared"]')).toHaveCount(5);
   await tabs.getByRole("link", { name: "People and shares" }).click();
   await expect(page.getByTestId("total-masterShare")).toHaveText("Totals 25.00 · 75.00 unassigned");
   expect(outside).toEqual([]);
@@ -123,8 +128,8 @@ test("performer: band, guests, release and media of every type", async ({ page }
   await next(page);
   await page.locator('input[name="neighbouringSociety"]').fill("PPL");
   await next(page);
-  await choose(page, "ai-vocals", "manual");
-  await choose(page, "ai-production", "ai-generated-sections");
+  await choose(page, "level-vocals", "none");
+  await choose(page, "level-instruments", "heavy");
   await next(page);
   await page
     .locator('input[name="recording"]')
@@ -139,8 +144,7 @@ test("performer: band, guests, release and media of every type", async ({ page }
   await page.getByRole("button", { name: "Save song" }).click();
   await expect(page.getByTestId("song-title")).toHaveText("Night Bus");
 
-  await expect(page.locator('.stamp[data-aspect="vocals"]')).toHaveAttribute("data-fill", "solid");
-  await expect(page.locator('.stamp[data-aspect="production"]')).toHaveAttribute("data-fill", "outline");
+  await expectLevels(page, { vocals: "none", instruments: "heavy", pro: "not-declared" });
   const tabs = page.getByRole("navigation", { name: "Song sections" });
   await expect(tabs.getByRole("link", { name: "Lyrics and composition" })).toHaveCount(0);
   await expect(tabs.getByRole("link", { name: "Neighbouring rights" })).toHaveCount(0);
@@ -186,8 +190,8 @@ test("representative: prepared for a client, never a contributor", async ({ page
   await next(page);
   await choose(page, "samples", "unsure");
   await next(page);
-  await question(page, "Was AI used for the lyrics?");
-  await choose(page, "ai-lyrics", "manual");
+  await question(page, "How much AI was used for the lyrics?");
+  await choose(page, "level-lyrics", "none");
   await next(page);
   await next(page);
   await question(page, "Anything in writing between you and Sam Rivera?");
@@ -393,8 +397,7 @@ test("backup, delete everything, import, and get it all back", async ({ page }, 
   await page.getByRole("dialog").getByRole("button", { name: "Import" }).click();
   await expect(page.getByTestId("song-card")).toHaveText(/Paper Lanterns/);
   await page.getByTestId("song-card").click();
-  await expect(page.locator('.stamp[data-aspect="lyrics"]').first()).toHaveAttribute("data-fill", "solid");
-  await expect(page.locator('.stamp[data-aspect="music"]').first()).toHaveAttribute("data-fill", "half");
+  await expectLevels(page, { lyrics: "none", melody: "very-little" });
   const tabs = page.getByRole("navigation", { name: "Song sections" });
   await tabs.getByRole("link", { name: "People and shares" }).click();
   await expect(page.getByTestId("total-compositionShare")).toHaveText("Totals 100.00");
@@ -444,7 +447,7 @@ test("the Authoro Kit holds a summary, every version's files and a fingerprint o
       `${folder}/files/first idea.wav`,
       `${folder}/lyrics.txt`,
       `${folder}/split-sheet.html`,
-      `${folder}/stamps.svg`,
+      `${folder}/splitmark.svg`,
     ].sort(),
   );
   // Every line of fingerprints.txt is the SHA-256 of the file it names.
@@ -457,7 +460,7 @@ test("the Authoro Kit holds a summary, every version's files and a fingerprint o
   const index = strFromU8(files["index.html"]!);
   expect(index).toContain("Author supplied");
   expect(index).toContain("Matches");
-  expect(strFromU8(files[`${folder}/stamps.svg`]!)).toContain("PREPARED WITH AUTHORO");
+  expect(strFromU8(files[`${folder}/splitmark.svg`]!)).toContain("PREPARED WITH AUTHORO");
   expect(strFromU8(files[`${folder}/split-sheet.html`]!)).toContain("Split sheet: working copy");
   expect(strFromU8(files[`${folder}/lyrics.txt`]!)).toContain("Paper lanterns on the river");
   const draft = JSON.parse(strFromU8(files[`${folder}/authoro-draft.json`]!));
@@ -494,8 +497,10 @@ test("a song file adds a song after showing what it says", async ({ page }, test
   await page.getByRole("button", { name: "Add this song" }).click();
 
   await expect(page.getByRole("heading", { name: "Paper Lanterns" })).toBeVisible();
-  await expect(page.locator('.stamp[data-aspect="lyrics"]').first()).toHaveAttribute("data-fill", "solid");
-  await expect(page.locator('.stamp[data-aspect="music"]').first()).toHaveAttribute("data-fill", "half");
+  // A file from before SplitMark: its answers are kept in their own words, and no level is guessed.
+  await expectLevels(page, { lyrics: "not-declared", melody: "not-declared" });
+  await expect(page.getByTestId("pick-levels")).toBeVisible();
+  await expect(page.getByTestId("part-melody").getByTestId("earlier-music")).toContainText("“AI-assisted”");
   await page.goto(trackerUrl(testInfo) + "#/");
   await expect(page.getByTestId("song-card")).toHaveCount(before + 1);
 

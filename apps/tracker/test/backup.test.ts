@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { formatHash, sha256Hex } from "@authoro/core";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
@@ -10,7 +12,7 @@ import {
   readBackup,
   safeFileName,
 } from "../src/model/backup";
-import { nextEntry } from "../src/model/history";
+import { nextEntry, verifyChain } from "../src/model/history";
 import type { TrackerData } from "../src/model/schema";
 import { AT, sampleData } from "./fixtures";
 
@@ -83,7 +85,7 @@ describe("backups", () => {
       ["README.txt", "data.json", "manifest.json", mediaPath("M-1", "voice memo.wav")].sort(),
     );
     const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
-    expect(manifest.schema).toBe("authoro-tracker/2");
+    expect(manifest.schema).toBe("authoro-tracker/3");
     for (const entry of manifest.files) {
       expect(entry.sha256).toBe(formatHash(await sha256Hex(files[entry.path]!)));
     }
@@ -93,7 +95,7 @@ describe("backups", () => {
     const { data, blobs } = await dataWithMedia();
     const read = await readBackup(await buildBackup(data, blobs, AT));
     const { schema, exportedAt, ...restored } = read.snapshot;
-    expect(schema).toBe("authoro-tracker/2");
+    expect(schema).toBe("authoro-tracker/3");
     expect(exportedAt).toBe(AT);
     expect(restored).toEqual(data);
     expect([...read.blobs.entries()]).toEqual([...blobs.entries()]);
@@ -118,11 +120,46 @@ describe("backups", () => {
     expect(read.snapshot.attributes[0]!.sources).toEqual([]);
   });
 
+  // Made by the tracker as it was before SplitMark, from its own code.
+  it("read a backup from tracker 2, keeping every old answer and guessing no levels", async () => {
+    const read = await readBackup(
+      new Uint8Array(readFileSync(join(import.meta.dirname, "fixtures/model-2.authoro-backup.zip"))),
+    );
+    const { songs, contributors, history } = read.snapshot;
+    const first = songs.find((record) => record.versionKind === "first")!;
+    expect(Object.fromEntries(Object.entries(first.aspects).map(([id, said]) => [id, said!.answer]))).toEqual(
+      {
+        lyrics: "manual",
+        music: "ai-assisted",
+        vocals: "not-stated",
+        production: "ai-generated-sections",
+        mix: "manual",
+      },
+    );
+    expect(first.aspects.lyrics!.declaredAt).toBe("2026-12-03T10:00:00.000Z");
+    for (const record of songs) {
+      expect(record.levels).toEqual({});
+      expect(record.agreed).toEqual({ compositionShare: null, masterShare: null });
+      expect(record.showShares).toBe(false);
+    }
+    const sam = contributors.find((record) => record.id === "C-sam")!;
+    expect(sam.parts).toBeNull();
+    expect(sam.aspects).toEqual(["lyrics", "music", "production"]);
+    expect(await verifyChain(history)).toMatchObject({ ok: true });
+    expect(read.blobs.size).toBe(1);
+
+    // And it goes round again as version 3 with the old answers still there.
+    const { schema: _schema, exportedAt: _exportedAt, ...data } = read.snapshot;
+    const again = await readBackup(await buildBackup(data, read.blobs, AT));
+    expect(again.snapshot.songs).toEqual(songs);
+    expect(again.snapshot.contributors).toEqual(contributors);
+  });
+
   it("refuse a backup from a newer tracker, saying so", async () => {
     const { data, blobs } = await dataWithMedia();
     const files = unzipSync(await buildBackup(data, blobs, AT));
     const manifest = JSON.parse(strFromU8(files["manifest.json"]!));
-    manifest.schema = "authoro-tracker/3";
+    manifest.schema = "authoro-tracker/4";
     files["manifest.json"] = strToU8(JSON.stringify(manifest));
     await expect(readBackup(zipSync(files))).rejects.toThrow(/newer Works Tracker/);
   });

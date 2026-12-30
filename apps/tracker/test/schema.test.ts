@@ -11,7 +11,7 @@ describe("snapshot schema", () => {
   });
 
   it("rejects a schema version it doesn't know", async () => {
-    expect(snapshotSchema.safeParse({ ...(await snapshot()), schema: "authoro-tracker/3" }).success).toBe(
+    expect(snapshotSchema.safeParse({ ...(await snapshot()), schema: "authoro-tracker/4" }).success).toBe(
       false,
     );
   });
@@ -58,6 +58,14 @@ describe("snapshot schema", () => {
     const aspects = { lyrics: { answer: "human", declaredBy: "P-SAM", declaredAt: AT } };
     expect(songSchema.safeParse({ ...song("S-1"), aspects }).success).toBe(false);
   });
+
+  it("rejects levels that aren't one of the seven, and parts that aren't strips", () => {
+    const said = (level: unknown) => ({ level, declaredBy: "P-SAM", declaredAt: AT });
+    const ok = (levels: unknown) => songSchema.safeParse({ ...song("S-1"), levels }).success;
+    expect(ok({ pro: said("very-heavy") })).toBe(true);
+    for (const level of ["some", "manual", 40, "40%", null]) expect(ok({ lyrics: said(level) })).toBe(false);
+    expect(ok({ production: said("little") })).toBe(false);
+  });
 });
 
 describe("checkReferences", () => {
@@ -72,6 +80,18 @@ describe("checkReferences", () => {
     const problems = checkReferences(data);
     expect(problems.some((problem) => problem.includes("C-9"))).toBe(true);
     expect(problems.some((problem) => problem.includes("S-2 firstVersionId"))).toBe(true);
+  });
+
+  it("finds levels and ticks from nobody on record", async () => {
+    const data = await sampleData();
+    data.songs[0]!.levels.melody = { level: "little", declaredBy: "P-GONE", declaredAt: AT };
+    data.songs[0]!.agreed = {
+      compositionShare: { declaredBy: "P-LOST", declaredAt: AT },
+      masterShare: null,
+    };
+    const problems = checkReferences(data).join("\n");
+    expect(problems).toContain("P-GONE");
+    expect(problems).toContain("P-LOST");
   });
 
   it("finds duplicate ids", async () => {

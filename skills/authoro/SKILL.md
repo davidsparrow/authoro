@@ -15,8 +15,8 @@ You do the asking, gathering and packing. The person supplies every fact and mak
 These rules are Authoro's own, and the reason its records can be relied on.
 
 - **Record what a named person says. Give no verdicts.** Do not describe a work or any part of it as made by a person or by a machine on your own judgment, and do not call anything proven, confirmed or protected.
-- **Ask, never infer.** How each part of the song was made is the person's declaration. If they have not said, the answer is `not-stated`. Do not guess from the files, the tools you can see, or how the song sounds.
-- **No fractions.** Never express tool use as a percentage or a share.
+- **Ask, never infer.** How each part of the song was made is the person's declaration. If they have not said, leave that part out. Do not guess from the files, the tools you can see, or how the song sounds.
+- **No fractions.** Never express tool use as a percentage or a share. How much AI was used is one of seven words the person picks from a list, and the levels of different parts are never added up.
 - **You prepare, they finalize.** You write the song file; they read it and add it in the tracker themselves. They file any registration themselves.
 - **Nothing leaves their computer through you.** Read files locally. Do not upload a song, lyrics or paperwork to any service without the person asking you to.
 
@@ -38,7 +38,7 @@ Three things need care:
 
 - **Their part.** The tracker shows different sections for a songwriter, a producer and a performer. Ask which they were for this song; more than one is fine if they say so.
 - **Shares.** Write down only what has been agreed. An unagreed share is left out, not estimated. If shares do not add up to 100%, tell them; do not adjust.
-- **Declarations.** For each part of the song they were responsible for, ask the tracker's own question, word for word, and record their choice. The questions and the four answers are in `references/interview.md`.
+- **Declarations.** For each part of the song they were responsible for, ask the tracker's own question, word for word, and record the level they pick. The questions and the seven levels are in `references/interview.md`.
 
 ### 3. Gather the files
 
@@ -66,8 +66,9 @@ Tell them:
 2. If it is their first time, it asks their name and what they mostly do.
 3. On the Songs page choose **Add from a file** and pick the `.authoro-song.zip`.
 4. Read the summary and choose **Add this song**.
+5. On the song's page, look at its SplitMark: the levels and shares are filled in, and they tick a strip once everyone on it has agreed.
 
-Adding from a file needs Works Tracker 0.5.0 or later. Everything in the file is recorded there as supplied by them, dated when they add it. Adding never changes or replaces a song already in the tracker; adding the same file twice makes two songs.
+Adding this file needs Works Tracker 0.9.0 or later. Everything in the file is recorded there as supplied by them, dated when they add it. Adding never changes or replaces a song already in the tracker; adding the same file twice makes two songs.
 
 You cannot open the tracker for them or see inside it. Its data lives in their browser. If they would rather not use it, the description and the folder of files are still a complete, readable record on their own.
 

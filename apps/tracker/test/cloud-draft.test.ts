@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { Source } from "@authoro/core";
 import { buildCloudDraft } from "../src/cloud-draft";
-import type { Attribute } from "../src/model/schema";
+import type { Attribute, Song } from "../src/model/schema";
 import { AT, sampleData } from "./fixtures";
 
 describe("cloud draft", () => {
@@ -34,13 +34,38 @@ describe("cloud draft", () => {
     }
     expect(
       draft.statements.some(
-        (statement) => statement.text === "Lyrics: Fully manually composed (declared by Sam Rivera)",
+        (statement) => statement.text === "Lyrics: AI involvement declared as very little by Sam Rivera",
       ),
     ).toBe(true);
     expect(draft.contributors).toEqual([
       { name: "Sam Rivera", role: "Songwriter", compositionShare: "50.00", masterShare: null },
       { name: "Jo Okafor", role: "Co-writer", compositionShare: "50.00", masterShare: null },
     ]);
+  });
+
+  it("keeps an answer from before levels in its own words, until a level replaces it", async () => {
+    const data = await sampleData();
+    const said = { answer: "ai-assisted" as const, declaredBy: "P-SAM", declaredAt: AT };
+    const statements = (extra: Partial<Song>) =>
+      buildCloudDraft({
+        song: { ...data.songs[0]!, levels: {}, ...extra },
+        preparedBy: "Sam Rivera",
+        people: new Map(data.people.map((person) => [person.id, person])),
+        contributors: data.contributors,
+        attributes: [],
+        documents: [],
+        media: new Map(),
+      }).statements.map((statement) => statement.text);
+    const old = "Music: AI-assisted (declared by Sam Rivera, before levels)";
+    expect(statements({ aspects: { music: said } })).toContain(old);
+    const now = statements({
+      aspects: { music: said },
+      levels: { melody: { level: "little", declaredBy: "P-SAM", declaredAt: AT } },
+      agreed: { compositionShare: { declaredBy: "P-SAM", declaredAt: AT }, masterShare: null },
+    });
+    expect(now).not.toContain(old);
+    expect(now).toContain("Melody: AI involvement declared as little by Sam Rivera");
+    expect(now).toContain("Song shares: Sam Rivera says everyone who needs to agree has agreed");
   });
 
   it("carries fingerprints, never the lyrics themselves", async () => {

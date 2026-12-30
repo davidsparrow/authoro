@@ -3,7 +3,7 @@
  * Backups: `authoro-backup-YYYY-MM-DD.zip`.
  *
  *   manifest.json   every other file's path, size and SHA-256
- *   data.json       all records (`authoro-tracker/2`; backups in 1 still read)
+ *   data.json       all records (`authoro-tracker/3`; backups in 1 and 2 still read)
  *   media/          the attached files, as added
  *   README.txt      what this is, for whoever finds it
  *

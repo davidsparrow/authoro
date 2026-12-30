@@ -9,7 +9,6 @@
 
 import { useState } from "preact/hooks";
 import { lyricsRecord, personName, type PreparedFile } from "../db/store";
-import { aiQuestion, aspectsForLens, DECLARATION_OPTIONS } from "../model/aspects";
 import { newId, now } from "../model/ids";
 import { CAPACITY_LABELS, LENSES } from "../model/lenses";
 import {
@@ -17,21 +16,22 @@ import {
   DEALS,
   PRODUCER_CONTRIBUTIONS,
   songSchema,
-  type AspectId,
   type AttributeType,
   type Capacity,
   type Contributor,
-  type DeclarationAnswer,
   type LensId,
   type OutsideDocument,
+  type PartId,
   type Person,
   type Profile,
   type Song,
 } from "../model/schema";
 import { columnStatus, describeColumn, formatShare, parseShare, splitEqually } from "../model/shares";
+import { levelQuestion, NOT_DECLARED, partsForLens, type LevelChoice } from "../model/splitmark";
 import { navigate, useAction, useStore } from "./app-state";
 import { CoffeeStrip } from "./CoffeeStrip";
 import { Checks, Choices, FilePicker, Fingerprint, PersonPicker, TextArea, TextField } from "./components";
+import { LevelPicker } from "./LevelPicker";
 import { coffeePhase } from "./progress";
 
 type PersonRef = { key: string; personId?: string; newName?: string };
@@ -74,7 +74,7 @@ interface Draft {
   isrc: string;
   upc: string;
   neighbouringSociety: string;
-  aspects: Partial<Record<AspectId, DeclarationAnswer>>;
+  levels: Partial<Record<PartId, LevelChoice>>;
   lyrics: string;
   files: Attached[];
 }
@@ -156,7 +156,7 @@ export function Interview() {
     isrc: "",
     upc: "",
     neighbouringSociety: "",
-    aspects: {},
+    levels: {},
     lyrics: "",
     files: [],
   });
@@ -240,9 +240,9 @@ export function Interview() {
   const sharesValid = shareValues.every((value) => value !== undefined);
   const shareStatus = columnStatus(shareValues.map((value) => (value === undefined ? null : value)));
 
-  const ownedAspects = (lens: LensId | null): AspectId[] =>
+  const ownParts = (lens: LensId | null): PartId[] =>
     lens
-      ? aspectsForLens(lens, {
+      ? partsForLens(lens, {
           lenses: [lens],
           songwriter: draft.wrote
             ? { wrote: draft.wrote, withCowriters: false, publisherMode: "unknown" }
@@ -314,23 +314,21 @@ export function Interview() {
   });
 
   const aiStep = (lens: LensId | null): Step | null => {
-    const aspects = ownedAspects(lens);
-    if (aspects.length === 0) return null;
+    const parts = ownParts(lens);
+    if (parts.length === 0) return null;
     return {
       id: "ai",
-      question: aspects.length === 1 ? aiQuestion(aspects[0]!) : "How were these parts made?",
-      hint: "Your answer is recorded as your declaration, labelled Author supplied. You can change it later.",
+      question: parts.length === 1 ? levelQuestion(parts[0]!) : "How were these parts made?",
+      hint: "Pick the closest. Each answer fills in a strip of the song's SplitMark. It's your own declaration, labelled Author supplied: nothing measures or checks it, and you can change it later.",
       body: (
-        <div class="stack">
-          {aspects.map((aspect) => (
-            <Choices
-              key={aspect}
-              legend={aspects.length === 1 ? undefined : aiQuestion(aspect)}
-              name={`ai-${aspect}`}
-              inline
-              value={draft.aspects[aspect] ?? null}
-              onChange={(answer) => set({ aspects: { ...draft.aspects, [aspect]: answer } })}
-              options={DECLARATION_OPTIONS.map((option) => ({ value: option.answer, label: option.choice }))}
+        <div class="stack loose">
+          {parts.map((part) => (
+            <LevelPicker
+              key={part}
+              legend={parts.length === 1 ? undefined : levelQuestion(part)}
+              name={`level-${part}`}
+              value={draft.levels[part] ?? null}
+              onChange={(level) => set({ levels: { ...draft.levels, [part]: level } })}
             />
           ))}
         </div>
@@ -964,10 +962,12 @@ export function Interview() {
 
     const songId = newId("S");
     const declaredAt = now();
-    const aspects: Song["aspects"] = {};
-    for (const aspect of ownedAspects(lens)) {
-      const answer = draft.aspects[aspect];
-      if (answer) aspects[aspect] = { answer, declaredBy: profile.selfPersonId, declaredAt };
+    const levels: Song["levels"] = {};
+    for (const part of ownParts(lens)) {
+      const level = draft.levels[part];
+      if (level && level !== NOT_DECLARED) {
+        levels[part] = { level, declaredBy: profile.selfPersonId, declaredAt };
+      }
     }
 
     const song: Song = songSchema.parse({
@@ -1025,7 +1025,7 @@ export function Interview() {
           ? { answer: draft.samples, note: draft.samples === "no" ? "" : draft.samplesNote.trim() }
           : null,
       lyrics: lens === "songwriter" && draft.wrote !== "music" ? await lyricsRecord(draft.lyrics) : null,
-      aspects,
+      levels,
       createdAt: at(),
       updatedAt: at(),
     });
@@ -1034,7 +1034,7 @@ export function Interview() {
     const contributor = (
       personId: string,
       role: string,
-      aspectIds: AspectId[],
+      parts: PartId[],
       shares: Partial<Contributor> = {},
     ) => {
       const stamp = at();
@@ -1043,7 +1043,8 @@ export function Interview() {
         songId,
         personId,
         role,
-        aspects: aspectIds,
+        parts,
+        aspects: [],
         compositionShare: null,
         masterShare: null,
         ...shares,
@@ -1055,10 +1056,10 @@ export function Interview() {
     if (lens === "songwriter") {
       const role = draft.wrote === "words" ? "Lyricist" : draft.wrote === "music" ? "Composer" : "Songwriter";
       const subjectShare = draft.withCowriters ? (parseShare(draft.shares[SUBJECT] ?? "") ?? null) : 10_000;
-      contributor(subject.id, role, ownedAspects("songwriter"), { compositionShare: subjectShare });
+      contributor(subject.id, role, ownParts("songwriter"), { compositionShare: subjectShare });
       if (draft.withCowriters) {
         for (const ref of draft.cowriters) {
-          contributor(resolve(ref), "Co-writer", ["lyrics", "music"], {
+          contributor(resolve(ref), "Co-writer", ["lyrics", "melody"], {
             compositionShare: parseShare(draft.shares[ref.key] ?? "") ?? null,
           });
         }
@@ -1066,14 +1067,14 @@ export function Interview() {
     }
     if (lens === "producer") {
       const masterShare = draft.deal === "share" ? (parseShare(draft.dealDetail) ?? null) : null;
-      contributor(subject.id, "Producer", ownedAspects("producer"), { masterShare });
+      contributor(subject.id, "Producer", ownParts("producer"), { masterShare });
     }
     if (lens === "performer") {
       contributor(subject.id, draft.setup === "band" ? "Band member" : "Artist", ["vocals"]);
       if (draft.setup === "band")
-        draft.members.forEach((ref) => contributor(resolve(ref), "Band member", ["production"]));
+        draft.members.forEach((ref) => contributor(resolve(ref), "Band member", ["instruments"]));
       draft.featured.forEach((ref) => contributor(resolve(ref), "Featured performer", ["vocals"]));
-      draft.session.forEach((ref) => contributor(resolve(ref), "Session performer", ["production"]));
+      draft.session.forEach((ref) => contributor(resolve(ref), "Session performer", ["instruments"]));
     }
 
     const attributes = draft.files.map(({ label, file }) => {

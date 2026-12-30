@@ -1,6 +1,6 @@
 {
   "name": "@authoro/tracker",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "private": true,
   "description": "Authoro Works Tracker: a free, offline record of your work, starting with songs: versions, splits, media and paperwork.",
   "license": "Apache-2.0",
@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@authoro/core": "workspace:*",
+    "@authoro/splitmark": "workspace:*",
     "fflate": "^0.8.4",
     "idb": "^8.0.4",
     "preact": "^11.3.0",

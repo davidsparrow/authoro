@@ -203,8 +203,8 @@ await nextStep();
 await click(choice("samples", "no"));
 await nextStep();
 await heading("How were these parts made?");
-await click(choice("ai-lyrics", "manual"));
-await click(choice("ai-music", "ai-assisted"));
+await click(choice("level-lyrics", "none"));
+await click(choice("level-melody", "very-little"));
 await pause(400);
 await nextStep();
 await type(page.locator('textarea[name="lyrics"]'), "Paper lanterns on the river");
@@ -218,7 +218,10 @@ await click(page.getByRole("button", { name: "Save song" }));
 // The song, then its split sheet.
 await page.getByTestId("song-title").waitFor();
 await page.mouse.move(WIDTH - 60, 120, { steps: 16 });
-await pause(1800);
+await pause(900);
+// Down far enough to see the whole SplitMark.
+await page.mouse.wheel(0, 170);
+await pause(1400);
 const cursorShown = (shown) =>
   page.evaluate(
     (on) => document.getElementById("demo-cursor")?.style.setProperty("opacity", on ? "1" : "0"),
@@ -227,6 +230,8 @@ const cursorShown = (shown) =>
 await cursorShown(false);
 await page.screenshot({ path: join(work, "poster.png"), scale: "device" });
 await cursorShown(true);
+await page.mouse.wheel(0, -170);
+await pause(300);
 await click(page.getByRole("link", { name: "Split sheet" }).first());
 await page.getByTestId("split-sheet").waitFor();
 await pause(1300);

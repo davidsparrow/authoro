@@ -3,7 +3,7 @@
  * Song files: one song, prepared outside the tracker, to add to it.
  *
  *   manifest.json   every other file's path, size and SHA-256
- *   song.json       the song as `authoro-song-file/1`
+ *   song.json       the song as `authoro-song-file/2`
  *   files/          the materials and paperwork it mentions, unchanged
  *
  * A song file is how another tool (an agent skill, a script) hands the tracker
@@ -15,24 +15,36 @@
  * Reading one treats it as untrusted, the same way a backup is: sizes are
  * capped, paths are checked, every file is hashed against the manifest and the
  * description is validated against the schema below.
+ *
+ * 2 describes the SplitMark: `levels` for the parts of the song, and `parts`
+ * for what each person worked on. 1 had `declarations` and `aspects` instead.
+ * It still opens, and what it says is kept in its own words.
  */
 
-import { formatHash, sha256Hex, sourcesSchema } from "@authoro/core";
+import { aiLevelSchema, type AiLevel, formatHash, sha256Hex, sourcesSchema } from "@authoro/core";
+import { PART_IDS } from "@authoro/splitmark";
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from "fflate";
 import { safeFileName } from "./backup";
 import {
+  ASPECT_IDS,
   aspectIdSchema,
   declarationAnswerSchema,
   DOCUMENT_KINDS,
   lensSchema,
   LENS_IDS,
+  partIdSchema,
   performerDetailsSchema,
   producerDetailsSchema,
   songwriterDetailsSchema,
+  type AspectId,
+  type DeclarationAnswer,
+  type PartId,
 } from "./schema";
 import { z } from "./zod";
 
-export const SONG_FILE_SCHEMA = "authoro-song-file/1";
+export const SONG_FILE_SCHEMA = "authoro-song-file/2";
+/** Every song file this tracker can read, oldest first. */
+export const READABLE_SONG_FILES = ["authoro-song-file/1", SONG_FILE_SCHEMA] as const;
 export const SONG_FILE_SUFFIX = ".authoro-song.zip";
 
 const MAX_FILES = 2_000;
@@ -57,17 +69,15 @@ const sharePercent = z
   .nullable()
   .default(null);
 
-const songFilePersonSchema = z.object({
+const personFields = {
   name: text(160).min(1),
   stageName: optionalText(160),
   /** True for the one person adding the song: they map to the tracker's own user. */
   you: z.boolean().default(false),
   role: optionalText(80),
-  aspects: z.array(aspectIdSchema).max(5).default([]),
   compositionShare: sharePercent,
   masterShare: sharePercent,
-});
-export type SongFilePerson = z.infer<typeof songFilePersonSchema>;
+};
 
 const songFileMaterialSchema = z
   .object({
@@ -90,8 +100,7 @@ const songFileDocumentSchema = z.object({
   sources: sourcesSchema.default([]),
 });
 
-export const songFileSchema = z.object({
-  schema: z.literal(SONG_FILE_SCHEMA),
+const songFields = {
   title: text(200).min(1),
   artist: optionalText(200),
   versionNote: optionalText(200),
@@ -101,20 +110,74 @@ export const songFileSchema = z.object({
   producer: producerDetailsSchema.optional(),
   performer: performerDetailsSchema.optional(),
   lyrics: text(50_000).optional(),
-  /** Answers to the tracker's question about each aspect, in its own answer keys. */
-  declarations: z.partialRecord(aspectIdSchema, declarationAnswerSchema).default({}),
   samples: z.object({ answer: z.enum(["no", "yes", "unsure"]), note: optionalText(1000) }).optional(),
   sources: sourcesSchema.default([]),
-  people: z.array(songFilePersonSchema).max(100).default([]),
   materials: z.array(songFileMaterialSchema).max(500).default([]),
   documents: z.array(songFileDocumentSchema).max(500).default([]),
+};
+
+const songFileSchema1 = z.object({
+  ...songFields,
+  schema: z.literal("authoro-song-file/1"),
+  /** Answers to the question the tracker asked before SplitMark, in its own answer keys. */
+  declarations: z.partialRecord(aspectIdSchema, declarationAnswerSchema).default({}),
+  people: z
+    .array(z.object({ ...personFields, aspects: z.array(aspectIdSchema).max(ASPECT_IDS.length).default([]) }))
+    .max(100)
+    .default([]),
 });
-export type SongFile = z.infer<typeof songFileSchema>;
+
+/** A field from version 1. Refused in 2, because skipping it would lose what it says without a word. */
+const goneSince1 = (use: string) => z.undefined({ error: `Version 2 has ${use} instead` }).optional();
+
+const songFileSchema2 = z.object({
+  ...songFields,
+  schema: z.literal(SONG_FILE_SCHEMA),
+  /** The level the person picked for each part of the song, from core's AI_LEVELS. */
+  levels: z.partialRecord(partIdSchema, aiLevelSchema).default({}),
+  declarations: goneSince1("levels"),
+  people: z
+    .array(
+      z.object({
+        ...personFields,
+        parts: z.array(partIdSchema).max(PART_IDS.length).default([]),
+        aspects: goneSince1("parts"),
+      }),
+    )
+    .max(100)
+    .default([]),
+});
+
+/** Reads either version into one shape, with each version's own statements kept apart. */
+export const songFileSchema = z
+  .discriminatedUnion("schema", [songFileSchema1, songFileSchema2])
+  .transform((file) =>
+    file.schema === SONG_FILE_SCHEMA
+      ? {
+          ...file,
+          declarations: {},
+          people: file.people.map((person) => ({ ...person, aspects: [] })),
+        }
+      : { ...file, levels: {}, people: file.people.map((person) => ({ ...person, parts: null })) },
+  )
+  .transform((file): SongFile => file);
+
+type Fields = z.infer<z.ZodObject<typeof songFields>>;
+export type SongFilePerson = z.infer<z.ZodObject<typeof personFields>> & {
+  parts: PartId[] | null;
+  aspects: AspectId[];
+};
+export type SongFile = Fields & {
+  schema: (typeof READABLE_SONG_FILES)[number];
+  levels: Partial<Record<PartId, AiLevel>>;
+  declarations: Partial<Record<AspectId, DeclarationAnswer>>;
+  people: SongFilePerson[];
+};
 /** A song description as written, before defaults are filled in. */
-export type SongFileInput = z.input<typeof songFileSchema>;
+export type SongFileInput = z.input<typeof songFileSchema1> | z.input<typeof songFileSchema2>;
 
 const manifestSchema = z.object({
-  schema: z.literal(SONG_FILE_SCHEMA),
+  schema: z.enum(READABLE_SONG_FILES),
   kind: z.literal("song"),
   createdAt: z.iso.datetime({ offset: true }),
   generator: z.string().max(100),
@@ -187,7 +250,7 @@ export async function buildSongFile(
     entries.push({ path, bytes, compress: false });
   }
   const manifest: SongFileManifest = {
-    schema: SONG_FILE_SCHEMA,
+    schema: parsed.schema,
     kind: "song",
     createdAt,
     generator: generator.slice(0, 100),
@@ -244,7 +307,7 @@ export async function readSongFile(zipBytes: Uint8Array): Promise<ReadSongFile> 
   if (
     typeof described?.schema === "string" &&
     described.schema.startsWith("authoro-song-file/") &&
-    described.schema !== SONG_FILE_SCHEMA
+    !(READABLE_SONG_FILES as readonly string[]).includes(described.schema)
   ) {
     throw new SongFileError([
       "This song file was made for a newer Works Tracker. Download the latest tracker from authoro.net to open it.",
@@ -286,6 +349,9 @@ export async function readSongFile(zipBytes: Uint8Array): Promise<ReadSongFile> 
   const songResult = songFileSchema.safeParse(songJson);
   if (!songResult.success) throw new SongFileError(issues(songResult.error, "song.json "));
   const song = songResult.data;
+  if (song.schema !== manifest.schema) {
+    throw new SongFileError(["manifest.json and song.json disagree about which format this song is in."]);
+  }
 
   if (song.people.filter((person) => person.you).length > 1) {
     problems.push('song.json people: only one person can be marked "you"');
